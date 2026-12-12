@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/month_calendar_holder"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo_calco">
+
+    <include layout="@layout/top_navigation" />
+
+    <TextView
+        android:id="@+id/cab_caja_dia"
+        android:layout_width="22dp"
+        android:layout_height="20dp"
+        android:layout_alignTop="@+id/top_value"
+        android:layout_marginTop="4dp"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="46dp"
+        android:background="@drawable/caja_dia_fondo"
+        android:gravity="center"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/cab_mas"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_alignTop="@+id/cab_caja_dia"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-7dp"
+        android:layout_marginEnd="8dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/new_event"
+        android:gravity="center"
+        android:text="+"
+        android:textSize="22sp" />
+
+    <org.fossify.calendar.views.MonthViewWrapper
+        android:id="@+id/month_view_wrapper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/top_value" />
+
+</RelativeLayout>

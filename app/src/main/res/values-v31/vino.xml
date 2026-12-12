@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El tema sigue al telefono (claro/oscuro) pero el acento NO: se queda en vino. -->
+    <color name="you_primary_color">#7B1E28</color>
+</resources>

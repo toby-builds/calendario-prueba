@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vino aclarado para fondo oscuro. -->
+    <color name="you_primary_color">#C25B63</color>
+</resources>

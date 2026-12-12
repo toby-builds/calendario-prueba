@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/calendar_events_list_holder"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include layout="@layout/top_navigation" />
+
+    <TextView
+        android:id="@+id/cab_caja_dia"
+        android:layout_width="22dp"
+        android:layout_height="20dp"
+        android:layout_alignTop="@+id/top_value"
+        android:layout_marginTop="4dp"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="46dp"
+        android:background="@drawable/caja_dia_fondo"
+        android:gravity="center"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/cab_mas"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_alignTop="@+id/cab_caja_dia"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-7dp"
+        android:layout_marginEnd="8dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/new_event"
+        android:gravity="center"
+        android:text="+"
+        android:textSize="22sp" />
+
+    <org.fossify.commons.views.MyRecyclerView
+        android:id="@+id/calendar_events_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/top_value"
+        android:clipToPadding="false"
+        android:layoutAnimation="@anim/layout_animation"
+        android:overScrollMode="never"
+        android:paddingTop="@dimen/medium_margin"
+        android:scrollbars="vertical"
+        android:visibility="gone"
+        app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/calendar_empty_list_placeholder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_centerVertical="true"
+        android:layout_marginTop="@dimen/activity_margin"
+        android:alpha="0.8"
+        android:gravity="center"
+        android:paddingStart="@dimen/activity_margin"
+        android:paddingEnd="@dimen/activity_margin"
+        android:text="@string/no_upcoming_events"
+        android:textSize="@dimen/bigger_text_size"
+        android:textStyle="italic"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/calendar_empty_list_placeholder_2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/calendar_empty_list_placeholder"
+        android:layout_centerHorizontal="true"
+        android:background="@drawable/ripple_all_corners"
+        android:gravity="center"
+        android:padding="@dimen/activity_margin"
+        android:text="@string/create_new_event"
+        android:textSize="@dimen/bigger_text_size"
+        android:visibility="gone" />
+
+</RelativeLayout>

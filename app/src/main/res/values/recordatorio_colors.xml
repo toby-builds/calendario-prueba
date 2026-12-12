@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tarjeta del recordatorio: version clara -->
+    <color name="rec_fondo">#F3EAE0</color>
+    <color name="rec_tinta">#1A1A1A</color>
+    <color name="rec_tinta_suave">#6B6660</color>
+    <color name="rec_marca">#BE5F58</color>
+    <color name="rec_borde">#E6DACA</color>
+    <!-- Vista del dia: valores medidos sobre la maqueta aprobada. -->
+    <color name="dia_fondo">#FAF7F2</color>
+    <color name="dia_tarjeta">#F3EBE0</color>
+    <color name="dia_texto">#1A1A1A</color>
+    <color name="dia_secundario">#6B6662</color>
+    <color name="dia_linea">#E7DFD2</color>
+    <color name="dia_lila">#8B74E8</color>
+    <!-- Mismos valores que values-night, pero elegidos en codigo segun el tema de la app. -->
+    <color name="dia_fondo_noche">#1C1B23</color>
+    <color name="dia_tarjeta_noche">#26242E</color>
+    <color name="dia_texto_noche">#F5EFE7</color>
+    <color name="dia_secundario_noche">#6C697A</color>
+    <color name="dia_linea_noche">#33323A</color>
+</resources>

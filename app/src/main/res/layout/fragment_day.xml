@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/day_holder"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="0dp">
+
+    <include layout="@layout/top_navigation" />
+
+
+    <TextView
+        android:id="@+id/cab_caja_dia"
+        android:layout_width="22dp"
+        android:layout_height="20dp"
+        android:layout_alignTop="@+id/top_value"
+        android:layout_marginTop="4dp"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="46dp"
+        android:background="@drawable/caja_dia_fondo"
+        android:gravity="center"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/cab_mas"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_alignTop="@+id/cab_caja_dia"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-7dp"
+        android:layout_marginEnd="8dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/new_event"
+        android:gravity="center"
+        android:text="+"
+        android:textSize="22sp"
+        android:visibility="gone" />
+
+    <!-- Franja fija: no se desplaza con la rejilla -->
+    <RelativeLayout
+        android:id="@+id/banda_dia"
+        android:layout_width="match_parent"
+        android:layout_height="70dp"
+        android:layout_below="@+id/top_value"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/banda_vie"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="false"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="8dp"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/banda_numero"
+            android:layout_width="24dp"
+            android:layout_height="25dp"
+            android:layout_below="@+id/banda_vie"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/caja_dia_fondo"
+            android:gravity="center"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/banda_vacio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignTop="@+id/banda_vie"
+            android:layout_marginStart="67dp"
+            android:layout_marginTop="4dp"
+            android:textSize="12sp" />
+
+    </RelativeLayout>
+
+    <View
+        android:id="@+id/banda_linea"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_below="@+id/banda_dia"
+        android:visibility="gone" />
+
+    <org.fossify.commons.views.MyScrollView
+        android:id="@+id/day_grid_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/banda_linea"
+        android:visibility="gone">
+
+        <org.fossify.calendar.views.RejillaDia
+            android:id="@+id/day_grid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </org.fossify.commons.views.MyScrollView>
+
+    <org.fossify.commons.views.MyRecyclerView
+        android:id="@+id/day_events"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/top_value"
+        android:clipToPadding="false"
+        android:layoutAnimation="@anim/layout_animation"
+        app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
+
+</RelativeLayout>

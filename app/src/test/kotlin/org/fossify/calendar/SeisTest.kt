@@ -1,0 +1,272 @@
+package org.fossify.calendar
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Looper
+import android.view.View
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.core.app.ApplicationProvider
+import org.fossify.calendar.activities.MainActivity
+import org.fossify.calendar.extensions.calendarsDB
+import org.fossify.calendar.extensions.config
+import org.fossify.calendar.extensions.eventsDB
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+
+/** Seis capturas: dia, semana y mes en claro y en oscuro, con la barra de estado simulada. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [33], qualifiers = "es-rES-w411dp-h891dp-xhdpi", application = AppCaptura::class)
+class SeisTest {
+
+    companion object {
+        private var yaSembrado = false
+    }
+
+    private val vinoClaro = 0xFF7B1E28.toInt()
+    private val vinoOscuro = 0xFFC25B63.toInt()
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /** Deja correr los hilos de fondo y vacia el looper: sin esto las listas salen vacias. */
+    private fun esperar(vueltas: Int = 40) {
+        repeat(vueltas) {
+            Thread.sleep(50)
+            idle()
+        }
+    }
+
+    private fun colores(oscuro: Boolean) {
+        // La app sigue el tema del telefono: el modo se emula con el qualifier, no con preferencias.
+        org.robolectric.RuntimeEnvironment.setQualifiers(if (oscuro) "+night" else "+notnight")
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val c = ctx.config
+        c.isSystemThemeEnabled = true
+        c.primaryColor = if (oscuro) vinoOscuro else vinoClaro
+        c.accentColor = if (oscuro) vinoOscuro else vinoClaro
+        c.backgroundColor = if (oscuro) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+        c.textColor = if (oscuro) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+    }
+
+    private fun sembrarEventos(ctx: Context) {
+        // Room no deja tocar la base desde el hilo principal: se siembra en un hilo y se espera.
+        val hilo = Thread {
+        // La base se comparte entre las pruebas de la clase: se borra lo anterior
+        // y se siembra de cero, si no los eventos salen duplicados en las capturas.
+        val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+        if (previos.isNotEmpty()) {
+            ctx.eventsDB.deleteEvents(previos)
+        }
+        val calendarios = ctx.calendarsDB.getCalendars()
+        ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
+        val cal = calendarios.firstOrNull() ?: return@Thread
+        val hoy = org.joda.time.DateTime()
+        val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+            org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(hoy)
+        )
+        // Horas distintas y como mucho dos solapados, mas un dia cargado para ver el "+N" del mes.
+        val planes = listOf(
+            Triple(0, 9, "Med"), Triple(0, 11, "Pago"),
+            Triple(1, 10, "Fiesta"), Triple(1, 10, "Cena"),
+            Triple(2, 8, "Gym"), Triple(2, 15, "Banco"),
+            Triple(3, 9, "Reunión"), Triple(3, 9, "Cine"), Triple(3, 18, "Viaje"),
+            Triple(5, 12, "Med"),
+            Triple(7, 14, "Pago"), Triple(7, 14, "Cumple"),
+            Triple(14, 8, "Reunión"), Triple(14, 9, "Banco"), Triple(14, 10, "Gym"),
+            Triple(14, 11, "Cine"), Triple(14, 12, "Cena"), Triple(14, 13, "Viaje"),
+        )
+        planes.forEachIndexed { indice, (dia, hora, titulo) ->
+            val inicio = base + dia * 86400L + hora * 3600L
+            ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null,
+                    startTS = inicio,
+                    endTS = inicio + 1800L,
+                    title = titulo,
+                    color = cal.color,
+                    calendarId = cal.id ?: 1L
+                )
+            )
+        }
+        }
+        hilo.start()
+        hilo.join()
+    }
+
+    private fun abrir(): MainActivity {
+        val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        idle()
+        return a
+    }
+
+    private fun insetBarra(a: MainActivity): Int {
+        val px = (24 * a.resources.displayMetrics.density).toInt()
+        ViewCompat.dispatchApplyWindowInsets(
+            a.window.decorView,
+            WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, px, 0, 0)).build()
+        )
+        idle()
+        return px
+    }
+
+    private fun capturar(a: MainActivity, nombre: String) {
+        val decor = a.window.decorView
+        val dm = a.resources.displayMetrics
+        val w = dm.widthPixels
+        val h = dm.heightPixels
+        decor.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
+        )
+        decor.layout(0, 0, w, h)
+        idle()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        bmp.eraseColor(Color.WHITE)
+        decor.draw(canvas)
+        val barra = (24 * dm.density).toInt()
+        canvas.drawRect(0f, 0f, w.toFloat(), barra.toFloat(), Paint().apply { color = 0x44000000 })
+        canvas.drawLine(0f, barra.toFloat(), w.toFloat(), barra.toFloat(), Paint().apply { color = 0x99000000.toInt(); strokeWidth = 2f })
+        val dir = File("build/capturas").apply { mkdirs() }
+        val out = File(dir, "$nombre.png")
+        FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        println("CAPTURA_OK ${out.absolutePath}")
+    }
+
+    private fun una(nombre: String, vista: Int, oscuro: Boolean) {
+        colores(oscuro)
+        // Primero se abre la app: es la que crea el calendario local la primera vez.
+        // Sembrar antes dejaba la base vacia y las capturas en oscuro salian sin eventos.
+        val a = abrir()
+        esperar()
+        sembrarEventos(ApplicationProvider.getApplicationContext<Context>())
+        a.findViewById<View>(vista).performClick()
+        idle()
+        // La semana dibuja los eventos despues del primer layout: hay que darle mas vueltas
+        // o la captura sale vacia (pasaba en oscuro).
+        repeat(6) {
+            esperar()
+            idle()
+        }
+        if (nombre.contains("semana")) {
+            // Diagnostico: cuantas columnas y cuantos bloques de evento hay de verdad.
+            val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.week_events_columns_holder)
+            println("DIAG $nombre columnas=" + (cont?.childCount ?: -1))
+            var n = -1
+            val h = Thread {
+                n = ApplicationProvider.getApplicationContext<Context>().eventsDB.getAllEvents().size
+            }
+            h.start(); h.join()
+            println("DIAG $nombre eventosEnBase=" + n + " visibles=" + org.fossify.calendar.activities.REJILLA_ACTIVA)
+            cont?.let { c ->
+                for (i in 0 until c.childCount) {
+                    val col = c.getChildAt(i)
+                    println("DIAG col $i tag=" + col.tag + " hijos=" + (col as? android.view.ViewGroup)?.childCount + " vis=" + col.visibility)
+                }
+            }
+        }
+        insetBarra(a)
+        capturar(a, nombre)
+    }
+
+    private fun unaAnio(nombre: String, oscuro: Boolean) {
+        colores(oscuro)
+        ApplicationProvider.getApplicationContext<Context>().config.storedView =
+            org.fossify.calendar.helpers.YEARLY_VIEW
+        val a = abrir()
+        esperar()
+        if (nombre.contains("semana")) {
+            // Diagnostico: cuantas columnas y cuantos bloques de evento hay de verdad.
+            val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.week_events_columns_holder)
+            println("DIAG $nombre columnas=" + (cont?.childCount ?: -1))
+            var n = -1
+            val h = Thread {
+                n = ApplicationProvider.getApplicationContext<Context>().eventsDB.getAllEvents().size
+            }
+            h.start(); h.join()
+            println("DIAG $nombre eventosEnBase=" + n + " visibles=" + org.fossify.calendar.activities.REJILLA_ACTIVA)
+            cont?.let { c ->
+                for (i in 0 until c.childCount) {
+                    val col = c.getChildAt(i)
+                    println("DIAG col $i tag=" + col.tag + " hijos=" + (col as? android.view.ViewGroup)?.childCount + " vis=" + col.visibility)
+                }
+            }
+        }
+        insetBarra(a)
+        capturar(a, nombre)
+    }
+
+    private fun conCajon(nombre: String, oscuro: Boolean) {
+        colores(oscuro)
+        val a = abrir()
+        a.findViewById<View>(R.id.item_dia).performClick()
+        idle()
+        insetBarra(a)
+        val dm = a.resources.displayMetrics
+        val decor = a.window.decorView
+        decor.measure(
+            View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY)
+        )
+        decor.layout(0, 0, dm.widthPixels, dm.heightPixels)
+        idle()
+        a.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.cajon_raiz)
+            .openDrawer(androidx.core.view.GravityCompat.START, false)
+        idle()
+        capturar(a, nombre)
+    }
+
+    @Test fun anioClaro() = unaAnio("SEIS-anio-claro", false)
+    @Test fun anioOscuro() = unaAnio("SEIS-anio-oscuro", true)
+    private fun agenda(nombre: String, oscuro: Boolean) {
+        colores(oscuro)
+        // Primero se abre la app: es la que crea el calendario local la primera vez.
+        // Sembrar antes dejaba la base vacia y las capturas en oscuro salian sin eventos.
+        val a = abrir()
+        esperar()
+        sembrarEventos(ApplicationProvider.getApplicationContext<Context>())
+        // Por el camino real: tocar Agenda en el cajon.
+        a.findViewById<View>(R.id.item_agenda).performClick()
+        idle()
+        esperar(120)
+        val lista = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.calendar_events_list)
+        println("AGENDA_ITEMS ${lista?.adapter?.itemCount ?: -1} vis=${lista?.visibility} hijos=${lista?.childCount} w=${lista?.width} h=${lista?.height} lm=${lista?.layoutManager}")
+        insetBarra(a)
+        esperar(20)
+        capturar(a, nombre)
+        if (lista != null && lista.width > 0) {
+            val bmp = Bitmap.createBitmap(lista.width, lista.height, Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            bmp.eraseColor(Color.WHITE)
+            lista.draw(c)
+            FileOutputStream(File("build/capturas/AGENDA-LISTA-$nombre.png")).use {
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+    }
+
+    @Test fun agendaClaro() = agenda("SEIS-agenda-claro", false)
+    @Test fun agendaOscuro() = agenda("SEIS-agenda-oscuro", true)
+
+    @Test fun cajonClaro() = conCajon("SEIS-cajon-claro", false)
+    @Test fun cajonOscuro() = conCajon("SEIS-cajon-oscuro", true)
+
+    @Test fun diaClaro() = una("SEIS-dia-claro", R.id.item_dia, false)
+    @Test fun diaOscuro() = una("SEIS-dia-oscuro", R.id.item_dia, true)
+    @Test fun semanaClaro() = una("SEIS-semana-claro", R.id.item_semana, false)
+    @Test fun semanaOscuro() = una("SEIS-semana-oscuro", R.id.item_semana, true)
+    @Test fun mesClaro() = una("SEIS-mes-claro", R.id.item_mes, false)
+    @Test fun mesOscuro() = una("SEIS-mes-oscuro", R.id.item_mes, true)
+}

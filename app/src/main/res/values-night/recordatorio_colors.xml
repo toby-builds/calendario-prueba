@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tarjeta del recordatorio: version oscura, con contraste alto para leer sin esfuerzo -->
+    <color name="rec_fondo">#241F1B</color>
+    <color name="rec_tinta">#F5EFE7</color>
+    <color name="rec_tinta_suave">#C6BEB3</color>
+    <color name="rec_marca">#E79089</color>
+    <color name="rec_borde">#3C332C</color>
+    <!-- Vista del dia: valores medidos sobre la maqueta aprobada. -->
+    <color name="dia_fondo">#1C1B23</color>
+    <color name="dia_tarjeta">#26242E</color>
+    <color name="dia_texto">#F5EFE7</color>
+    <color name="dia_secundario">#6C697A</color>
+    <color name="dia_linea">#33323A</color>
+    <color name="dia_lila">#8B74E8</color>
+</resources>

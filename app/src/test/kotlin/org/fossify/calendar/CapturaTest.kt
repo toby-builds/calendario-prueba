@@ -1,0 +1,213 @@
+package org.fossify.calendar
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Looper
+import android.view.View
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.WorkManager
+import androidx.work.testing.SynchronousExecutor
+import org.fossify.calendar.activities.MainActivity
+import org.fossify.calendar.extensions.config
+import org.fossify.calendar.helpers.YEARLY_VIEW
+import org.fossify.commons.FossifyApp
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * Application solo para las capturas: inicializa WorkManager ANTES de que la app arranque,
+ * porque App.onCreate lanza AppStartupWorker y sin WorkManager se cae al crear la Application.
+ */
+class AppCaptura : FossifyApp() {
+    override fun onCreate() {
+        try {
+            val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
+            WorkManager.initialize(this, config)
+        } catch (t: Throwable) {
+            println("AVISO WorkManager: ${t.javaClass.simpleName}: ${t.message}")
+        }
+        super.onCreate()
+    }
+}
+
+/**
+ * Capturas PNG de la app sin telefono: Robolectric con graficos nativos (Skia de verdad,
+ * texto legible) y una barra de estado FALSA inyectada por insets, para que la imagen se
+ * parezca a lo que ve Toby en el telefono.
+ *
+ * Los PNG quedan en app/build/capturas/. La banda gris de arriba la pinta este test: es la
+ * barra de estado simulada, no parte de la app.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [33], qualifiers = "es-rES-w411dp-h891dp-xhdpi", application = AppCaptura::class)
+class CapturaTest {
+
+    /** Alto de la barra de estado en dp. En su TECNO mide ~66 px a densidad 2 => ~33 dp. */
+    private val altoBarraDp = 24
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    private fun abrir(): MainActivity {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        idle()
+        return activity
+    }
+
+    private fun irA(activity: MainActivity, id: Int) {
+        activity.findViewById<View>(id).performClick()
+        idle()
+    }
+
+    /** Inyecta un inset de barra de estado como el que manda el sistema en el telefono. */
+    private fun insetBarra(activity: MainActivity): Int {
+        val px = (altoBarraDp * activity.resources.displayMetrics.density).toInt()
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, px, 0, 0))
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, insets)
+        idle()
+        return px
+    }
+
+    private fun preparar(activity: MainActivity): Triple<View, Int, Int> {
+        val decor = activity.window.decorView
+        val dm = activity.resources.displayMetrics
+        val w = dm.widthPixels
+        val h = dm.heightPixels
+        decor.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
+        )
+        decor.layout(0, 0, w, h)
+        idle()
+        return Triple(decor, w, h)
+    }
+
+    /** Donde cae de verdad la cabecera, para comprobarlo con numeros y no solo a ojo. */
+    private fun medirCabecera(activity: MainActivity, etiqueta: String, barraPx: Int) {
+        val valor = activity.findViewById<View>(R.id.top_value)
+        val loc = IntArray(2)
+        valor?.getLocationOnScreen(loc)
+        val contenido = activity.findViewById<View>(R.id.main_coordinator)
+        println("MEDIDA $etiqueta barraPx=$barraPx paddingTopContenido=${contenido?.paddingTop} topValueY=${loc[1]} topValueAlto=${valor?.height}")
+    }
+
+    private fun capturar(activity: MainActivity, nombre: String, barraPx: Int = 0) {
+        val (decor, w, h) = preparar(activity)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        bmp.eraseColor(Color.WHITE)
+        decor.draw(canvas)
+        if (barraPx > 0) {
+            // La barra de estado simulada: banda gris translucida y su borde inferior.
+            val relleno = Paint().apply { color = 0x44000000 }
+            canvas.drawRect(0f, 0f, w.toFloat(), barraPx.toFloat(), relleno)
+            val linea = Paint().apply { color = 0x99000000.toInt(); strokeWidth = 2f }
+            canvas.drawLine(0f, barraPx.toFloat(), w.toFloat(), barraPx.toFloat(), linea)
+        }
+        val dir = File("build/capturas").apply { mkdirs() }
+        val out = File(dir, "$nombre.png")
+        FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        println("CAPTURA_OK ${out.absolutePath} ${w}x${h} barra=$barraPx")
+    }
+
+    // --- sin barra: la app tal cual la dibuja Robolectric (insets 0) ---
+
+    @Test
+    fun dia() {
+        val activity = abrir()
+        irA(activity, R.id.item_dia)
+        preparar(activity)
+        medirCabecera(activity, "dia-sin-barra", 0)
+        capturar(activity, "01-dia")
+    }
+
+    @Test
+    fun semana() {
+        val activity = abrir()
+        irA(activity, R.id.item_semana)
+        capturar(activity, "02-semana")
+    }
+
+    @Test
+    fun mes() {
+        val activity = abrir()
+        irA(activity, R.id.item_mes)
+        capturar(activity, "03-mes")
+    }
+
+    @Test
+    fun anio() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.config.storedView = YEARLY_VIEW
+        val activity = abrir()
+        capturar(activity, "04-anio")
+    }
+
+    @Test
+    fun semanaConCajon() {
+        val activity = abrir()
+        irA(activity, R.id.item_semana)
+        preparar(activity)
+        val cajon = activity.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.cajon_raiz)
+        cajon.openDrawer(androidx.core.view.GravityCompat.START, false)
+        idle()
+        capturar(activity, "05-semana-cajon")
+    }
+
+    // --- con barra de estado simulada: esto es lo que se parece a su telefono ---
+
+    @Test
+    fun diaConBarra() {
+        val activity = abrir()
+        irA(activity, R.id.item_dia)
+        val px = insetBarra(activity)
+        preparar(activity)
+        medirCabecera(activity, "dia-con-barra", px)
+        capturar(activity, "06-dia-barra", px)
+    }
+
+    @Test
+    fun mesConBarra() {
+        val activity = abrir()
+        irA(activity, R.id.item_mes)
+        val px = insetBarra(activity)
+        preparar(activity)
+        medirCabecera(activity, "mes-con-barra", px)
+        capturar(activity, "07-mes-barra", px)
+    }
+
+    @Test
+    fun anioConBarra() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.config.storedView = YEARLY_VIEW
+        val activity = abrir()
+        val px = insetBarra(activity)
+        preparar(activity)
+        medirCabecera(activity, "anio-con-barra", px)
+        capturar(activity, "08-anio-barra", px)
+    }
+
+    @Test
+    fun semanaConBarra() {
+        val activity = abrir()
+        irA(activity, R.id.item_semana)
+        val px = insetBarra(activity)
+        capturar(activity, "09-semana-barra", px)
+    }
+}

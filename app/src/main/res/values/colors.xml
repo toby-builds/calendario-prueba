@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="red_text">@color/md_red_400_dark</color>
+    <color name="default_birthdays_color">@color/md_blue_800</color>
+    <color name="default_holidays_color">@color/md_green_700</color>
+    <color name="default_anniversaries_color">@color/md_red_400_dark</color>
+    <color name="default_text_color">#FFE2E8EE</color>
+    <color name="default_background_color">#FF0F1318</color>
+    <color name="default_primary_color">#FF4DA3FF</color>
+    <color name="fondo_calco">#FCFCFF</color>
+    <color name="linea_rejilla">#E4E7EE</color>
+</resources>

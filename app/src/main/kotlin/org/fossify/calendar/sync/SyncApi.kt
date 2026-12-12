@@ -1,0 +1,71 @@
+package org.fossify.calendar.sync
+
+import org.fossify.calendar.BuildConfig
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Cliente del canal propio del calendario. Sin cifrado: el servidor guarda los eventos en claro.
+ * La dirección y el token se inyectan al compilar (BuildConfig). Si están vacíos, no se sincroniza.
+ */
+object SyncApi {
+
+    fun isConfigured(): Boolean =
+        BuildConfig.SYNC_BASE_URL.isNotBlank() && BuildConfig.SYNC_TOKEN.isNotBlank()
+
+    private fun connection(path: String, method: String): HttpURLConnection {
+        val conn = URL(BuildConfig.SYNC_BASE_URL.trimEnd('/') + path).openConnection() as HttpURLConnection
+        conn.requestMethod = method
+        conn.connectTimeout = 15000
+        conn.readTimeout = 20000
+        conn.setRequestProperty("Authorization", "Bearer " + BuildConfig.SYNC_TOKEN)
+        conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+        // Para poder distinguir en los registros del servidor que version pide.
+        conn.setRequestProperty("X-App-Version", BuildConfig.VERSION_NAME)
+        if (method != "GET") {
+            conn.doOutput = true
+        }
+        return conn
+    }
+
+    private fun exchange(conn: HttpURLConnection, payload: JSONObject?): JSONObject {
+        if (payload != null) {
+            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload.toString()) }
+        }
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
+        conn.disconnect()
+        if (code !in 200..299) {
+            throw IllegalStateException("HTTP $code: " + text.take(200))
+        }
+        return if (text.isBlank()) JSONObject() else JSONObject(text)
+    }
+
+    fun pull(since: Long): Pair<Long, List<RemoteEvent>> {
+        val json = exchange(connection("/api/events?since=$since", "GET"), null)
+        val now = json.optLong("now", System.currentTimeMillis())
+        val array = json.optJSONArray("events") ?: JSONArray()
+        val events = ArrayList<RemoteEvent>(array.length())
+        for (i in 0 until array.length()) {
+            events.add(RemoteEvent.fromJson(array.getJSONObject(i)))
+        }
+        return now to events
+    }
+
+    fun push(event: RemoteEvent): RemoteEvent? {
+        val payload = JSONObject().put("events", JSONArray().put(event.toJson()))
+        val json = exchange(connection("/api/events", "POST"), payload)
+        val array = json.optJSONArray("events") ?: return null
+        if (array.length() == 0) return null
+        return RemoteEvent.fromJson(array.getJSONObject(0))
+    }
+
+    fun tombstone(id: String) {
+        val payload = JSONObject().put("ids", JSONArray().put(id))
+        exchange(connection("/api/events/delete", "POST"), payload)
+    }
+}

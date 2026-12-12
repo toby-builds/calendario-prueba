@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cremas aprobadas (las del widget de Avisos) -->
+    <color name="banner_crema">#F3EAE0</color>
+    <color name="banner_crema_oscuro">#14110F</color>
+    <color name="banner_tinta">#1A1A1A</color>
+    <color name="banner_tinta_suave">#6B6660</color>
+    <color name="banner_marca">#BE5F58</color>
+</resources>
