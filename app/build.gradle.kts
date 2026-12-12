@@ -51,6 +51,15 @@ android {
     }
 
     signingConfigs {
+        // Firma fija del proyecto: la misma llave en local y en GitHub, para que cada
+        // version se instale encima de la anterior sin desinstalar.
+        create("fija") {
+            storeFile = file("calendario-firma.jks")
+            storePassword = "CONTRASENA_DE_FIRMA_EN_SECRETO"
+            keyAlias = "calendario"
+            keyPassword = "CONTRASENA_DE_FIRMA_EN_SECRETO"
+        }
+
         if (keystorePropertiesFile.exists()) {
             register("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
@@ -86,6 +95,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            signingConfig = signingConfigs.getByName("fija")
         }
         release {
             isMinifyEnabled = false

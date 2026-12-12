@@ -91,6 +91,11 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
         setupWeeklyViewPager()
 
         binding.weekViewHoursScrollview.setOnTouchListener { _, _ -> true }
+        binding.weekViewHoursScrollview.post {
+            val ancho = binding.weekViewHoursScrollview.width
+            (binding.weekViewViewPager.adapter as? org.fossify.calendar.adapters.MyWeekPagerAdapter)
+                ?.alinearCabeceras(ancho)
+        }
 
         if (soloUnDia) {
             binding.weekViewSeekbar.beGone()
@@ -150,7 +155,7 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
         })
     }
 
-    private fun addHours(textColor: Int = requireContext().getProperTextColor()) {
+    private fun addHours(textColor: Int = requireContext().getProperTextColor().adjustAlpha(0.62f)) {
         val itemHeight = requireContext().getWeeklyViewItemHeight().toInt()
         binding.weekViewHoursHolder.removeAllViews()
         val hourDateTime = DateTime().withDate(2000, 1, 1).withTime(0, 0, 0, 0)

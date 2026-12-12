@@ -46,7 +46,7 @@ jobs:
           "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Compilar
-        run: gradle assembleFossDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+        run: gradle assembleFossDebug --no-daemon -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: Subir APK
         uses: actions/upload-artifact@v4

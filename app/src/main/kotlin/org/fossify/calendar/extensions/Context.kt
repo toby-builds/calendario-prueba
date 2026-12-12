@@ -880,7 +880,8 @@ fun Context.getEventListItems(
 
     sorted.forEach {
         val code = Formatter.getDayCodeFromTS(it.startTS)
-        if (addSectionMonths) {
+        // Sin el rotulo grande del mes: arriba va la rejilla del mes.
+        if (false && addSectionMonths) {
             val monthLabel = Formatter.getLongMonthYear(this, code)
             if (monthLabel != prevMonthLabel) {
                 val listSectionMonth = ListSectionMonth(monthLabel)

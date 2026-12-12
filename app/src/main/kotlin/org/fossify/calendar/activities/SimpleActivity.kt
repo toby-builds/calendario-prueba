@@ -111,7 +111,10 @@ open class SimpleActivity : BaseSimpleActivity() {
     }
 
     fun maybeRequestExactAlarmPermission(callback: () -> Unit = {}) {
-        if (isSPlus() && !isTiramisuPlus()) {
+        // Sin avisos de "verifica que los recordatorios funcionen": la app sigue funcionando
+        // con recordatorios no exactos y el dialogo sobraba al crear un evento.
+        callback()
+        if (false && isSPlus() && !isTiramisuPlus()) {
             // SCHEDULE_EXACT_ALARM *may* be revoked by users/system on Android 12
             if (getAlarmManager().canScheduleExactAlarms()) {
                 callback()

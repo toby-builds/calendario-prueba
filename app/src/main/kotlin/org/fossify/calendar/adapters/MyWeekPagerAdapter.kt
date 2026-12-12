@@ -15,6 +15,12 @@ class MyWeekPagerAdapter(fm: FragmentManager, private val mWeekTimestamps: List<
     FragmentStatePagerAdapter(fm) {
     private val mFragments = SparseArray<WeekFragment>()
 
+    fun alinearCabeceras(anchoColumnaHoras: Int) {
+        for (i in 0 until mFragments.size()) {
+            mFragments.valueAt(i)?.alinearCabecera(anchoColumnaHoras)
+        }
+    }
+
     override fun getCount() = mWeekTimestamps.size
 
     override fun getItem(position: Int): Fragment {
