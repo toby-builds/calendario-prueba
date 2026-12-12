@@ -840,6 +840,11 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                                 root.x += density
                                 width -= density
                             }
+                            // Ningun bloque puede salirse de su dia: si el carril se pasa del
+                            // ancho de la columna, se pega al borde derecho de su propio dia.
+                            if (root.x + width > anchoColumna) {
+                                root.x = (anchoColumna.toFloat() - width).coerceAtLeast(0f)
+                            }
                         }
 
                         root.setOnClickListener {

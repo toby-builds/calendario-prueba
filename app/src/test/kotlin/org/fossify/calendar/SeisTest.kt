@@ -202,6 +202,23 @@ class SeisTest {
                 }
             }
         }
+        if (nombre.contains("semana")) {
+            val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.week_events_columns_holder)
+            val sb = StringBuilder()
+            cont?.let { c ->
+                for (i in 0 until c.childCount) {
+                    val col = c.getChildAt(i)
+                    sb.append("col $i tag=${col.tag} x=${col.x} w=${col.width} hijos=${(col as? android.view.ViewGroup)?.childCount}\n")
+                    val g = col as? android.view.ViewGroup
+                    if (g != null) for (j in 0 until g.childCount) {
+                        val ch = g.getChildAt(j)
+                        val etiqueta = ((ch as? android.view.ViewGroup)?.getChildAt(0) as? android.widget.TextView)?.text
+                        sb.append("   bloque $j x=${ch.x} y=${ch.y} w=${ch.width} texto=$etiqueta\n")
+                    }
+                }
+            }
+            FileOutputStream(File("build/capturas/SEMANA-DATOS-$nombre.txt")).use { it.write(sb.toString().toByteArray()) }
+        }
         insetBarra(a)
         capturar(a, nombre)
     }
@@ -276,7 +293,26 @@ class SeisTest {
         idle()
         esperar(120)
         val lista = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.calendar_events_list)
-        println("AGENDA_ITEMS ${lista?.adapter?.itemCount ?: -1} vis=${lista?.visibility} hijos=${lista?.childCount} w=${lista?.width} h=${lista?.height} lm=${lista?.layoutManager}")
+        val sb = StringBuilder()
+        sb.append("items=${lista?.adapter?.itemCount ?: -1} hijos=${lista?.childCount} w=${lista?.width} h=${lista?.height}\n")
+        if (lista != null) {
+            for (i in 0 until minOf(4, lista.childCount)) {
+                val ch = lista.getChildAt(i)
+                val g = ch as? android.view.ViewGroup
+                val textos = if (g == null) "" else (0 until g.childCount).mapNotNull { g.getChildAt(it) as? android.widget.TextView }
+                    .joinToString("|") { "${it.text}@${it.alpha}/${it.width}x${it.height}" }
+                sb.append("hijo $i ${ch.javaClass.simpleName} ${ch.width}x${ch.height} top=${ch.top} alpha=${ch.alpha} vis=${ch.visibility} textos=$textos\n")
+            }
+            var p: android.view.View? = lista
+            while (p != null) {
+                sb.append("cadena ${p.javaClass.simpleName} ${p.width}x${p.height} alpha=${p.alpha} vis=${p.visibility} bg=${p.background}\n")
+                p = p.parent as? android.view.View
+            }
+        }
+        val datos = sb.toString()
+        println("AGENDA_ITEMS $datos")
+        // Se deja escrito en un archivo: la salida de la prueba no siempre se guarda.
+        FileOutputStream(File("build/capturas/AGENDA-DATOS-$nombre.txt")).use { it.write(datos.toByteArray()) }
         insetBarra(a)
         esperar(20)
         capturar(a, nombre)

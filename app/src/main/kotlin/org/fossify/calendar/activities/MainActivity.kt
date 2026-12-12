@@ -238,6 +238,10 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         if (config.firstDayOfWeek != org.joda.time.DateTimeConstants.MONDAY) {
             config.firstDayOfWeek = org.joda.time.DateTimeConstants.MONDAY
         }
+        // La rejilla abre en 00:00: Toby quiere ver el dia entero, no desde las 02:00.
+        if (config.startWeeklyAt != 0) {
+            config.startWeeklyAt = 0
+        }
         if (config.startWeekWithCurrentDay) {
             config.startWeekWithCurrentDay = false
         }

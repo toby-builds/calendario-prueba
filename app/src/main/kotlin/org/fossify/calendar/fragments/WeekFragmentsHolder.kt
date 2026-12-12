@@ -157,7 +157,9 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
         val itemHeight = requireContext().getWeeklyViewItemHeight().toInt()
         binding.weekViewHoursHolder.removeAllViews()
         val hourDateTime = DateTime().withDate(2000, 1, 1).withTime(0, 0, 0, 0)
-        for (i in 1..23) {
+        // 00:00 tambien: antes la primera etiqueta era 01:00 y la fila de las 00:00
+        // quedaba sin nombre.
+        for (i in 0..23) {
             val formattedHours = Formatter.getTime(requireContext(), hourDateTime.withHourOfDay(i))
             WeeklyViewHourTextviewBinding.inflate(layoutInflater).root.apply {
                 text = formattedHours
