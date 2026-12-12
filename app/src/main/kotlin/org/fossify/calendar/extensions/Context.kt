@@ -550,8 +550,10 @@ fun Context.getNotification(
     // asi que la unica forma de que suene el trino de la app es estrenar canal.
     val channelId =
         "simple_calendar_v3_${config.lastReminderChannel}_${config.reminderAudioStream}_${event.calendarId}"
+    // USAGE_NOTIFICATION_EVENT siempre: con USAGE_ALARM el aviso suena aunque el telefono
+    // este en silencio. Asi manda el sistema: silencio = no suena, vibrador = solo vibra.
     val audioAttributes = AudioAttributes.Builder()
-        .setUsage(getUsageAttributeForStreamType())
+        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
@@ -560,7 +562,6 @@ fun Context.getNotification(
     val name = "$nombreCalendario \u00b7 recordatorios"
     val importance = NotificationManager.IMPORTANCE_HIGH
     NotificationChannel(channelId, name, importance).apply {
-        setBypassDnd(true)
         enableLights(true)
         lightColor = event.color
         enableVibration(config.vibrateOnReminder)
