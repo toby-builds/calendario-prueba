@@ -750,6 +750,8 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                 }
                 for (entrada in grupo) {
                     entrada.value.slotMax = finCarril.size
+                    // Los demas del grupo son los que se pisan con este evento.
+                    entrada.value.solapados = grupo.size - 1
                 }
                 i = j
             }
@@ -807,6 +809,18 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                         root.y -= (currentEventWeeklyView.range.lower / 60) / 2
 
                         weekEventTaskImage.beVisibleIf(event.isTask())
+                        // Contador de eventos que se pisan a esa misma hora: solo si hay mas de uno.
+                        val chip = root.findViewById<android.widget.TextView>(R.id.week_event_chip)
+                        if (chip != null) {
+                            // Un solo contador por grupo, en el primer carril: si los dos eventos
+                            // ya se ven lado a lado, no hace falta repetir el numero en cada uno.
+                            val otros = currentEventWeeklyView.solapados
+                            chip.beVisibleIf(otros > 0 && currentEventWeeklyView.slot == 1)
+                            if (otros > 0) {
+                                chip.text = "+$otros"
+                                chip.setTextColor(backgroundColor)
+                            }
+                        }
                         if (event.isTask()) {
                             weekEventTaskImage.applyColorFilter(textColor)
                         }
