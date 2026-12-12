@@ -159,17 +159,6 @@ class WeekFragment : Fragment(), WeeklyCalendar {
         allDayRows.add(HashSet())
     }
 
-    // La cabecera de la semana vive dentro de la pagina, que empieza despues de la
-    // columna de las horas: se corre a la izquierda ese ancho para que la hamburguesa
-    // quede en el mismo sitio que en el mes y en el dia.
-    fun alinearCabecera(anchoColumnaHoras: Int) {
-        try {
-            val nav = org.fossify.calendar.databinding.TopNavigationBinding.bind(binding.root)
-            nav.root.translationX = -anchoColumnaHoras.toFloat()
-        } catch (ignorado: Exception) {
-        }
-    }
-
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreateView(
         inflater: LayoutInflater,

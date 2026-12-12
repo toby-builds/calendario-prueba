@@ -291,6 +291,27 @@ class SeisTest {
         }
     }
 
+    // La lista de la agenda no se dibuja en este banco de pruebas (el RecyclerView queda
+    // sin hijos). Para poder ver la fila de un evento, se infla la fila suelta y se dibuja.
+    @Test fun filaAgenda() {
+        colores(false)
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val fila = android.view.LayoutInflater.from(ctx)
+            .inflate(org.fossify.calendar.R.layout.event_list_item, null, false)
+        fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_title)?.text = "Fútbol · Manchester City"
+        fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_time)?.text = "08:30 a. m. - 10:30 a. m."
+        val ancho = 760
+        fila.measure(android.view.View.MeasureSpec.makeMeasureSpec(ancho, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))
+        fila.layout(0, 0, ancho, fila.measuredHeight)
+        val bmp = Bitmap.createBitmap(ancho, fila.measuredHeight, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        bmp.eraseColor(Color.WHITE)
+        fila.draw(c)
+        FileOutputStream(File("build/capturas/FILA-agenda.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        println("FILA_OK ${fila.measuredHeight}")
+    }
+
     @Test fun agendaClaro() = agenda("SEIS-agenda-claro", false)
     @Test fun agendaOscuro() = agenda("SEIS-agenda-oscuro", true)
 

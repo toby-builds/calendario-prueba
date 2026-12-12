@@ -91,11 +91,9 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
         setupWeeklyViewPager()
 
         binding.weekViewHoursScrollview.setOnTouchListener { _, _ -> true }
-        binding.weekViewHoursScrollview.post {
-            val ancho = binding.weekViewHoursScrollview.width
-            (binding.weekViewViewPager.adapter as? org.fossify.calendar.adapters.MyWeekPagerAdapter)
-                ?.alinearCabeceras(ancho)
-        }
+        // La alineacion de la cabecera se hace moviendo la cabecera a la fila del holder,
+        // no desplazando la vista: desplazarla rompia la fila de dias.
+
 
         if (soloUnDia) {
             binding.weekViewSeekbar.beGone()
