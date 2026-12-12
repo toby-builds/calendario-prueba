@@ -520,8 +520,9 @@ fun Context.getNotification(
     var soundUri = config.reminderSoundUri
     if (soundUri == SILENT) {
         soundUri = ""
-    } else if (soundUri.isBlank()) {
-        // Sin tono elegido: el trino de la app (dos veces, "trin trin").
+    } else if (soundUri.isBlank() || soundUri == android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION).toString()) {
+        // Sin tono elegido a proposito: el trino de la app (dos veces, "trin trin").
+        // El ajuste guardado por defecto es el tono del sistema, asi que ese caso tambien entra aqui.
         soundUri = "android.resource://$packageName/raw/evento_trio"
     } else {
         grantReadUriPermission(soundUri)
@@ -550,10 +551,8 @@ fun Context.getNotification(
     // asi que la unica forma de que suene el trino de la app es estrenar canal.
     val channelId =
         "simple_calendar_v3_${config.lastReminderChannel}_${config.reminderAudioStream}_${event.calendarId}"
-    // USAGE_NOTIFICATION_EVENT siempre: con USAGE_ALARM el aviso suena aunque el telefono
-    // este en silencio. Asi manda el sistema: silencio = no suena, vibrador = solo vibra.
     val audioAttributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+        .setUsage(getUsageAttributeForStreamType())
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
@@ -565,6 +564,7 @@ fun Context.getNotification(
         enableLights(true)
         lightColor = event.color
         enableVibration(config.vibrateOnReminder)
+        setBypassDnd(true)
         setSound(soundUri.toUri(), audioAttributes)
         try {
             notificationManager.createNotificationChannel(this)
