@@ -160,6 +160,15 @@ class SeisTest {
             esperar()
             idle()
         }
+        if (nombre.contains("dia")) {
+            // En la vista de dia, bajar a la manana para que se vean las tarjetas sembradas.
+            val scroll = a.findViewById<android.view.View?>(org.fossify.calendar.R.id.day_grid_scroll)
+            scroll?.let { v ->
+                v.scrollTo(0, 1400)
+                idle()
+                esperar()
+            }
+        }
         if (nombre.contains("semana")) {
             // Diagnostico: cuantas columnas y cuantos bloques de evento hay de verdad.
             val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.week_events_columns_holder)
@@ -187,6 +196,15 @@ class SeisTest {
             org.fossify.calendar.helpers.YEARLY_VIEW
         val a = abrir()
         esperar()
+        if (nombre.contains("dia")) {
+            // En la vista de dia, bajar a la manana para que se vean las tarjetas sembradas.
+            val scroll = a.findViewById<android.view.View?>(org.fossify.calendar.R.id.day_grid_scroll)
+            scroll?.let { v ->
+                v.scrollTo(0, 1400)
+                idle()
+                esperar()
+            }
+        }
         if (nombre.contains("semana")) {
             // Diagnostico: cuantas columnas y cuantos bloques de evento hay de verdad.
             val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.week_events_columns_holder)

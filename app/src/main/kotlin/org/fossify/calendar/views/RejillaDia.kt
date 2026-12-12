@@ -111,8 +111,10 @@ class RejillaDia @JvmOverloads constructor(
         val paleta = context.paletaDia()
         pincelTitulo.color = paleta.texto
         pincelDetalle.color = paleta.secundario
-        pincelHora.color = paleta.secundario
-        pincelLinea.color = paleta.linea
+        // Rotulos de hora en gris neutro, no en el tostado de la paleta del dia.
+        pincelHora.color = context.getProperTextColor().adjustAlpha(0.62f)
+        // Las mismas lineas que el mes.
+        pincelLinea.color = context.getColor(R.color.linea_rejilla)
         pincelTarjeta.color = paleta.tarjeta
         esOscuro = paleta.oscura
         invalidate()
@@ -214,7 +216,8 @@ class RejillaDia @JvmOverloads constructor(
             pincelTarjeta.color = fondoCategoria(nombresCategorias[evento.calendarId])
             canvas.drawRoundRect(caja, 11 * densidad, 11 * densidad, pincelTarjeta)
             // Filo superior apenas mas oscuro, para que la tarjeta no se vea plana.
-            pincelFilo.color = context.getColor(R.color.dia_texto).adjustAlpha(0.10f)
+            // Mismas lineas que el mes.
+            pincelFilo.color = context.getColor(R.color.linea_rejilla)
             canvas.drawLine(caja.left + 11 * densidad, caja.top + 1.2f, caja.right - 11 * densidad, caja.top + 1.2f, pincelFilo)
 
             // barra de color de la categoria, a la izquierda y con las esquinas de fuera redondeadas

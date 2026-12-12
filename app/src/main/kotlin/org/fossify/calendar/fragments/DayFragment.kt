@@ -164,7 +164,8 @@ class DayFragment : Fragment() {
         if (conRejilla) {
             // Fondo crema de toda la pantalla, como en la maqueta.
             val paleta = requireContext().paletaDia()
-            binding.root.background = android.graphics.drawable.ColorDrawable(paleta.fondo)
+            // Mismo fondo que el mes y la semana: fuera el crema.
+            binding.root.background = android.graphics.drawable.ColorDrawable(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.fondo_calco))
             val nombres = HashMap<Long, String>()
             try {
                 requireContext().calendarsDB.getCalendars().forEach { it.id?.let { id -> nombres[id] = it.getDisplayTitle() } }

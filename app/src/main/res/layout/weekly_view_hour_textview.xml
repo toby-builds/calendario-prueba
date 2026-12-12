@@ -6,4 +6,6 @@
     android:gravity="bottom|center_horizontal"
     android:paddingStart="@dimen/smaller_margin"
     android:paddingEnd="@dimen/smaller_margin"
+    android:fontFamily="sans-serif"
+    android:textStyle="normal"
     android:textSize="@dimen/normal_text_size" />

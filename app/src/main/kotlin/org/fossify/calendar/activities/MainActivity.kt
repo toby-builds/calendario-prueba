@@ -235,6 +235,17 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
         if (!hasPermission(PERMISSION_WRITE_CALENDAR) || !hasPermission(PERMISSION_READ_CALENDAR)) {
             config.caldavSync = false
+            // La app no pedia nunca el permiso del calendario: en una instalacion nueva
+            // se quedaba sin conceder y no se veia ni un evento. Se pide al arrancar.
+            handlePermission(PERMISSION_READ_CALENDAR) { concedidoLectura ->
+                if (concedidoLectura) {
+                    handlePermission(PERMISSION_WRITE_CALENDAR) {
+                        config.caldavSync = true
+                        refreshCalDAVCalendars(false)
+                        updateViewPager()
+                    }
+                }
+            }
         }
 
         if (config.caldavSync) {
@@ -433,7 +444,8 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         }
         if (esDia) {
             // Un solo tono en toda la pantalla: barra, franja del inset y rejilla.
-            val fondoDia = paletaDia().fondo
+            // Un solo fondo en toda la pantalla, el mismo del mes.
+            val fondoDia = androidx.core.content.ContextCompat.getColor(this, R.color.fondo_calco)
             binding.mainMenu.setBackgroundColor(fondoDia)
             binding.mainCoordinator.setBackgroundColor(fondoDia)
         } else {

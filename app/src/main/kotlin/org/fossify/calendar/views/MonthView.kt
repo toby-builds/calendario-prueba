@@ -84,8 +84,9 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
             color = textColor
             textSize = normalTextSize.toFloat()
             textAlign = Paint.Align.CENTER
-            // Apple usa peso normal, no negrita, con cifras de ancho fijo.
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            // Numeros firmes como en la app que Toby usa hoy: 17 sp y peso 600.
+            textSize = resources.getDimensionPixelSize(R.dimen.mes_numero_texto).toFloat()
+            typeface = android.graphics.Typeface.create("sans-serif-semibold", android.graphics.Typeface.NORMAL)
             fontFeatureSettings = "tnum"
         }
 
@@ -191,11 +192,11 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
         }
 
         val ultimoDelMes = days.indexOfLast { it.isThisMonth }
-        val filas = filasDelMes
+        val filas = ROW_COUNT
         var curId = 0
         for (y in 0 until filas) {
             for (x in 0 until COLUMN_COUNT) {
-                val day = days.getOrNull(curId)
+                val day = days.getOrNull(curId) ?: diaSintetico(curId)
                 if (day != null) {
                     val dayNumber = day.value.toString()
                     val textPaint = getTextPaint(day)
@@ -239,12 +240,19 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                     // Etiquetas de evento dentro de la celda, con su color, como en Proton.
                     if (day.isThisMonth && !isPrintVersion && day.dayEvents.isNotEmpty()) {
                         val densidad = resources.displayMetrics.density
-                        val chipAlto = min(textPaint.textSize * 0.95f, dayHeight * 0.22f)
+                        val chipAlto = min(textPaint.textSize * 0.78f, dayHeight * 0.18f)
                         val chipIzq = xPos + 3 * densidad
                         val chipDer = min(xPos + dayWidth - 3 * densidad, width - 3 * densidad)
-                        val maxChips = 3
+                        // Solo los que caben de verdad en la fila: si no, se salian a la de abajo.
+                        val altoDisponible = dayHeight - (textY - yPos) - 6 * densidad
+                        val caben = (altoDisponible / (chipAlto + 1.5f * densidad)).toInt().coerceAtLeast(1)
                         val ordenados = day.dayEvents.sortedWith(compareBy({ it.startTS }, { it.endTS }, { it.title }))
-                        val visibles = if (ordenados.size > maxChips) ordenados.take(maxChips - 1) else ordenados
+                        // Si no caben las tres etiquetas, van dos y el "+N", como en Apple.
+                        val visibles = if (ordenados.size <= caben) {
+                            ordenados.take(3)
+                        } else {
+                            ordenados.take((caben - 1).coerceAtLeast(1))
+                        }
                         var yChip = textY + textPaint.textSize * 0.85f
                         val chipPaint = Paint(Paint.ANTI_ALIAS_FLAG)
                         val textoChip = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -264,7 +272,7 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                             canvas.restore()
                             yChip += chipAlto + 1.5f * densidad
                         }
-                        if (ordenados.size > maxChips) {
+                        if (visibles.size < ordenados.size) {
                             textoChip.color = primaryColor
                             canvas.drawText("+${ordenados.size - visibles.size}", chipIzq + 4 * densidad, yChip + chipAlto * 0.78f, textoChip)
                         }
@@ -283,11 +291,11 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                         val pincelMes = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                             color = textColor
                             textSize = textPaint.textSize * 0.95f
-                            textAlign = Paint.Align.LEFT
+                            textAlign = Paint.Align.CENTER
                             typeface = textPaint.typeface
                         }
-                        val margen = 4 * resources.displayMetrics.density
-                        canvas.drawText(nombreMes, xPos + margen, yPos - 5 * resources.displayMetrics.density, pincelMes)
+                        // Centrada encima de la fila donde cambia el mes, como en la referencia.
+                        canvas.drawText(nombreMes, xPosCenter, yPos - 6 * resources.displayMetrics.density, pincelMes)
                     }
                     // Primer dia de otro mes: etiqueta pequena con el mes en minusculas.
                     if (false) {
@@ -317,7 +325,7 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
 
         // horizontal lines
         canvas.drawLine(0f, 0f, canvas.width.toFloat(), 0f, gridPaint)
-        for (i in 0 until filasDelMes) {
+        for (i in 0 until ROW_COUNT) {
             canvas.drawLine(0f, i * dayHeight + weekDaysLetterHeight, canvas.width.toFloat(), i * dayHeight + weekDaysLetterHeight, gridPaint)
         }
         // Sin linea al final del ultimo dia: en la referencia no hay raya de cierre.
@@ -331,7 +339,7 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                 getColoredPaint(primaryColor)
             } else {
                 Paint(textPaint).apply {
-                    color = textColor.adjustAlpha(0.5f)
+                    color = textColor.adjustAlpha(0.62f)
                     textSize = textPaint.textSize * 0.8f
                 }
             }
@@ -356,14 +364,37 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
         }
     }
 
+    // Cuando la lista del mes se acaba, se siguen dibujando las semanas del mes siguiente
+    // para que la pantalla no quede vacia por abajo, como en la referencia.
+    private fun diaSintetico(indice: Int): DayMonthly? {
+        val ultimo = days.lastOrNull() ?: return null
+        val fecha = org.fossify.calendar.helpers.Formatter.getDateTimeFromCode(ultimo.code)
+        val dia = fecha.plusDays(indice - (days.size - 1))
+        // Solo se asoma el mes siguiente; nada de seguir hacia el otro.
+        val mesDelMes = days.firstOrNull { it.isThisMonth }?.code?.substring(4, 6)?.toInt() ?: 1
+        val mesSiguiente = if (mesDelMes == 12) 1 else mesDelMes + 1
+        if (dia.monthOfYear != mesSiguiente) return null
+        val codigo = org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(dia)
+        return DayMonthly(
+            value = dia.dayOfMonth,
+            isThisMonth = false,
+            isToday = codigo == org.fossify.calendar.helpers.Formatter.getTodayCode(),
+            code = codigo,
+            weekOfYear = dia.weekOfWeekyear,
+            dayEvents = arrayListOf(),
+            indexOnMonthView = -1 - indice,
+            isWeekend = dia.dayOfWeek >= 6
+        )
+    }
+
     private val filasDelMes: Int
         get() = if (days.isEmpty()) 0 else (days.size + COLUMN_COUNT - 1) / COLUMN_COUNT
 
     private fun measureDaySize(canvas: Canvas) {
         dayWidth = (canvas.width - horizontalOffset) / 7f
-        // Alto de fila fijo y compacto, como la referencia. Si el mes no llena la pantalla,
-        // abajo queda fondo limpio, sin franjas ni filas vacias.
-        dayHeight = resources.getDimension(R.dimen.mes_alto_fila)
+        // Seis filas siempre, repartidas en el alto de la pantalla: sin desplazamiento
+        // y sin franja vacia. Es la rejilla fija de la app de Toby.
+        dayHeight = (canvas.height - weekDaysLetterHeight) / ROW_COUNT.toFloat()
         val availableHeightForEvents = dayHeight.toInt() - weekDaysLetterHeight
         maxEventsPerDay = availableHeightForEvents / eventTitleHeight
     }
@@ -432,10 +463,8 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
             else -> textColor
         }
 
-        if (!startDay.isThisMonth) {
-            // Los dias de otro mes se ven mas apagados, para ver de un golpe donde empieza.
-            paintColor = paintColor.adjustAlpha(0.38f)
-        }
+        // Los dias del mes siguiente se ven igual que los del mes; solo se apagan
+        // los del mes anterior, que son los que quedan a la izquierda arriba.
 
         return getColoredPaint(paintColor)
     }

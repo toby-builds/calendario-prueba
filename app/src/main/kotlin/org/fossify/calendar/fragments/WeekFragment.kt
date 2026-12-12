@@ -289,8 +289,10 @@ class WeekFragment : Fragment(), WeeklyCalendar {
         }
     }
 
+    // La semana va siempre a siete dias. Antes salia con el numero que tuviera guardado
+    // el telefono (13 en el de Toby) y la tira de dias salia repetida.
     private val dias: Int
-        get() = arguments?.getInt(DIAS_FORZADOS, 0)?.takeIf { it > 0 } ?: config.weeklyViewDays
+        get() = 7
 
     private fun addDayColumns() {
         binding.weekEventsColumnsHolder.removeAllViews()

@@ -168,10 +168,10 @@ class YearFragment : Fragment(), YearlyCalendar {
             gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
             setPadding(requireContext().resources.getDimensionPixelSize(org.fossify.commons.R.dimen.activity_margin), paddingTop, paddingRight, paddingBottom)
             textSize = 26f
-            setTextColor(if (oscuro) 0xFFEDE8E1.toInt() else 0xFFBC4450.toInt())
+            setTextColor(if (oscuro) 0xFFC25B63.toInt() else 0xFF7B1E28.toInt())
         }
         if (!isPrintVersion) {
-            val fondo = if (oscuro) 0xFF121212.toInt() else 0xFFFAF7F2.toInt()
+            val fondo = if (oscuro) 0xFF1C1B23.toInt() else 0xFFFCFCFF.toInt()
             binding.root.background = android.graphics.drawable.ColorDrawable(fondo)
         }
     }
@@ -181,7 +181,7 @@ class YearFragment : Fragment(), YearlyCalendar {
             val monthOfYear = now.monthOfYear
             val monthHolder = monthHolders[monthOfYear - 1]
             val oscuroMes = requireContext().getProperBackgroundColor().getContrastColor() == android.graphics.Color.WHITE
-            monthHolder.monthLabel.setTextColor(if (oscuroMes) 0xFFC4565F.toInt() else 0xFFBC4450.toInt())
+            monthHolder.monthLabel.setTextColor(if (oscuroMes) 0xFFC25B63.toInt() else 0xFF7B1E28.toInt())
             monthHolder.smallMonthView.todaysId = now.dayOfMonth
         }
     }
