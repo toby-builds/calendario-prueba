@@ -125,7 +125,8 @@ class MonthDayFragment : Fragment(), MonthlyCalendar, RefreshRecyclerViewListene
             } else {
                 val selectionDate = Formatter.getDateTimeFromCode(mSelectedDayCode).toLocalDate()
                 val startDate = Formatter.getDateFromTS(it.startTS)
-                val endDate = Formatter.getDateFromTS(it.endTS)
+                // Fin a medianoche: el dia de corte no se lista.
+                val endDate = Formatter.getDateFromTS((it.endTS - 1).coerceAtLeast(it.startTS))
                 selectionDate in startDate..endDate
             }
         }

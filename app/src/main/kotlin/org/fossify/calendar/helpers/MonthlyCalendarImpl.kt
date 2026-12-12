@@ -87,7 +87,10 @@ class MonthlyCalendarImpl(val callback: MonthlyCalendar, val context: Context) {
         val dayEvents = HashMap<String, ArrayList<Event>>()
         mEvents.forEach { event ->
             val startDateTime = Formatter.getDateTimeFromTS(event.startTS)
-            val endDateTime = Formatter.getDateTimeFromTS(event.endTS)
+            // Un evento que termina a medianoche termina al empezar el dia siguiente:
+            // ese dia no se pinta. Se resta un segundo para quedarse con el ultimo dia real.
+            val finReal = (event.endTS - 1).coerceAtLeast(event.startTS)
+            val endDateTime = Formatter.getDateTimeFromTS(finReal)
             val endCode = Formatter.getDayCodeFromDateTime(endDateTime)
 
             var currDay = startDateTime

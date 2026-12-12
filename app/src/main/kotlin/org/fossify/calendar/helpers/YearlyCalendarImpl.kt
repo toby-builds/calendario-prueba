@@ -28,7 +28,9 @@ class YearlyCalendarImpl(val callback: YearlyCalendar, val context: Context, val
             markDay(arr, startDateTime, it)
 
             val startCode = Formatter.getDayCodeFromDateTime(startDateTime)
-            val endDateTime = Formatter.getDateTimeFromTS(it.endTS)
+            // Igual que en el mes: si el fin es medianoche, ese dia no cuenta.
+            val finReal = (it.endTS - 1).coerceAtLeast(it.startTS)
+            val endDateTime = Formatter.getDateTimeFromTS(finReal)
             val endCode = Formatter.getDayCodeFromDateTime(endDateTime)
             if (startCode != endCode) {
                 var currDateTime = startDateTime
