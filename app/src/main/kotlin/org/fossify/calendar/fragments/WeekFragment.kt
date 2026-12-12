@@ -809,6 +809,23 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                         root.y -= (currentEventWeeklyView.range.lower / 60) / 2
 
                         weekEventTaskImage.beVisibleIf(event.isTask())
+                        // Hora dentro del bloque, si el bloque tiene alto para una linea mas.
+                        val horaBloque = root.findViewById<android.widget.TextView>(R.id.week_event_time)
+                        if (horaBloque != null) {
+                            val minutosBloque = currentEventWeeklyView.range.upper - currentEventWeeklyView.range.lower
+                            // En un carril partido (dos eventos a la misma hora) no cabe la hora:
+                            // mejor no mostrarla que mostrarla recortada como "10:...".
+                            if (minutosBloque >= 30 && currentEventWeeklyView.solapados == 0) {
+                                // Solo la hora de inicio: en una columna de semana no cabe "9:00 - 9:30"
+                                // sin recortarlo con puntos suspensivos.
+                                val inicioTexto = Formatter.getTimeFromTS(requireContext(), event.startTS)
+                                horaBloque.text = inicioTexto
+                                horaBloque.setTextColor(textColor)
+                                horaBloque.beVisible()
+                            } else {
+                                horaBloque.beGone()
+                            }
+                        }
                         // Contador de eventos que se pisan a esa misma hora: solo si hay mas de uno.
                         val chip = root.findViewById<android.widget.TextView>(R.id.week_event_chip)
                         if (chip != null) {

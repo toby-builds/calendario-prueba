@@ -22,6 +22,7 @@ import org.fossify.calendar.extensions.eventsDB
 import org.fossify.calendar.extensions.scheduleNextEventReminder
 import org.fossify.calendar.extensions.updateWidgets
 import org.fossify.calendar.helpers.ACTION_EVENTS_CHANGED
+import org.fossify.calendar.helpers.Formatter
 import org.fossify.calendar.helpers.LOCAL_CALENDAR_ID
 import org.fossify.calendar.helpers.REMINDER_NOTIFICATION
 import org.fossify.calendar.models.Event
@@ -52,7 +53,13 @@ internal object SyncRunner {
             // viejas que el cursor ya dejo atras y que nunca se enteraron de un borrado.
             val versionCambiada = ctx.config.syncLastVersion != BuildConfig.VERSION_CODE
             val hayHuerfanas = ctx.eventsDB.getAllEvents().any { it.serverId.isEmpty() }
-            val completa = versionCambiada || hayHuerfanas
+            // Copias guardadas con fechas imposibles (unidades viejas): tambien obligan a
+            // una bajada completa, sin depender de acordarse de subir el numero de version.
+            val hayFechasAbsurdas = ctx.eventsDB.getAllEvents().any { e ->
+                val anio = Formatter.getDateTimeFromTS(e.startTS).year
+                anio > 2100 || anio < 1900
+            }
+            val completa = versionCambiada || hayHuerfanas || hayFechasAbsurdas
             val since = if (completa) 0L else ctx.config.syncLastTS
             val (serverNow, remote) = SyncApi.pull(since)
             ctx.config.syncLastVersion = BuildConfig.VERSION_CODE

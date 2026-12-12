@@ -97,6 +97,7 @@ class SeisTest {
                     startTS = inicio,
                     endTS = inicio + 1800L,
                     title = titulo,
+                    description = if (titulo == "Med") "⚽ 🏆 Liga BetPlay · 🟢⚪🐯 Nacional vs 🔵⚪ Millonarios" else "",
                     color = cal.color,
                     calendarId = cal.id ?: 1L
                 )

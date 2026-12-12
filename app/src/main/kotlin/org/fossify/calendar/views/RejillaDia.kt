@@ -275,6 +275,16 @@ class RejillaDia @JvmOverloads constructor(
                 canvas.drawText(detalleRecortado, textoX, alturaDetalle, pincelDetalle)
             }
 
+            // Primera linea de la descripcion (los emojis del evento), solo si le cabe.
+            val primeraLinea = evento.description.lineSequence().firstOrNull { it.isNotBlank() }
+            if (!primeraLinea.isNullOrBlank()) {
+                val yDescripcion = alturaDetalle + 15 * densidad
+                if (caja.bottom - yDescripcion > 4 * densidad) {
+                    val recortada = recortar(primeraLinea, pincelDetalle, caja.right - 10 * densidad - textoX)
+                    canvas.drawText(recortada, textoX, yDescripcion, pincelDetalle)
+                }
+            }
+
             zonas.add(Pair(RectF(caja), evento))
         }
 
