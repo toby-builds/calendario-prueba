@@ -199,8 +199,9 @@ class EventListAdapter(
             eventItemTaskImage.applyColorFilter(newTextColor)
             eventItemTaskImage.beVisibleIf(listEvent.isTask)
 
+            // Con tarea, el titulo deja sitio al icono; sin tarea arranca donde la hora.
             val startMargin = if (listEvent.isTask) {
-                0
+                mediumMargin + (24 * activity.resources.displayMetrics.density).toInt()
             } else {
                 mediumMargin
             }
