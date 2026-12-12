@@ -119,8 +119,11 @@ internal object SyncRunner {
                 } else {
                     // Copias viejas sin identificador de servidor (de versiones anteriores):
                     // se reconocen por titulo y hora de inicio. Si no, no habria forma de borrarlas.
+                    // Nunca se borra una copia local que este pendiente de subir: un evento
+                    // recien creado por el no puede desaparecer porque llegue una lapida.
                     val huerfana = context.eventsDB.getAllEvents().firstOrNull {
-                        it.serverId.isEmpty() && it.title == r.title && it.startTS == r.startTS / 1000L
+                        it.serverId.isEmpty() && it.dirty == 0 && it.title == r.title &&
+                            it.startTS == r.startTS / 1000L
                     }
                     huerfana?.id?.let { context.eventsDB.deleteEvents(listOf(it)) }
                 }
