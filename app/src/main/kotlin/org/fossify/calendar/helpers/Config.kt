@@ -190,6 +190,11 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(FESTIVOS_MARCADO, false)
         set(festivosMarcado) = prefs.edit().putBoolean(FESTIVOS_MARCADO, festivosMarcado).apply()
 
+    // Una sola vez: se pasa el aviso al canal nuevo del tono y se borran los viejos.
+    var canalTonoV3Listo: Boolean
+        get() = prefs.getBoolean(CANAL_TONO_V3, false)
+        set(v) = prefs.edit().putBoolean(CANAL_TONO_V3, v).apply()
+
     var batteryAsked: Boolean
         get() = prefs.getBoolean(BATTERY_ASKED, false)
         set(batteryAsked) = prefs.edit().putBoolean(BATTERY_ASKED, batteryAsked).apply()

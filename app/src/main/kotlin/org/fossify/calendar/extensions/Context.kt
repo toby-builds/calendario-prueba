@@ -546,14 +546,18 @@ fun Context.getNotification(
 
     // Prefijo v2: Android guarda el sonido en el canal, asi que para que el trino nuevo
     // suene de verdad en los telefonos que ya tenian el canal viejo hace falta un canal nuevo.
+    // v3: id nuevo a proposito. Android no deja cambiar el sonido de un canal ya creado,
+    // asi que la unica forma de que suene el trino de la app es estrenar canal.
     val channelId =
-        "simple_calendar_v2_${config.lastReminderChannel}_${config.reminderAudioStream}_${event.calendarId}"
+        "simple_calendar_v3_${config.lastReminderChannel}_${config.reminderAudioStream}_${event.calendarId}"
     val audioAttributes = AudioAttributes.Builder()
         .setUsage(getUsageAttributeForStreamType())
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
-    val name = calendarsDB.getCalendarWithId(event.calendarId)?.getDisplayTitle()
+    // Nombre distinto del viejo, para que en los ajustes de Android no se confundan.
+    val nombreCalendario = calendarsDB.getCalendarWithId(event.calendarId)?.getDisplayTitle() ?: getString(org.fossify.calendar.R.string.app_name)
+    val name = "$nombreCalendario \u00b7 recordatorios"
     val importance = NotificationManager.IMPORTANCE_HIGH
     NotificationChannel(channelId, name, importance).apply {
         setBypassDnd(true)

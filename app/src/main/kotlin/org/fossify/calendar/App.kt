@@ -1,5 +1,7 @@
 package org.fossify.calendar
 
+import android.app.NotificationManager
+import android.content.Context
 import org.fossify.calendar.extensions.calendarsDB
 import org.fossify.calendar.helpers.DayIcon
 import org.fossify.calendar.extensions.config
@@ -24,6 +26,7 @@ class App : FossifyApp() {
         }
         applyPaletteV2()
         sembrarAcento()
+        limpiarCanalesViejos()
         ensureBackgroundThread {
             DayIcon.sync(this)
             DayIcon.scheduleMidnight(this)
@@ -32,6 +35,32 @@ class App : FossifyApp() {
         }
         if (!hasDummyAlarm()) {
             AppStartupWorker.start(this)
+        }
+    }
+
+    /**
+     * Una sola vez, al instalar la v17: estrena el canal del tono y borra los canales viejos.
+     * Los avisos ya programados no guardan el canal: lo resuelven al sonar, asi que con el id
+     * nuevo suenan con el trino de la app sin tocar ninguna alarma.
+     */
+    private fun limpiarCanalesViejos() {
+        if (config.canalTonoV3Listo) {
+            return
+        }
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notificationChannels.forEach { canal ->
+                val id = canal.id
+                if (id.startsWith("simple_calendar_") && !id.startsWith("simple_calendar_v3_")) {
+                    manager.deleteNotificationChannel(id)
+                }
+            }
+            // Marca nueva: garantiza un id de canal distinto aunque el anterior se repitiera.
+            config.lastReminderChannel = System.currentTimeMillis()
+            config.lastSoundUri = ""
+            config.canalTonoV3Listo = true
+        } catch (t: Throwable) {
+            // si falla, el canal nuevo se crea igual al primer aviso
         }
     }
 
