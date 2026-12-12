@@ -46,6 +46,10 @@ jobs:
           "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Compilar
+        env:
+          # Canal propio del calendario. Van como secretos del repositorio, no escritos aqui.
+          SYNC_BASE_URL: ${{ secrets.SYNC_BASE_URL }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: gradle assembleFossDebug --no-daemon -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: Subir APK
