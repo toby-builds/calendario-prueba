@@ -120,7 +120,7 @@ internal object SyncRunner {
                     // Copias viejas sin identificador de servidor (de versiones anteriores):
                     // se reconocen por titulo y hora de inicio. Si no, no habria forma de borrarlas.
                     val huerfana = context.eventsDB.getAllEvents().firstOrNull {
-                        it.serverId.isEmpty() && it.title == r.title && it.startTS == r.startTS
+                        it.serverId.isEmpty() && it.title == r.title && it.startTS == r.startTS / 1000L
                     }
                     huerfana?.id?.let { context.eventsDB.deleteEvents(listOf(it)) }
                 }
@@ -130,8 +130,9 @@ internal object SyncRunner {
             if (local == null) {
                 val event = Event(
                     id = null,
-                    startTS = r.startTS,
-                    endTS = r.endTS,
+                    // El servidor manda milisegundos; la app guarda segundos.
+                    startTS = r.startTS / 1000L,
+                    endTS = r.endTS / 1000L,
                     title = r.title,
                     location = r.location,
                     description = r.description,
@@ -150,8 +151,8 @@ internal object SyncRunner {
                 // Sin cortinilla al recibir un evento nuevo del servidor: la quito a peticion suya.
                 // Los recordatorios de cada evento no se tocan.
             } else {
-                local.startTS = r.startTS
-                local.endTS = r.endTS
+                local.startTS = r.startTS / 1000L
+                local.endTS = r.endTS / 1000L
                 local.title = r.title
                 local.location = r.location
                 local.description = r.description
@@ -172,8 +173,9 @@ internal object SyncRunner {
         for (local in context.eventsDB.getDirtyEvents()) {
             val wire = RemoteEvent(
                 id = local.serverId,
-                startTS = local.startTS,
-                endTS = local.endTS,
+                // La app guarda segundos; el servidor trabaja en milisegundos.
+                startTS = local.startTS * 1000L,
+                endTS = local.endTS * 1000L,
                 title = local.title,
                 location = local.location,
                 description = local.description,
