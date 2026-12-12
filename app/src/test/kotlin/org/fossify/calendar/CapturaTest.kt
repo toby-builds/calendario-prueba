@@ -68,8 +68,9 @@ class CapturaTest {
         return activity
     }
 
-    private fun irA(activity: MainActivity, id: Int) {
-        activity.findViewById<View>(id).performClick()
+    private fun irA(activity: MainActivity, etiqueta: String) {
+        // Las filas del cajon se crean en codigo: se buscan por su etiqueta.
+        tocarVista(activity, etiqueta)
         idle()
     }
 
@@ -128,10 +129,25 @@ class CapturaTest {
 
     // --- sin barra: la app tal cual la dibuja Robolectric (insets 0) ---
 
+    private fun tocarVista(a: android.app.Activity, etiqueta: String) {
+        val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.cajon_vistas) ?: return
+        for (i in 0 until cont.childCount) {
+            val fila = cont.getChildAt(i)
+            val texto = (fila as? android.view.ViewGroup)?.let { g ->
+                (0 until g.childCount).mapNotNull { g.getChildAt(it) as? android.widget.TextView }
+                    .joinToString(" ") { it.text?.toString() ?: "" }
+            } ?: ""
+            if (texto.contains(etiqueta, ignoreCase = true)) {
+                fila.performClick()
+                return
+            }
+        }
+    }
+
     @Test
     fun dia() {
         val activity = abrir()
-        irA(activity, R.id.item_dia)
+        irA(activity, "Día")
         preparar(activity)
         medirCabecera(activity, "dia-sin-barra", 0)
         capturar(activity, "01-dia")
@@ -140,14 +156,14 @@ class CapturaTest {
     @Test
     fun semana() {
         val activity = abrir()
-        irA(activity, R.id.item_semana)
+        irA(activity, "Semana")
         capturar(activity, "02-semana")
     }
 
     @Test
     fun mes() {
         val activity = abrir()
-        irA(activity, R.id.item_mes)
+        irA(activity, "Mes")
         capturar(activity, "03-mes")
     }
 
@@ -162,7 +178,7 @@ class CapturaTest {
     @Test
     fun semanaConCajon() {
         val activity = abrir()
-        irA(activity, R.id.item_semana)
+        irA(activity, "Semana")
         preparar(activity)
         val cajon = activity.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.cajon_raiz)
         cajon.openDrawer(androidx.core.view.GravityCompat.START, false)
@@ -175,7 +191,7 @@ class CapturaTest {
     @Test
     fun diaConBarra() {
         val activity = abrir()
-        irA(activity, R.id.item_dia)
+        irA(activity, "Día")
         val px = insetBarra(activity)
         preparar(activity)
         medirCabecera(activity, "dia-con-barra", px)
@@ -185,7 +201,7 @@ class CapturaTest {
     @Test
     fun mesConBarra() {
         val activity = abrir()
-        irA(activity, R.id.item_mes)
+        irA(activity, "Mes")
         val px = insetBarra(activity)
         preparar(activity)
         medirCabecera(activity, "mes-con-barra", px)
@@ -206,7 +222,7 @@ class CapturaTest {
     @Test
     fun semanaConBarra() {
         val activity = abrir()
-        irA(activity, R.id.item_semana)
+        irA(activity, "Semana")
         val px = insetBarra(activity)
         capturar(activity, "09-semana-barra", px)
     }

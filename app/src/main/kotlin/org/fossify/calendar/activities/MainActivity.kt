@@ -233,6 +233,15 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
         storeStateVariables()
 
+        // La semana empieza SIEMPRE en lunes, en todas las vistas, sin importar
+        // lo que tenga configurado el telefono (en el suyo cambiaba solo entre meses).
+        if (config.firstDayOfWeek != org.joda.time.DateTimeConstants.MONDAY) {
+            config.firstDayOfWeek = org.joda.time.DateTimeConstants.MONDAY
+        }
+        if (config.startWeekWithCurrentDay) {
+            config.startWeekWithCurrentDay = false
+        }
+
         if (!hasPermission(PERMISSION_WRITE_CALENDAR) || !hasPermission(PERMISSION_READ_CALENDAR)) {
             config.caldavSync = false
             // La app no pedia nunca el permiso del calendario: en una instalacion nueva
@@ -1338,16 +1347,50 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         (binding.root as? androidx.drawerlayout.widget.DrawerLayout)?.openDrawer(androidx.core.view.GravityCompat.START)
     }
 
+    private val filasVistas = ArrayList<Pair<Int, org.fossify.calendar.databinding.CajonItemVistaBinding>>()
+
+    // La vista activa se pinta como una barra llena, con el icono y el texto en blanco.
+    private fun resaltarVistaDelCajon() {
+        val actual = config.storedView
+        val acento = getProperPrimaryColor()
+        filasVistas.forEach { (vista, fila) ->
+            val activa = vista == actual
+            fila.root.setBackgroundColor(if (activa) acento else android.graphics.Color.TRANSPARENT)
+            val color = if (activa) android.graphics.Color.WHITE else getProperTextColor()
+            fila.cajonItemTexto.setTextColor(color)
+            fila.cajonItemIcono.setColorFilter(color)
+        }
+    }
+
     private fun prepararCajon() {
         val tinta = getProperTextColor()
-        listOf(binding.itemAgenda, binding.itemDia, binding.itemSemana, binding.itemMes, binding.itemAnio,
-            binding.itemBuscar, binding.itemCompartir, binding.itemAjustes).forEach { it.setTextColor(tinta) }
+        val gris = tinta.adjustAlpha(0.55f)
+        // Cabecera con el nombre, como en Proton. Sin correo: la app no tiene cuenta configurada.
+        binding.cajonInicial.text = "T"
+        binding.cajonNombre.text = "Toby Maíz"
+        binding.cajonNombre.setTextColor(tinta)
+        binding.cajonTituloCalendarios.setTextColor(gris)
+        binding.cajonTituloMas.setTextColor(gris)
+        listOf(binding.itemBuscar, binding.itemCompartir, binding.itemAjustes).forEach { it.setTextColor(tinta) }
 
-        binding.itemAgenda.setOnClickListener { cambiarVista(EVENTS_LIST_VIEW) }
-        binding.itemDia.setOnClickListener { cambiarVista(DAILY_VIEW) }
-        binding.itemSemana.setOnClickListener { cambiarVista(WEEKLY_VIEW) }
-        binding.itemMes.setOnClickListener { cambiarVista(MONTHLY_VIEW) }
-        binding.itemAnio.setOnClickListener { cambiarVista(YEARLY_VIEW) }
+        val vistas = listOf(
+            Triple(EVENTS_LIST_VIEW, R.drawable.ic_vista_agenda, "Agenda"),
+            Triple(DAILY_VIEW, R.drawable.ic_vista_dia, "Día"),
+            Triple(WEEKLY_VIEW, R.drawable.ic_vista_semana, "Semana"),
+            Triple(MONTHLY_VIEW, R.drawable.ic_vista_mes, "Mes"),
+            Triple(YEARLY_VIEW, R.drawable.ic_vista_anio, "Año"),
+        )
+        binding.cajonVistas.removeAllViews()
+        filasVistas.clear()
+        vistas.forEach { (vista, icono, etiqueta) ->
+            val fila = org.fossify.calendar.databinding.CajonItemVistaBinding.inflate(layoutInflater, binding.cajonVistas, false)
+            fila.cajonItemIcono.setImageResource(icono)
+            fila.cajonItemTexto.text = etiqueta
+            fila.root.setOnClickListener { cambiarVista(vista) }
+            binding.cajonVistas.addView(fila.root)
+            filasVistas.add(vista to fila)
+        }
+        resaltarVistaDelCajon()
         binding.itemBuscar.setOnClickListener {
             cerrarCajon()
             binding.mainMenu.beVisible()
@@ -1389,7 +1432,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                     val fila = android.widget.LinearLayout(this)
                     fila.orientation = android.widget.LinearLayout.HORIZONTAL
                     fila.gravity = android.view.Gravity.CENTER_VERTICAL
-                    fila.setPadding((24 * densidad).toInt(), (6 * densidad).toInt(), (16 * densidad).toInt(), (6 * densidad).toInt())
+                    fila.setPadding((20 * densidad).toInt(), (7 * densidad).toInt(), (16 * densidad).toInt(), (7 * densidad).toInt())
 
                     // Caja de ancho fijo: los nombres quedan alineados aunque la fila lleve uno o dos emojis.
                     val cajaEmoji = android.widget.LinearLayout(this)
@@ -1420,18 +1463,18 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                     nombre.text = calendario.title
                     nombre.textSize = 15f
                     nombre.setTextColor(tinta)
+                    nombre.maxLines = 1
                     fila.addView(nombre, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
-
-                    // Casilla cuadrada con el color del calendario, en vez del interruptor.
+                    // Casilla cuadrada con el color del calendario, al principio de la fila como en Proton.
                     val casilla = android.widget.TextView(this)
                     val ladoCasilla = (20 * densidad).toInt()
                     casilla.gravity = android.view.Gravity.CENTER
                     casilla.textSize = 13f
                     casilla.includeFontPadding = false
                     casilla.setTextColor(android.graphics.Color.WHITE)
-                    fila.addView(casilla, android.widget.LinearLayout.LayoutParams(ladoCasilla, ladoCasilla).apply {
-                        marginEnd = (16 * densidad).toInt()
+                    fila.addView(casilla, 0, android.widget.LinearLayout.LayoutParams(ladoCasilla, ladoCasilla).apply {
+                        marginEnd = (12 * densidad).toInt()
                     })
 
                     fun pintarCasilla(marcado: Boolean) {
@@ -1479,6 +1522,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             updateViewPager()
             refreshMenuItems()
         }
+        resaltarVistaDelCajon()
     }
 
     fun abrirSelectorDeVista() {

@@ -100,11 +100,26 @@ class ColorTest {
         println("CAPTURA_OK ${out.absolutePath}")
     }
 
+    private fun tocarVista(a: android.app.Activity, etiqueta: String) {
+        val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.cajon_vistas) ?: return
+        for (i in 0 until cont.childCount) {
+            val fila = cont.getChildAt(i)
+            val texto = (fila as? android.view.ViewGroup)?.let { g ->
+                (0 until g.childCount).mapNotNull { g.getChildAt(it) as? android.widget.TextView }
+                    .joinToString(" ") { it.text?.toString() ?: "" }
+            } ?: ""
+            if (texto.contains(etiqueta, ignoreCase = true)) {
+                fila.performClick()
+                return
+            }
+        }
+    }
+
     @Test
     fun diaClaro() {
         colores(false)
         val a = abrir()
-        a.findViewById<View>(R.id.item_dia).performClick()
+        tocarVista(a, "Día")
         idle()
         insetBarra(a)
         capturar(a, "COLOR-dia-claro")
@@ -114,7 +129,7 @@ class ColorTest {
     fun diaOscuro() {
         colores(true)
         val a = abrir()
-        a.findViewById<View>(R.id.item_dia).performClick()
+        tocarVista(a, "Día")
         idle()
         insetBarra(a)
         capturar(a, "COLOR-dia-oscuro")

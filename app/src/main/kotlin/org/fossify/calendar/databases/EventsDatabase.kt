@@ -85,8 +85,9 @@ abstract class EventsDatabase : RoomDatabase() {
                     Triple(LOCAL_CALENDAR_ID, "Personal", 0xFF4DA3FF.toInt()),
                     Triple(2L, "Arbitral", 0xFFC2414F.toInt()),
                     Triple(3L, "Eventos", 0xFF4CD964.toInt()),
-                    Triple(4L, "Finanzas", 0xFFFF7F5C.toInt()),
-                    Triple(5L, "Festivos", 0xFFF5D06B.toInt())
+                    Triple(4L, "Finanzas", 0xFFFF7F5C.toInt())
+                    // "Festivos" NO va en la lista: lo crea el importador de festivos y,
+                    // si ya existe uno con ese nombre, lo reutiliza. Antes salian dos.
                 )
                 for ((id, title, color) in categories) {
                     val calendar = CalendarEntity(id = id, title = title, color = color)

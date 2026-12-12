@@ -145,14 +145,30 @@ class SeisTest {
         println("CAPTURA_OK ${out.absolutePath}")
     }
 
-    private fun una(nombre: String, vista: Int, oscuro: Boolean) {
+    // Las filas del cajon ahora se crean en codigo: se buscan por su texto.
+    private fun tocarVista(a: android.app.Activity, etiqueta: String) {
+        val cont = a.findViewById<android.view.ViewGroup?>(org.fossify.calendar.R.id.cajon_vistas) ?: return
+        for (i in 0 until cont.childCount) {
+            val fila = cont.getChildAt(i)
+            val texto = (fila as? android.view.ViewGroup)?.let { g ->
+                (0 until g.childCount).mapNotNull { g.getChildAt(it) as? android.widget.TextView }
+                    .joinToString(" ") { it.text?.toString() ?: "" }
+            } ?: ""
+            if (texto.contains(etiqueta, ignoreCase = true)) {
+                fila.performClick()
+                return
+            }
+        }
+    }
+
+    private fun una(nombre: String, vista: String, oscuro: Boolean) {
         colores(oscuro)
         // Primero se abre la app: es la que crea el calendario local la primera vez.
         // Sembrar antes dejaba la base vacia y las capturas en oscuro salian sin eventos.
         val a = abrir()
         esperar()
         sembrarEventos(ApplicationProvider.getApplicationContext<Context>())
-        a.findViewById<View>(vista).performClick()
+        tocarVista(a, vista)
         idle()
         // La semana dibuja los eventos despues del primer layout: hay que darle mas vueltas
         // o la captura sale vacia (pasaba en oscuro).
@@ -229,7 +245,7 @@ class SeisTest {
     private fun conCajon(nombre: String, oscuro: Boolean) {
         colores(oscuro)
         val a = abrir()
-        a.findViewById<View>(R.id.item_dia).performClick()
+        tocarVista(a, "Día")
         idle()
         insetBarra(a)
         val dm = a.resources.displayMetrics
@@ -256,7 +272,7 @@ class SeisTest {
         esperar()
         sembrarEventos(ApplicationProvider.getApplicationContext<Context>())
         // Por el camino real: tocar Agenda en el cajon.
-        a.findViewById<View>(R.id.item_agenda).performClick()
+        tocarVista(a, "Agenda")
         idle()
         esperar(120)
         val lista = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.calendar_events_list)
@@ -281,10 +297,10 @@ class SeisTest {
     @Test fun cajonClaro() = conCajon("SEIS-cajon-claro", false)
     @Test fun cajonOscuro() = conCajon("SEIS-cajon-oscuro", true)
 
-    @Test fun diaClaro() = una("SEIS-dia-claro", R.id.item_dia, false)
-    @Test fun diaOscuro() = una("SEIS-dia-oscuro", R.id.item_dia, true)
-    @Test fun semanaClaro() = una("SEIS-semana-claro", R.id.item_semana, false)
-    @Test fun semanaOscuro() = una("SEIS-semana-oscuro", R.id.item_semana, true)
-    @Test fun mesClaro() = una("SEIS-mes-claro", R.id.item_mes, false)
-    @Test fun mesOscuro() = una("SEIS-mes-oscuro", R.id.item_mes, true)
+    @Test fun diaClaro() = una("SEIS-dia-claro", "Día", false)
+    @Test fun diaOscuro() = una("SEIS-dia-oscuro", "Día", true)
+    @Test fun semanaClaro() = una("SEIS-semana-claro", "Semana", false)
+    @Test fun semanaOscuro() = una("SEIS-semana-oscuro", "Semana", true)
+    @Test fun mesClaro() = una("SEIS-mes-claro", "Mes", false)
+    @Test fun mesOscuro() = una("SEIS-mes-oscuro", "Mes", true)
 }
