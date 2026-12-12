@@ -57,23 +57,23 @@ interface EventsDao {
     @Query("SELECT * FROM events WHERE import_id = :importId AND type = $TYPE_EVENT")
     fun getEventWithImportId(importId: String): Event?
 
-    @Query("SELECT * FROM events WHERE start_ts <= :toTS AND end_ts >= :fromTS AND repeat_interval = 0")
+    @Query("SELECT * FROM events WHERE start_ts <= :toTS AND (end_ts > :fromTS OR start_ts = :fromTS) AND repeat_interval = 0")
     fun getOneTimeEventsOrTasksFromTo(toTS: Long, fromTS: Long): List<Event>
 
     @Query("SELECT * FROM events WHERE start_ts <= :toTS AND start_ts >= :fromTS AND event_type IN (:calendarIds) AND type = $TYPE_TASK")
     fun getTasksFromTo(fromTS: Long, toTS: Long, calendarIds: List<Long>): List<Event>
 
-    @Query("SELECT * FROM events WHERE id = :id AND start_ts <= :toTS AND end_ts >= :fromTS AND repeat_interval = 0")
+    @Query("SELECT * FROM events WHERE id = :id AND start_ts <= :toTS AND (end_ts > :fromTS OR start_ts = :fromTS) AND repeat_interval = 0")
     fun getOneTimeEventFromToWithId(id: Long, toTS: Long, fromTS: Long): List<Event>
 
-    @Query("SELECT * FROM events WHERE start_ts <= :toTS AND end_ts >= :fromTS AND start_ts != 0 AND repeat_interval = 0 AND event_type IN (:calendarIds)")
+    @Query("SELECT * FROM events WHERE start_ts <= :toTS AND (end_ts > :fromTS OR start_ts = :fromTS) AND start_ts != 0 AND repeat_interval = 0 AND event_type IN (:calendarIds)")
     fun getOneTimeEventsFromToWithCalendarIds(
         toTS: Long,
         fromTS: Long,
         calendarIds: List<Long>
     ): List<Event>
 
-    @Query("SELECT * FROM events WHERE start_ts <= :toTS AND end_ts >= :fromTS AND start_ts != 0 AND repeat_interval = 0 AND event_type IN (:calendarIds) AND (title LIKE :searchQuery OR location LIKE :searchQuery OR description LIKE :searchQuery)")
+    @Query("SELECT * FROM events WHERE start_ts <= :toTS AND (end_ts > :fromTS OR start_ts = :fromTS) AND start_ts != 0 AND repeat_interval = 0 AND event_type IN (:calendarIds) AND (title LIKE :searchQuery OR location LIKE :searchQuery OR description LIKE :searchQuery)")
     fun getOneTimeEventsFromToWithTypesForSearch(
         toTS: Long,
         fromTS: Long,
