@@ -238,6 +238,10 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         if (config.firstDayOfWeek != org.joda.time.DateTimeConstants.MONDAY) {
             config.firstDayOfWeek = org.joda.time.DateTimeConstants.MONDAY
         }
+        // Un evento nuevo dura una hora. Si el telefono tenia guardado cero, se corrige.
+        if (config.defaultDuration <= 0) {
+            config.defaultDuration = 60
+        }
         if (config.startWeekWithCurrentDay) {
             config.startWeekWithCurrentDay = false
         }

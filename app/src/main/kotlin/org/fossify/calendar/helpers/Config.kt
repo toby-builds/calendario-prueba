@@ -312,7 +312,8 @@ class Config(context: Context) : BaseConfig(context) {
         set(defaultStartTime) = prefs.edit().putInt(DEFAULT_START_TIME, defaultStartTime).apply()
 
     var defaultDuration: Int
-        get() = prefs.getInt(DEFAULT_DURATION, 0)
+        // Una hora por defecto: con 0 el evento nacia con la misma hora de inicio y fin.
+        get() = prefs.getInt(DEFAULT_DURATION, 60)
         set(defaultDuration) = prefs.edit().putInt(DEFAULT_DURATION, defaultDuration).apply()
 
     var defaultCalendarId: Long
