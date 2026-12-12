@@ -230,7 +230,9 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                     fullHeight - res.getDimension(org.fossify.commons.R.dimen.one_dp).toInt()
             }
 
-            val initialScrollY = (rowHeight * config.startWeeklyAt).toInt()
+            // Abre en la hora actual menos una, como la vista de dia, y nunca antes de la 01:00.
+            val horaActual = DateTime().hourOfDay
+            val initialScrollY = (rowHeight * (horaActual - 1).coerceAtLeast(1)).toInt()
             updateScrollY(max(listener?.getCurrScrollY() ?: 0, initialScrollY))
         }
 
@@ -1108,7 +1110,7 @@ class WeekFragment : Fragment(), WeeklyCalendar {
 
     fun updateScrollY(y: Int) {
         if (wasFragmentInit) {
-            scrollView.scrollY = y
+            scrollView.scrollY = y.coerceAtLeast(rowHeight.toInt())
         }
     }
 

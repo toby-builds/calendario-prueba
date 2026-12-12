@@ -2,6 +2,8 @@ package org.fossify.calendar.helpers
 
 import android.content.Context
 import org.fossify.calendar.extensions.calendarsDB
+import org.fossify.calendar.extensions.config
+import org.fossify.calendar.extensions.eventsDB
 import org.fossify.calendar.extensions.updateWidgets
 import org.fossify.calendar.models.CalendarEntity
 
@@ -21,22 +23,81 @@ object Categorias {
 
     fun asegurar(context: Context) {
         try {
-            val existentes = context.calendarsDB.getCalendars().map { it.title.lowercase() }.toSet()
+            val existentes = context.calendarsDB.getCalendars().map { it.title.trim().lowercase() }.toSet()
             var cambiado = false
             for ((nombre, color) in aprobadas) {
-                if (existentes.contains(nombre.lowercase())) {
+                if (existentes.contains(nombre.trim().lowercase())) {
                     continue
                 }
-                context.calendarsDB.insertOrUpdate(
+                val nuevoId = context.calendarsDB.insertOrUpdate(
                     CalendarEntity(id = null, title = nombre, color = color)
                 )
+                // Una categoria nueva se marca sola: si no, nace invisible.
+                context.config.addDisplayCalendar(nuevoId.toString())
                 cambiado = true
             }
             if (cambiado) {
                 context.updateWidgets()
             }
+            fusionarDuplicados(context)
+            marcarFestivos(context)
+            limpiarCalendariosQueYaNoExisten(context)
         } catch (t: Throwable) {
             // sin categorias nuevas se sigue igual: no es critico
+        }
+    }
+
+    // Arranques cruzados dejaron dos calendarios con el mismo nombre (Finanzas, y quiza otros).
+    // Se queda el de id mas bajo, los eventos del sobrante pasan al que se queda y del sobrante
+    // solo se borra la fila del calendario: ningun evento se toca.
+    private fun fusionarDuplicados(context: Context) {
+        val todas = context.calendarsDB.getCalendars().filter { it.caldavCalendarId == 0 }
+        val grupos = todas.groupBy { it.title.trim().lowercase() }
+        var cambiado = false
+        for ((_, grupo) in grupos) {
+            if (grupo.size < 2) {
+                continue
+            }
+            val bueno = grupo.minByOrNull { it.id ?: Long.MAX_VALUE } ?: continue
+            val idBueno = bueno.id ?: continue
+            val visibles = HashSet(context.config.displayCalendars)
+            for (sobrante in grupo) {
+                val idSobrante = sobrante.id ?: continue
+                if (idSobrante == idBueno) {
+                    continue
+                }
+                context.eventsDB.moverEventosDeCalendario(idBueno, idSobrante)
+                context.calendarsDB.deleteCalendars(listOf(sobrante))
+                if (visibles.remove(idSobrante.toString())) {
+                    visibles.add(idBueno.toString())
+                }
+                cambiado = true
+            }
+            context.config.displayCalendars = visibles
+        }
+        if (cambiado) {
+            context.updateWidgets()
+        }
+    }
+
+    // Festivos es su calendario nativo para cargar festivos: tiene que salir marcado.
+    private fun marcarFestivos(context: Context) {
+        if (context.config.festivosMarcado) {
+            return
+        }
+        val festivos = context.calendarsDB.getCalendars()
+            .firstOrNull { it.title.trim().equals("Festivos", ignoreCase = true) && it.caldavCalendarId == 0 }
+        festivos?.id?.let { context.config.addDisplayCalendar(it.toString()) }
+        context.config.festivosMarcado = true
+    }
+
+    // Al fusionar quedan ids viejos en la lista de visibles: se limpian para no dejar basura.
+    private fun limpiarCalendariosQueYaNoExisten(context: Context) {
+        val vivos = context.calendarsDB.getCalendars().mapNotNull { it.id?.toString() }.toSet()
+        val actuales = context.config.displayCalendars
+        val limpios = actuales.intersect(vivos)
+        if (limpios.size != actuales.size) {
+            context.config.displayCalendars = limpios
         }
     }
 }

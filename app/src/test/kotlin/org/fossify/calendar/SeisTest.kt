@@ -15,6 +15,7 @@ import org.fossify.calendar.activities.MainActivity
 import org.fossify.calendar.extensions.calendarsDB
 import org.fossify.calendar.extensions.config
 import org.fossify.calendar.extensions.eventsDB
+import org.fossify.calendar.extensions.getWeeklyViewItemHeight
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -79,7 +80,7 @@ class SeisTest {
         // Horas distintas y como mucho dos solapados, mas un dia cargado para ver el "+N" del mes.
         val planes = listOf(
             Triple(0, 9, "Med"), Triple(0, 11, "Pago"),
-            Triple(1, 10, "Fiesta"), Triple(1, 10, "Cena"),
+            Triple(0, 10, "Fiesta"), Triple(0, 10, "Cena"),
             Triple(2, 8, "Gym"), Triple(2, 15, "Banco"),
             Triple(3, 9, "Reunión"), Triple(3, 9, "Cine"), Triple(3, 18, "Viaje"),
             Triple(5, 12, "Med"),
@@ -259,24 +260,72 @@ class SeisTest {
         capturar(a, nombre)
     }
 
+    // Deja el cajon en el estado que tenia el telefono: un "finanzas" duplicado con un evento
+    // dentro, y Festivos creado pero sin marcar. Despues corre la fusion y deja el resultado escrito.
+    private fun prepararDuplicados(ctx: Context, nombre: String) {
+        val hilo = Thread {
+            val original = ctx.calendarsDB.getCalendars().firstOrNull { it.title == "Finanzas" }
+            val copia = ctx.calendarsDB.insertOrUpdate(
+                org.fossify.calendar.models.CalendarEntity(id = null, title = "finanzas", color = 0xFFFF7F5C.toInt())
+            )
+            val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null,
+                    startTS = base + 15 * 3600L,
+                    endTS = base + 16 * 3600L,
+                    title = "Pago tarjeta",
+                    color = 0,
+                    calendarId = copia
+                )
+            )
+            // Festivos creado y sin marcar, como en el telefono.
+            val festivosId = ctx.calendarsDB.insertOrUpdate(
+                org.fossify.calendar.models.CalendarEntity(id = null, title = "Festivos", color = 0xFFF5D06B.toInt())
+            )
+            ctx.config.removeDisplayCalendars(HashSet(listOf(festivosId.toString())))
+            val antes = ctx.calendarsDB.getCalendars().joinToString(" | ") { "${it.id}:${it.title}" }
+            val eventosAntes = ctx.eventsDB.getAllEvents().size
+            org.fossify.calendar.helpers.Categorias.asegurar(ctx)
+            val despues = ctx.calendarsDB.getCalendars().joinToString(" | ") { "${it.id}:${it.title}" }
+            val eventosDespues = ctx.eventsDB.getAllEvents().size
+            val pagos = ctx.eventsDB.getAllEvents().count { it.title == "Pago tarjeta" }
+            val visibles = ctx.config.displayCalendars.sorted().joinToString(",")
+            val texto = "ANTES: $antes\neventos=$eventosAntes\nDESPUES: $despues\neventos=$eventosDespues\npagoTarjeta=$pagos\nvisibles=$visibles\nfinanzasOriginal=${original?.id}\n"
+            FileOutputStream(File("build/capturas/CAJON-DATOS-$nombre.txt")).use { it.write(texto.toByteArray()) }
+        }
+        hilo.start()
+        hilo.join()
+    }
+
     private fun conCajon(nombre: String, oscuro: Boolean) {
         colores(oscuro)
-        val a = abrir()
-        tocarVista(a, "Día")
+        // Primero la app abre la base; despues se deja el cajon como en el telefono
+        // (un Finanzas duplicado y Festivos sin marcar) y se corre la fusion.
+        abrir()
+        esperar()
+        prepararDuplicados(ApplicationProvider.getApplicationContext<Context>(), nombre)
+        // Actividad nueva para que el cajon se arme con la base ya fusionada.
+        val b = org.robolectric.Robolectric.buildActivity(org.fossify.calendar.activities.MainActivity::class.java).setup().get()
         idle()
-        insetBarra(a)
-        val dm = a.resources.displayMetrics
-        val decor = a.window.decorView
+        esperar(200)
+        tocarVista(b, "Día")
+        idle()
+        insetBarra(b)
+        val dm = b.resources.displayMetrics
+        val decor = b.window.decorView
         decor.measure(
             View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY)
         )
         decor.layout(0, 0, dm.widthPixels, dm.heightPixels)
         idle()
-        a.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.cajon_raiz)
+        b.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.cajon_raiz)
             .openDrawer(androidx.core.view.GravityCompat.START, false)
         idle()
-        capturar(a, nombre)
+        capturar(b, nombre)
     }
 
     @Test fun anioClaro() = unaAnio("SEIS-anio-claro", false)
@@ -336,20 +385,52 @@ class SeisTest {
             .inflate(org.fossify.calendar.R.layout.event_list_item, null, false)
         fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_title)?.text = "Fútbol · Manchester City"
         fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_time)?.text = "08:30 a. m. - 10:30 a. m."
+        fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_description)?.text = "007 · llevar los papeles y la planilla firmada"
+        // La barra de color la pinta el adaptador en la app; aqui se pinta a mano para verla.
+        fila.findViewById<android.view.View>(org.fossify.calendar.R.id.event_item_color_bar)?.background =
+            android.graphics.drawable.ColorDrawable(0xFF7B1E28.toInt())
+        // Fondo claro detras, como el de la lista.
+        val fondo = android.widget.FrameLayout(ctx).apply { setBackgroundColor(0xFFFCFCFF.toInt()) }
+        fondo.addView(fila)
         val ancho = 760
-        fila.measure(android.view.View.MeasureSpec.makeMeasureSpec(ancho, android.view.View.MeasureSpec.EXACTLY),
+        fondo.measure(android.view.View.MeasureSpec.makeMeasureSpec(ancho, android.view.View.MeasureSpec.EXACTLY),
             android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))
-        fila.layout(0, 0, ancho, fila.measuredHeight)
-        val bmp = Bitmap.createBitmap(ancho, fila.measuredHeight, Bitmap.Config.ARGB_8888)
+        fondo.layout(0, 0, ancho, fondo.measuredHeight)
+        val bmp = Bitmap.createBitmap(ancho, fondo.measuredHeight, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         bmp.eraseColor(Color.WHITE)
-        fila.draw(c)
+        fondo.draw(c)
         FileOutputStream(File("build/capturas/FILA-agenda.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        println("FILA_OK ${fila.measuredHeight}")
+        println("FILA_OK ${fondo.measuredHeight}")
     }
 
     @Test fun agendaClaro() = agenda("SEIS-agenda-claro", false)
     @Test fun agendaOscuro() = agenda("SEIS-agenda-oscuro", true)
+
+    // Tres maquetas de la semana con distinta altura de hora, para que Toby elija.
+    private fun semanaConAlto(nombre: String, dp: Float, oscuro: Boolean) {
+        colores(oscuro)
+        ApplicationProvider.getApplicationContext<Context>().config.weeklyViewItemHeightMultiplier =
+            dp / 60f
+        val a = abrir()
+        esperar()
+        sembrarEventos(ApplicationProvider.getApplicationContext<Context>())
+        tocarVista(a, "Semana")
+        idle()
+        repeat(6) { esperar(); idle() }
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val altoHora = ctx.getWeeklyViewItemHeight()
+        val altoLista = a.findViewById<android.view.View?>(org.fossify.calendar.R.id.week_events_holder)?.height ?: 0
+        val horasVisibles = if (altoHora > 0) altoLista / altoHora else 0f
+        val texto = "dpPedidos=$dp altoHoraPx=$altoHora altoListaPx=$altoLista horasVisibles=$horasVisibles\n"
+        FileOutputStream(File("build/capturas/ALTO-$nombre.txt")).use { it.write(texto.toByteArray()) }
+        insetBarra(a)
+        capturar(a, nombre)
+    }
+
+    @Test fun semanaA60() = semanaConAlto("SEMANA-A-60dp", 60f, false)
+    @Test fun semanaB80() = semanaConAlto("SEMANA-B-80dp", 80f, false)
+    @Test fun semanaC110() = semanaConAlto("SEMANA-C-110dp", 110f, false)
 
     @Test fun cajonClaro() = conCajon("SEIS-cajon-claro", false)
     @Test fun cajonOscuro() = conCajon("SEIS-cajon-oscuro", true)

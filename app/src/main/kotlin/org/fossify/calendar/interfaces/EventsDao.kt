@@ -29,6 +29,10 @@ interface EventsDao {
     @Query("SELECT DISTINCT location FROM events ORDER BY location COLLATE NOCASE")
     fun getAllLocations(): List<String>
 
+    // Fusion de calendarios duplicados: los eventos pasan al que se queda.
+    @Query("UPDATE events SET event_type = :nuevo WHERE event_type = :viejo")
+    fun moverEventosDeCalendario(nuevo: Long, viejo: Long)
+
     @Query("SELECT * FROM events WHERE event_type IN (:calendarIds) AND type = $TYPE_EVENT")
     fun getAllEventsWithCalendarIds(calendarIds: List<Long>): List<Event>
 

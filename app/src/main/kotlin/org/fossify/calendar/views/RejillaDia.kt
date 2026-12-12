@@ -106,6 +106,12 @@ class RejillaDia @JvmOverloads constructor(
 
     fun altoDeUnaHora(): Float = filaHora
 
+    companion object {
+        /** Primera hora que se dibuja: la fila de las 00:00 no se muestra. */
+        const val HORA_INICIAL = 1
+        const val HORAS_REJILLA = 23
+    }
+
     fun coloresDelTema() {
         // Valores medidos sobre la maqueta aprobada: no se heredan del tema.
         val paleta = context.paletaDia()
@@ -162,7 +168,7 @@ class RejillaDia @JvmOverloads constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val ancho = MeasureSpec.getSize(widthMeasureSpec)
         margenIzquierdo = ancho * 0.17f
-        val alto = (margenSuperior + filaHora * 24).roundToInt() + (12 * densidad).roundToInt()
+        val alto = (margenSuperior + filaHora * HORAS_REJILLA).roundToInt() + (12 * densidad).roundToInt()
         setMeasuredDimension(ancho, alto)
     }
 
@@ -175,32 +181,28 @@ class RejillaDia @JvmOverloads constructor(
         val ancho = width.toFloat()
         val finLinea = ancho - 2 * densidad
 
-        // Horas y lineas
-        for (h in 0..23) {
-            val y = margenSuperior + (h * filaHora).toFloat()
-            if (h > 0) {
-                canvas.drawLine(margenIzquierdo, y, finLinea, y, pincelLinea)
-            }
-            if (h > 0) {
-                val etiqueta = etiquetaHora(h)
-                val altoTexto = pincelHora.descent() - pincelHora.ascent()
-                canvas.drawText(etiqueta, 5 * densidad, y + altoTexto / 2, pincelHora)
-            }
+        // Horas y lineas. La rejilla arranca a la 01:00: la fila de las 00:00 no existe.
+        for (h in HORA_INICIAL..23) {
+            val y = margenSuperior + ((h - HORA_INICIAL) * filaHora).toFloat()
+            canvas.drawLine(margenIzquierdo, y, finLinea, y, pincelLinea)
+            val etiqueta = etiquetaHora(h)
+            val altoTexto = pincelHora.descent() - pincelHora.ascent()
+            canvas.drawText(etiqueta, 5 * densidad, y + altoTexto / 2, pincelHora)
         }
 
         // Raya que separa la cabecera de la rejilla
         canvas.drawLine(0f, 0f, ancho, 0f, pincelLinea)
 
         // Linea vertical que separa la columna de las horas de la columna del dia.
-        canvas.drawLine(margenIzquierdo, 0f, margenIzquierdo, margenSuperior + filaHora * 24, pincelLinea)
+        canvas.drawLine(margenIzquierdo, 0f, margenIzquierdo, margenSuperior + filaHora * HORAS_REJILLA, pincelLinea)
 
         // Eventos: los que se solapan van lado a lado, no uno debajo del otro
         val anchoDisponible = finLinea - margenIzquierdo
         for ((evento, columna, columnas) in repartirColumnas(eventos)) {
             val inicio = Formatter.getDateTimeFromTS(evento.startTS)
             val fin = Formatter.getDateTimeFromTS(evento.endTS)
-            val desdeMin = if (evento.getIsAllDay()) 0 else inicio.minuteOfDay
-            var hastaMin = if (evento.getIsAllDay()) 24 * 60 else fin.minuteOfDay
+            val desdeMin = if (evento.getIsAllDay()) 0 else (inicio.minuteOfDay - HORA_INICIAL * 60).coerceAtLeast(0)
+            var hastaMin = if (evento.getIsAllDay()) HORAS_REJILLA * 60 else (fin.minuteOfDay - HORA_INICIAL * 60).coerceAtLeast(0)
             if (hastaMin <= desdeMin) {
                 hastaMin = (desdeMin + 30).coerceAtMost(24 * 60)
             }
@@ -281,8 +283,8 @@ class RejillaDia @JvmOverloads constructor(
         // Marca del ahora: linea roja con su punto a la izquierda
         if (esHoy) {
             val ahora = org.joda.time.DateTime()
-            val y = margenSuperior + (ahora.hourOfDay + ahora.minuteOfHour / 60f) * filaHora
-            if (y in 0f..(filaHora * 24)) {
+            val y = margenSuperior + (ahora.hourOfDay + ahora.minuteOfHour / 60f - HORA_INICIAL) * filaHora
+            if (y in 0f..(filaHora * HORAS_REJILLA)) {
                 canvas.drawLine(margenIzquierdo - 2 * densidad, y, finLinea, y, pincelAhora)
                 pincelAhora.style = Paint.Style.FILL
                 canvas.drawCircle(margenIzquierdo - 6 * densidad, y, 4 * densidad, pincelAhora)
@@ -395,8 +397,8 @@ class RejillaDia @JvmOverloads constructor(
                 }
             }
             // Tocar un hueco vacio abre un evento nuevo a esa hora
-            val minutos = (((event.y - margenSuperior) / filaHora) * 60).toInt()
-            if (event.x > margenIzquierdo && minutos in 0..(24 * 60 - 15)) {
+            val minutos = (((event.y - margenSuperior) / filaHora) * 60).toInt() + HORA_INICIAL * 60
+            if (event.x > margenIzquierdo && minutos in (HORA_INICIAL * 60)..(24 * 60 - 15)) {
                 val redondeado = (minutos / 15) * 15
                 alTocarHueco?.invoke(redondeado)
                 return true

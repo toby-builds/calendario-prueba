@@ -185,6 +185,11 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(PALETTE_V2_APPLIED, false)
         set(paletteV2Applied) = prefs.edit().putBoolean(PALETTE_V2_APPLIED, paletteV2Applied).apply()
 
+    // Una sola vez: Festivos queda marcado aunque la instalacion ya existiera.
+    var festivosMarcado: Boolean
+        get() = prefs.getBoolean(FESTIVOS_MARCADO, false)
+        set(festivosMarcado) = prefs.edit().putBoolean(FESTIVOS_MARCADO, festivosMarcado).apply()
+
     var batteryAsked: Boolean
         get() = prefs.getBoolean(BATTERY_ASKED, false)
         set(batteryAsked) = prefs.edit().putBoolean(BATTERY_ASKED, batteryAsked).apply()

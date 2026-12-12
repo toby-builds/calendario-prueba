@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tres barras de 19 x 15 dp, barra de 2 dp y 6,5 dp de centro a centro:
+     las mismas medidas que la hamburguesa de Fossify. La caja de 40 dp no cambia,
+     asi que la cabecera sigue alineada igual. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -6,5 +9,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#FF000000"
-        android:pathData="M3,6h18v2H3zM3,11h18v2H3zM3,16h18v2H3z" />
+        android:pathData="M2.5,4.5h19v2H2.5zM2.5,11h19v2H2.5zM2.5,17.5h19v2H2.5z" />
 </vector>
