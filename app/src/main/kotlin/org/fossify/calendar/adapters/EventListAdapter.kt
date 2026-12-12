@@ -181,9 +181,21 @@ class EventListAdapter(
                 newTextColor = properPrimaryColor
             }
 
-            eventItemTime.setTextColor(newTextColor)
-            eventItemTitle.setTextColor(newTextColor)
-            eventItemDescription.setTextColor(newTextColor)
+            // El titulo va siempre a tinta llena: en gris no se leia. La hora y la descripcion
+            // llevan un apagado suave, nunca el 50 % que dejaba la fila ilegible.
+            val tintaTitulo = if (listEvent.startTS <= now && listEvent.endTS >= now && !isPrintVersion) {
+                properPrimaryColor
+            } else {
+                textColor
+            }
+            eventItemTitle.setTextColor(tintaTitulo)
+            val tintaSuave = if (newTextColor == tintaTitulo) {
+                newTextColor.adjustAlpha(0.78f)
+            } else {
+                newTextColor.adjustAlpha(0.78f)
+            }
+            eventItemTime.setTextColor(tintaSuave)
+            eventItemDescription.setTextColor(tintaSuave)
             eventItemTaskImage.applyColorFilter(newTextColor)
             eventItemTaskImage.beVisibleIf(listEvent.isTask)
 

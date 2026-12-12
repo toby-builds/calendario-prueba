@@ -159,8 +159,9 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
         val hourDateTime = DateTime().withDate(2000, 1, 1).withTime(0, 0, 0, 0)
         // La fila de las 00:00 no se muestra: la primera etiqueta es 01:00 y va corrida
         // una fila hacia abajo para seguir alineada con la rejilla.
-        // Media fila arriba: cada etiqueta queda centrada sobre su linea de hora.
-        binding.weekViewHoursHolder.setPadding(0, itemHeight / 2, 0, 0)
+        // Una fila de relleno: la fila de las 00:00 queda arriba sin etiqueta y la primera
+        // etiqueta visible es la 1 a. m., alineada con su linea.
+        binding.weekViewHoursHolder.setPadding(0, itemHeight, 0, 0)
         for (i in 1..23) {
             // Etiqueta corta, como la referencia de Fossify: "7 a. m.", no "07:00".
             val h = if (i % 12 == 0) 12 else i % 12
@@ -296,9 +297,7 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
     }
 
     override fun scrollTo(y: Int) {
-        // Nunca por encima de la 01:00: la fila de las 00:00 no existe en pantalla.
-        val minimo = requireContext().getWeeklyViewItemHeight().toInt()
-        val seguro = y.coerceAtLeast(minimo)
+        val seguro = y.coerceAtLeast(0)
         binding.weekViewHoursScrollview.scrollY = seguro
         weekScrollY = seguro
     }

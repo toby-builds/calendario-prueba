@@ -16,6 +16,7 @@ import org.fossify.calendar.extensions.calendarsDB
 import org.fossify.calendar.extensions.config
 import org.fossify.calendar.extensions.eventsDB
 import org.fossify.calendar.extensions.getWeeklyViewItemHeight
+import org.fossify.commons.extensions.getProperTextColor
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -386,6 +387,12 @@ class SeisTest {
         fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_title)?.text = "Fútbol · Manchester City"
         fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_time)?.text = "08:30 a. m. - 10:30 a. m."
         fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_description)?.text = "007 · llevar los papeles y la planilla firmada"
+        // Los mismos colores que pone el adaptador: titulo a tinta llena, hora y descripcion al 78 %.
+        val tinta = ctx.getProperTextColor()
+        fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_title)?.setTextColor(tinta)
+        val suave = androidx.core.graphics.ColorUtils.setAlphaComponent(tinta, 199)
+        fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_time)?.setTextColor(suave)
+        fila.findViewById<android.widget.TextView>(org.fossify.calendar.R.id.event_item_description)?.setTextColor(suave)
         // La barra de color la pinta el adaptador en la app; aqui se pinta a mano para verla.
         fila.findViewById<android.view.View>(org.fossify.calendar.R.id.event_item_color_bar)?.background =
             android.graphics.drawable.ColorDrawable(0xFF7B1E28.toInt())
