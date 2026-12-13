@@ -13,13 +13,14 @@ import org.fossify.calendar.models.CalendarEntity
  * nombre, se respeta la que el tenga puesta.
  */
 object Categorias {
+    // Todas con dos emojis delante, y Futbol primero: es el que mas se usa.
     private val aprobadas = listOf(
-        "Personal" to 0xFF4DA3FF.toInt(),   // azul
-        "Eventos" to 0xFF4CD964.toInt(),    // verde
-        "Finanzas" to 0xFFFF7F5C.toInt(),   // salmon
-        "Festivos" to 0xFFF5D06B.toInt(),   // amarillo palido
-        "\uD83E\uDE7A\uD83D\uDE91 Salud" to 0xFF7E57C2.toInt(),  // violeta, estetoscopio y ambulancia
-        "\uD83C\uDFDF\uFE0F\u26BD Fútbol" to 0xFFC2414F.toInt(),  // rojo cereza (provisional)
+        "\uD83C\uDFDF\uFE0F\u26BD Fútbol" to 0xFFC2414F.toInt(),      // rojo cereza
+        "\uD83E\uDE7A\uD83D\uDE91 Salud" to 0xFF7E57C2.toInt(),      // violeta
+        "\uD83D\uDCB3\uD83D\uDCB0 Finanzas" to 0xFFFF7F5C.toInt(),   // salmon
+        "\uD83C\uDF89\uD83E\uDD73 Eventos" to 0xFF4CD964.toInt(),    // verde
+        "\uD83D\uDE0E\uD83D\uDCAA Personal" to 0xFF4DA3FF.toInt(),   // azul
+        "Festivos" to 0xFFF5D06B.toInt(),                                // amarillo palido
     )
 
     /**
@@ -43,10 +44,19 @@ object Categorias {
 
     fun asegurar(context: Context) {
         try {
-            val existentes = context.calendarsDB.getCalendars().map { clave(it.title) }.toSet()
             var cambiado = false
             for ((nombre, color) in aprobadas) {
-                if (existentes.contains(clave(nombre))) {
+                val yaEsta = context.calendarsDB.getCalendars()
+                    .firstOrNull { it.caldavCalendarId == 0 && clave(it.title) == clave(nombre) }
+                if (yaEsta != null) {
+                    // Si existe con otro nombre (Personal sin emojis, por ejemplo), se renombra
+                    // al nombre aprobado: asi el telefono y el servidor hablan igual.
+                    if (yaEsta.title != nombre || yaEsta.color != color) {
+                        yaEsta.title = nombre
+                        yaEsta.color = color
+                        context.calendarsDB.insertOrUpdate(yaEsta)
+                        cambiado = true
+                    }
                     continue
                 }
                 val nuevoId = context.calendarsDB.insertOrUpdate(
