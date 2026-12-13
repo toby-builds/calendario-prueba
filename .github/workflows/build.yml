@@ -78,6 +78,7 @@ jobs:
             echo "Intento de capturas $intento"
             if gradle testFossDebugUnitTest \
               --tests org.fossify.calendar.CapturaTest.descripcionDePartido \
+              --tests org.fossify.calendar.CapturaTest.fichaCitaMedica \
               --tests org.fossify.calendar.CapturaTest.descripcionEditando \
               --tests org.fossify.calendar.CapturaTest.descripcionSencilla \
               --tests org.fossify.calendar.CapturaTest.fichaAl55 \
