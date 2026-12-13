@@ -80,6 +80,12 @@ object Escenas {
         if (delLugar.isNotBlank()) {
             return delLugar
         }
+        // El lugar manda, pero solo si se reconoce el estadio. Si no, se respeta lo que traia
+        // el evento tal cual (normalmente el neutro): poner el estadio del club cuando el
+        // partido es en cancha ajena seria peor que una foto generica.
+        if (escena.isNotBlank() && idDe(context, escena) != 0) {
+            return escena
+        }
         val delEquipo = escenaDeEquipo(context, tituloEvento)
         if (delEquipo.isNotBlank()) {
             return delEquipo
