@@ -410,6 +410,34 @@ class CapturaTest {
         capturar(a, "V70-cuadro-texto")
     }
 
+
+    /** Comprueba que la app pide los eventos al servidor al abrir y cuantos deja en la base. */
+    @Test
+    fun sincronizaBaja() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val activity = abrir()
+        repeat(12) { Thread.sleep(2000); idle() }
+        val hilo = Thread {
+            try {
+                val todos = ctx.eventsDB.getAllEvents()
+                val cals = ctx.calendarsDB.getCalendars()
+                val diag = StringBuilder()
+                diag.appendLine("eventos_en_base=${todos.size}")
+                diag.appendLine("calendarios=${cals.size}")
+                diag.appendLine("visibles=${ctx.config.displayCalendars}")
+                diag.appendLine("configurado=${org.fossify.calendar.sync.SyncApi.isConfigured()}")
+                diag.appendLine("base=${org.fossify.calendar.BuildConfig.SYNC_BASE_URL}")
+                File("build/capturas").mkdirs()
+                File("build/capturas/V72-sync.txt").writeText(diag.toString())
+            } catch (t: Throwable) {
+                File("build/capturas").mkdirs()
+                File("build/capturas/V72-sync.txt").writeText("fallo: $t")
+            }
+        }
+        hilo.start(); hilo.join()
+        capturar(activity, "V72-tras-sincronizar")
+    }
+
     /** Siembra un evento y lo deja en la base. Devuelve id y hora de inicio. */
     private fun sembrar(titulo: String, descripcion: String, lugar: String, calendario: String): Pair<Long, Long> {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
