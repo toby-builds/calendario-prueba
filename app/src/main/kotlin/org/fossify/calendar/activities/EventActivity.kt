@@ -34,7 +34,6 @@ import org.fossify.calendar.databinding.ActivityEventBinding
 import org.fossify.calendar.databinding.ItemAttendeeBinding
 import org.fossify.calendar.dialogs.DeleteEventDialog
 import org.fossify.calendar.dialogs.EditRepeatingEventDialog
-import org.fossify.calendar.dialogs.ReminderWarningDialog
 import org.fossify.calendar.dialogs.RepeatLimitTypePickerDialog
 import org.fossify.calendar.dialogs.RepeatRuleWeeklyDialog
 import org.fossify.calendar.dialogs.SelectCalendarDialog
@@ -1773,17 +1772,10 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun saveCurrentEvent() {
-        if (config.wasAlarmWarningShown || (mReminder1Minutes == REMINDER_OFF && mReminder2Minutes == REMINDER_OFF && mReminder3Minutes == REMINDER_OFF)) {
-            ensureBackgroundThread {
-                saveEvent()
-            }
-        } else {
-            ReminderWarningDialog(this) {
-                config.wasAlarmWarningShown = true
-                ensureBackgroundThread {
-                    saveEvent()
-                }
-            }
+        // Sin el aviso de los recordatorios: venia del paquete de Fossify, salia en ingles y
+        // ya no tiene sentido porque los recordatorios estan probados y funcionan.
+        ensureBackgroundThread {
+            saveEvent()
         }
     }
 
