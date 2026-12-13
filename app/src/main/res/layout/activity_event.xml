@@ -55,20 +55,54 @@
                     android:scaleType="centerCrop" />
             </FrameLayout>
 
-            <org.fossify.commons.views.MyEditText
-                android:id="@+id/event_title"
-                android:layout_width="match_parent"
+            <!-- Franja de la categoria: los dos emojis y el nombre, con su color. -->
+            <LinearLayout
+                android:id="@+id/franja_categoria"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/cuadro_ilustracion"
                 android:layout_marginStart="@dimen/activity_margin"
                 android:layout_marginTop="@dimen/activity_margin"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/franja_emojis"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/franja_nombre"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <org.fossify.commons.views.MyEditText
+                android:id="@+id/event_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/franja_categoria"
+                android:layout_marginStart="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/small_margin"
                 android:layout_marginEnd="@dimen/activity_margin"
+                android:background="@null"
                 android:hint="@string/title"
                 android:inputType="textCapSentences"
                 android:maxLength="180"
                 android:minEms="20"
                 android:textCursorDrawable="@null"
-                android:textSize="@dimen/day_text_size" />
+                android:textSize="19sp"
+                android:textStyle="bold" />
 
             <org.fossify.commons.views.MyAutoCompleteTextView
                 android:id="@+id/event_location"
@@ -76,8 +110,9 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/event_title"
                 android:layout_marginStart="@dimen/activity_margin"
-                android:layout_marginTop="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/small_margin"
                 android:layout_toStartOf="@+id/event_show_on_map"
+                android:background="@null"
                 android:hint="@string/location"
                 android:inputType="textCapWords"
                 android:maxLength="180"
@@ -102,6 +137,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/event_location"
+                android:background="@null"
                 android:layout_marginStart="@dimen/activity_margin"
                 android:layout_marginTop="@dimen/activity_margin"
                 android:layout_marginEnd="@dimen/activity_margin"

@@ -117,6 +117,7 @@ import org.fossify.commons.dialogs.ConfirmationAdvancedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.addBitIf
+import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beGoneIf
@@ -709,6 +710,26 @@ class EventActivity : SimpleActivity() {
         updateAccessLevelText()
     }
 
+    /** Franja de arriba del detalle: los dos emojis de la categoria y su nombre, en su color. */
+    private fun pintarFranjaCategoria(nombre: String, color: Int) {
+        if (nombre.isBlank()) {
+            binding.franjaCategoria.visibility = View.GONE
+            return
+        }
+        val emojis = org.fossify.calendar.helpers.EmojiCalendario.para(nombre)
+        val tinta = if (color == 0) getProperPrimaryColor() else color
+        binding.franjaEmojis.text = emojis.joinToString(" ")
+        binding.franjaEmojis.beVisibleIf(emojis.isNotEmpty())
+        binding.franjaNombre.text = nombre
+        binding.franjaEmojis.setTextColor(tinta)
+        binding.franjaNombre.setTextColor(tinta)
+        binding.franjaCategoria.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 16 * resources.displayMetrics.density
+            setColor(tinta.adjustAlpha(0.14f))
+        }
+        binding.franjaCategoria.visibility = View.VISIBLE
+    }
+
     private fun setupEditEvent() {
         mIsNewEvent = false
         val realStart = if (mEventOccurrenceTS == 0L) mEvent.startTS else mEventOccurrenceTS
@@ -739,10 +760,12 @@ class EventActivity : SimpleActivity() {
         binding.eventLocation.setText(mEvent.location)
         binding.eventDescription.setText(mEvent.description)
 
-        // La ilustracion va como cuadro enmarcado arriba; el resto de la ficha queda en texto.
-        val tituloCalendario = mStoredCalendars.firstOrNull { it.id == mEvent.calendarId }?.title ?: ""
-        binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario))
-        binding.cuadroIlustracion.visibility = View.VISIBLE
+        // Fondo liso: fuera la foto. La franja de arriba lleva los emojis y el nombre de la categoria.
+        val calendario = mStoredCalendars.firstOrNull { it.id == mEvent.calendarId }
+        val tituloCalendario = calendario?.title ?: ""
+        binding.cuadroIlustracion.visibility = View.GONE
+        binding.eventTitle.setTypeface(null, android.graphics.Typeface.BOLD)
+        pintarFranjaCategoria(tituloCalendario, calendario?.color ?: 0)
 
         mReminder1Minutes = mEvent.reminder1Minutes
         mReminder2Minutes = mEvent.reminder2Minutes

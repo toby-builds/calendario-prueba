@@ -166,7 +166,7 @@ class EventListAdapter(
                 EscenaFondo(
                     mapaEscena,
                     colorPastel,
-                    208,
+                    110,
                     resources.getDimension(org.fossify.commons.R.dimen.medium_margin)
                 )
             } else {
@@ -174,7 +174,12 @@ class EventListAdapter(
             }
             eventItemTitle.text = listEvent.title
             eventItemTitle.checkViewStrikeThrough(listEvent.shouldStrikeThrough())
-            eventItemTime.text = if (listEvent.isAllDay) allDayString else Formatter.getTimeFromTS(activity, listEvent.startTS)
+            // La fecha va en cada tarjeta: el separador del dia no basta para saber cuando es.
+            val diaCorto = Formatter.getDateTimeFromCode(Formatter.getDayCodeFromTS(listEvent.startTS)).let {
+                val nombre = it.dayOfWeek().getAsShortText(java.util.Locale.getDefault()).trimEnd('.')
+                "$nombre ${it.dayOfMonth}"
+            }
+            eventItemTime.text = "$diaCorto · " + if (listEvent.isAllDay) allDayString else Formatter.getTimeFromTS(activity, listEvent.startTS)
             if (listEvent.startTS != listEvent.endTS) {
                 if (!listEvent.isAllDay) {
                     eventItemTime.text = "${eventItemTime.text} - ${Formatter.getTimeFromTS(activity, listEvent.endTS)}"
