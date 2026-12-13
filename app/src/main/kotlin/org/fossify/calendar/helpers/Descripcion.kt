@@ -25,7 +25,9 @@ object Descripcion {
 
     fun agrupar(texto: String?, lugar: String?): DescripcionAgrupada? {
         if (texto.isNullOrBlank()) return null
-        val renglones = texto.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val renglones = texto.lines()
+            .map { sinEmojis(it).trim() }
+            .filter { it.isNotEmpty() }
         if (renglones.size < 2) return null
 
         val horas = mutableListOf<String>()
@@ -45,8 +47,8 @@ object Descripcion {
             if (equipoA.isEmpty() && !renglon.contains(":")) {
                 val m = RE_EQUIPOS.find(renglon)
                 if (m != null) {
-                    equipoA = m.groupValues[1].trim()
-                    equipoB = m.groupValues[2].trim()
+                    equipoA = sinEmojis(m.groupValues[1]).trim()
+                    equipoB = sinEmojis(m.groupValues[2]).trim()
                     continue
                 }
             }
@@ -58,7 +60,10 @@ object Descripcion {
             detalle.add(renglon)
         }
 
-        val agrupada = DescripcionAgrupada(horas.joinToString(" · "), grupo, equipoA, equipoB, detalle)
+        val agrupada = DescripcionAgrupada(
+            horas.map { acortarHora(it) }.joinToString(" · "),
+            grupo, equipoA, equipoB, detalle
+        )
         return if (agrupada.sePuedeMostrar) agrupada else null
     }
 
@@ -69,6 +74,24 @@ object Descripcion {
         if (a.length < 5 || b.length < 5) return false
         return b.contains(a) || a.contains(b)
     }
+
+    /**
+     * "8:00 p. m. (hora oficial, Colombia UTC-5)" se queda en "8:00 p. m. Colombia": la hora y
+     * la zona, nada mas. Asi las dos zonas caben en un renglon.
+     */
+    private fun acortarHora(linea: String): String {
+        val hora = Regex("""\d{1,2}:\d{2}\s*[ap]\.?\s*m\.?""", RegexOption.IGNORE_CASE).find(linea)?.value ?: linea
+        val dentro = Regex("""\(([^)]*)\)""").find(linea)?.groupValues?.get(1) ?: return hora
+        val zona = dentro.split(",", " ").map { it.trim() }.firstOrNull {
+            it.isNotEmpty() && it.any { c -> c.isLetter() } &&
+                !it.equals("hora", true) && !it.equals("oficial", true) && !it.startsWith("UTC", true)
+        } ?: return hora
+        return "$hora $zona"
+    }
+
+    /** Fuera los emojis del principio: los nombres de equipo y las horas van limpios. */
+    fun sinEmojis(texto: String): String =
+        texto.replace(Regex("""^[\p{So}\p{Sk}\p{Cn}\uFE0F\u200D\u20E3\s]+"""), "")
 
     fun normal(texto: String): String =
         java.text.Normalizer.normalize(texto.lowercase(), java.text.Normalizer.Form.NFD)

@@ -157,9 +157,9 @@
                         android:id="@+id/hora_descripcion"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:ellipsize="end"
+                        android:ellipsize="none"
                         android:fontFamily="@font/roboto_medium"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textColor="?android:attr/textColorPrimary"
                         android:textSize="22sp"
                         android:visibility="gone"
@@ -195,8 +195,11 @@
 
                         <org.fossify.commons.views.MyTextView
                             android:id="@+id/equipo_a"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
                             android:layout_marginStart="6dp"
                             android:fontFamily="@font/roboto_regular"
                             android:textColor="?android:attr/textColorPrimary"
@@ -223,8 +226,11 @@
 
                         <org.fossify.commons.views.MyTextView
                             android:id="@+id/equipo_b"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
                             android:layout_marginStart="6dp"
                             android:fontFamily="@font/roboto_regular"
                             android:textColor="?android:attr/textColorPrimary"

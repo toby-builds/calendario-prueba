@@ -438,6 +438,31 @@ class CapturaTest {
         capturar(activity, "V72-tras-sincronizar")
     }
 
+
+    /** La ficha con un evento de verdad, con la descripcion tal como la manda el servidor. */
+    private val descripcionReal = "🏆 Liga BetPlay DIMAYOR II-2026 · Partido de ida\n" +
+        "⚽ 🟢⚪🐯 Atlético Nacional vs 🔴🔵 Deportivo Pasto\n" +
+        "🟨 Árbitro: Carlos Andrés Márquez Ortega (Colombia)\n" +
+        "🕒 8:00 p. m. (hora oficial, Colombia UTC-5)\n" +
+        "🕒 9:00 p. m. (Caracas)"
+
+    @Test
+    fun fichaReal() {
+        abrir()
+        val (id, inicio) = sembrar(
+            "⚽ 🇨🇴 Fútbol · Atlético Nacional vs Deportivo Pasto · 🏆 Liga BetPlay",
+            descripcionReal,
+            "🏟️ Atanasio Girardot, Medellín",
+            "Fútbol"
+        )
+        val a = abrirEvento(id, inicio)
+        capturar(a, "V73-recogido")
+        a.findViewById<View>(org.fossify.calendar.R.id.editar_texto)?.performClick()
+        idle()
+        esperar()
+        capturar(a, "V74-desplegado")
+    }
+
     /** Siembra un evento y lo deja en la base. Devuelve id y hora de inicio. */
     private fun sembrar(titulo: String, descripcion: String, lugar: String, calendario: String): Pair<Long, Long> {
         val ctx = ApplicationProvider.getApplicationContext<Context>()

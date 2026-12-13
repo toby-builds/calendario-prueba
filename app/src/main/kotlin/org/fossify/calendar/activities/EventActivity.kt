@@ -712,6 +712,37 @@ class EventActivity : SimpleActivity() {
     }
 
     /** Franja de arriba del detalle: los dos emojis de la categoria y su nombre, en su color. */
+    // Los ajustes del evento que se esconden cuando la descripcion esta recogida.
+    private val idsAjustes = intArrayOf(
+        R.id.event_time_image, R.id.event_all_day_holder, R.id.event_start_date, R.id.event_start_time,
+        R.id.event_end_date, R.id.event_end_time, R.id.event_duracion_holder, R.id.event_time_zone_divider,
+        R.id.event_time_zone_image, R.id.event_time_zone, R.id.event_date_time_divider, R.id.event_reminder_image,
+        R.id.event_reminder_1, R.id.event_reminder_1_type, R.id.event_reminder_2, R.id.event_reminder_2_type,
+        R.id.event_reminder_3, R.id.event_reminder_3_type, R.id.event_reminder_divider, R.id.event_repetition_image,
+        R.id.event_repetition, R.id.event_repetition_rule_holder, R.id.event_repetition_limit_holder,
+        R.id.event_repetition_divider, R.id.event_attendees_image, R.id.event_attendees_holder,
+        R.id.event_attendees_divider, R.id.event_status_image, R.id.event_status, R.id.event_status_divider,
+        R.id.event_access_level_image, R.id.event_access_level, R.id.event_access_level_divider,
+        R.id.event_availability_image, R.id.event_availability, R.id.event_availability_divider,
+        R.id.event_calendar_image, R.id.event_calendar_holder, R.id.calendar_divider, R.id.event_color_image,
+        R.id.event_color_holder, R.id.event_color_divider
+    )
+    private var visibilidadAjustes: IntArray? = null
+
+    /**
+     * Recogido se ve solo la descripcion; desplegado vuelve todo. La primera vez se guarda
+     * como estaba cada ajuste, para devolverlo tal cual.
+     */
+    private fun plegarAjustes(ocultar: Boolean) {
+        val guardada = visibilidadAjustes ?: IntArray(idsAjustes.size) { i ->
+            findViewById<View>(idsAjustes[i])?.visibility ?: View.GONE
+        }.also { visibilidadAjustes = it }
+        idsAjustes.forEachIndexed { i, id ->
+            val vista = findViewById<View>(id) ?: return@forEachIndexed
+            vista.visibility = if (ocultar) View.GONE else guardada[i]
+        }
+    }
+
     /**
      * La descripcion se agrupa en tres niveles: hora, grupo y detalle. Si el texto no se puede
      * agrupar, no se toca nada y queda el campo de texto de siempre, sin huecos vacios.
@@ -748,16 +779,21 @@ class EventActivity : SimpleActivity() {
         bloque.visibility = View.VISIBLE
         editar.visibility = View.VISIBLE
         binding.eventDescription.visibility = View.GONE
+        // Recogida por defecto: solo la descripcion.
+        binding.root.post { plegarAjustes(true) }
         editar.setText(R.string.editar_texto_cerrado)
 
         editar.setOnClickListener {
             val abriendo = binding.eventDescription.visibility != View.VISIBLE
             if (abriendo) {
+                // Desplegado: se escribe y se ven los ajustes del evento.
                 bloque.visibility = View.GONE
                 binding.eventDescription.visibility = View.VISIBLE
+                plegarAjustes(false)
                 editar.setText(R.string.editar_texto_abierto)
             } else {
-                // Se vuelve a leer lo que haya escrito: el dato es el del campo, no una copia.
+                // Recogido: solo la descripcion, y los ajustes otra vez a su sitio.
+                plegarAjustes(true)
                 pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
             }
         }
