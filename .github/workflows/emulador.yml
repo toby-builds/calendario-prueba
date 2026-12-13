@@ -93,6 +93,13 @@ jobs:
           python3 ci/tocar_xy.py 946 2024 | tee evidencia/toque.txt || true
           sleep 4
           adb exec-out screencap -p > evidencia/03-ficha-desplegada.png
+          python3 ci/tocar_xy.py 450 1320 | tee -a evidencia/toque.txt || true
+          sleep 2
+          adb shell input text " ok" || true
+          sleep 1
+          adb shell input keyevent 111 || true
+          sleep 2
+          adb exec-out screencap -p > evidencia/04-titulo-cambiado.png
           python3 ci/tocar_xy.py 1015 152 | tee -a evidencia/toque.txt || true
           sleep 3
           adb exec-out screencap -p > evidencia/05-menu-abierto.png
