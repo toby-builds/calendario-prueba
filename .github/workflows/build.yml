@@ -94,7 +94,7 @@ jobs:
 
       - name: Capturas de las vistas
         continue-on-error: true
-        run: gradle testFossDebugUnitTest --tests org.fossify.calendar.SeisTest -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+        run: gradle testFossDebugUnitTest --tests org.fossify.calendar.SeisTest --tests org.fossify.calendar.CapturaTest -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: Subir capturas
         if: always()
