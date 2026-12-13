@@ -23,6 +23,7 @@ import org.fossify.calendar.extensions.scheduleNextEventReminder
 import org.fossify.calendar.extensions.updateWidgets
 import org.fossify.calendar.helpers.ACTION_EVENTS_CHANGED
 import org.fossify.calendar.helpers.Formatter
+import org.fossify.calendar.helpers.Categorias
 import org.fossify.calendar.helpers.LOCAL_CALENDAR_ID
 import org.fossify.calendar.helpers.REMINDER_NOTIFICATION
 import org.fossify.calendar.models.Event
@@ -212,7 +213,14 @@ internal object SyncRunner {
         if (category.isBlank()) {
             return LOCAL_CALENDAR_ID
         }
-        return context.calendarsDB.getLocalCalendarIdWithTitle(category) ?: LOCAL_CALENDAR_ID
+        context.calendarsDB.getLocalCalendarIdWithTitle(category)?.let { return it }
+        // Segundo intento sin el selector de variacion del emoji ni espacios de sobra: un emoji
+        // escrito distinto no puede mandar todos los eventos al calendario Personal.
+        val buscada = Categorias.clave(category)
+        return context.calendarsDB.getCalendars()
+            .firstOrNull { it.caldavCalendarId == 0 && Categorias.clave(it.title) == buscada }
+            ?.id
+            ?: LOCAL_CALENDAR_ID
     }
 
     private fun categoryName(context: Context, calendarId: Long): String =

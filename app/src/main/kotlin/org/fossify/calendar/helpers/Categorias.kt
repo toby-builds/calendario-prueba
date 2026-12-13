@@ -19,14 +19,27 @@ object Categorias {
         "Eventos" to 0xFF4CD964.toInt(),    // verde
         "Finanzas" to 0xFFFF7F5C.toInt(),   // salmon
         "Festivos" to 0xFFF5D06B.toInt(),   // amarillo palido
+        "\uD83E\uDE7A Salud" to 0xFF7E57C2.toInt(),          // violeta, con el estetoscopio
+        "\uD83C\uDFDF\uFE0F\u26BD Fútbol" to 0xFFC2414F.toInt(),  // rojo cereza (provisional)
     )
+
+    /**
+     * Nombre comparable: sin el selector de variacion del emoji, sin espacios de sobra y en
+     * minusculas. Asi "🏟️⚽ Futbol" y "🏟️⚽  Fútbol" son el mismo calendario.
+     */
+    fun clave(nombre: String): String = nombre
+        .replace("\uFE0F", "")
+        .replace("\u200D", "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+        .lowercase()
 
     fun asegurar(context: Context) {
         try {
-            val existentes = context.calendarsDB.getCalendars().map { it.title.trim().lowercase() }.toSet()
+            val existentes = context.calendarsDB.getCalendars().map { clave(it.title) }.toSet()
             var cambiado = false
             for ((nombre, color) in aprobadas) {
-                if (existentes.contains(nombre.trim().lowercase())) {
+                if (existentes.contains(clave(nombre))) {
                     continue
                 }
                 val nuevoId = context.calendarsDB.insertOrUpdate(

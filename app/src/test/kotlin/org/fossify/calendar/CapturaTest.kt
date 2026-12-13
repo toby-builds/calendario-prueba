@@ -277,4 +277,48 @@ class CapturaTest {
         capturar(a, "V70-cuadro-texto")
     }
 
+    /**
+     * Dos eventos en dos calendarios distintos tienen que salir de dos colores en la lista.
+     * Si el color del calendario no se resuelve, todo cae en Personal (azul) y se ve igual.
+     */
+    @Test
+    fun dosColores() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val hilo = Thread {
+            org.fossify.calendar.helpers.Categorias.asegurar(ctx)
+            val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+            if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
+            val calendarios = ctx.calendarsDB.getCalendars()
+            ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
+            val personal = calendarios.firstOrNull { it.title.trim().equals("Personal", ignoreCase = true) }
+            val futbol = ctx.calendarsDB.getLocalCalendarIdWithTitle("\uD83C\uDFDF\uFE0F\u26BD Fútbol")
+            println("COLOR personalId=" + personal?.id + " color=" + personal?.color + " futbolId=" + futbol)
+            val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null, startTS = base + 9 * 3600L, endTS = base + 10 * 3600L,
+                    title = "Cita personal", description = "", location = "",
+                    color = 0, calendarId = personal?.id ?: 1L
+                )
+            )
+            if (futbol != null) {
+                ctx.eventsDB.insertOrUpdate(
+                    org.fossify.calendar.models.Event(
+                        id = null, startTS = base + 11 * 3600L, endTS = base + 12 * 3600L,
+                        title = "⚽ Atlético Bucaramanga vs Independiente Santa Fe", description = "",
+                        location = "", color = 0, calendarId = futbol
+                    )
+                )
+            }
+        }
+        hilo.start()
+        hilo.join()
+        val activity = abrir()
+        irA(activity, "Mes")
+        repeat(6) { idle() }
+        capturar(activity, "V70-dos-colores")
+    }
+
 }
