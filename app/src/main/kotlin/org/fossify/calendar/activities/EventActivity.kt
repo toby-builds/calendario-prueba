@@ -711,7 +711,27 @@ class EventActivity : SimpleActivity() {
         updateAccessLevelText()
     }
 
-    /** Franja de arriba del detalle: los dos emojis de la categoria y su nombre, en su color. */
+    /** Escena empaquetada que le toca a este evento, para volver a recortarla si cambia de alto. */
+    private var recursoIlustracion = 0
+
+    companion object {
+        private const val ALTO_RECOGIDO = 0.60f
+        private const val ALTO_DESPLEGADO = 0.42f
+    }
+
+    /** Alto de la ilustracion como fraccion de la pantalla, y la foto se vuelve a recortar. */
+    private fun ajustarIlustracion(fraccion: Float) {
+        val alto = (resources.displayMetrics.heightPixels * fraccion).toInt()
+        binding.cuadroIlustracion.layoutParams = binding.cuadroIlustracion.layoutParams.also { it.height = alto }
+        binding.cuadroImagen.post {
+            val ancho = binding.cuadroImagen.width
+            val altoVista = binding.cuadroImagen.height
+            if (ancho > 0 && altoVista > 0 && recursoIlustracion != 0) {
+                binding.cuadroImagen.setImageBitmap(ilustracionRedondeada(recursoIlustracion, ancho, altoVista))
+            }
+        }
+    }
+
     // Los ajustes del evento que se esconden cuando la descripcion esta recogida.
     private val idsAjustes = intArrayOf(
         R.id.event_time_image, R.id.event_all_day_holder, R.id.event_start_date, R.id.event_start_time,
@@ -803,9 +823,11 @@ class EventActivity : SimpleActivity() {
                     binding.textoDescripcion.visibility = View.GONE
                     binding.eventDescription.visibility = View.VISIBLE
                     plegarAjustes(false)
+                    ajustarIlustracion(ALTO_DESPLEGADO)
                     editar.setText(R.string.editar_texto_abierto)
                 } else {
                     plegarAjustes(true)
+                    ajustarIlustracion(ALTO_RECOGIDO)
                     pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
                 }
             }
@@ -845,15 +867,18 @@ class EventActivity : SimpleActivity() {
                 bloque.visibility = View.GONE
                 binding.eventDescription.visibility = View.VISIBLE
                 plegarAjustes(false)
+                ajustarIlustracion(ALTO_DESPLEGADO)
                 editar.setText(R.string.editar_texto_abierto)
             } else {
                 // Recogido: solo la descripcion, y los ajustes otra vez a su sitio.
                 plegarAjustes(true)
+                ajustarIlustracion(ALTO_RECOGIDO)
                 pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
             }
         }
     }
 
+    /** Franja de arriba del detalle: los dos emojis de la categoria y su nombre, en su color. */
     private fun pintarFranjaCategoria(nombre: String, color: Int) {
         if (nombre.isBlank()) {
             binding.franjaCategoria.visibility = View.GONE
@@ -911,14 +936,9 @@ class EventActivity : SimpleActivity() {
         binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title))
         binding.cuadroIlustracion.visibility = View.VISIBLE
         // Esquinas redondeadas de la ilustracion, recortando la foto misma.
-        val recursoIlustracion = Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title)
-        binding.cuadroImagen.post {
-            val ancho = binding.cuadroImagen.width
-            val alto = binding.cuadroImagen.height
-            if (ancho > 0 && alto > 0) {
-                binding.cuadroImagen.setImageBitmap(ilustracionRedondeada(recursoIlustracion, ancho, alto))
-            }
-        }
+        recursoIlustracion = Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title)
+        // Proporcion acordada: 60% de la pantalla con la ficha recogida, 42% al desplegar.
+        ajustarIlustracion(ALTO_RECOGIDO)
         binding.eventTitle.setTypeface(null, android.graphics.Typeface.BOLD)
         pintarFranjaCategoria(tituloCalendario, calendario?.color ?: 0)
 
