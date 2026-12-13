@@ -100,6 +100,16 @@ jobs:
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id2" > /dev/null 2>&1 || true
           sleep 7
           adb exec-out screencap -p > evidencia/02b-ficha-futbol.png
+          # La tercera ficha: el lugar no cuadra con el estadio de la tabla del club.
+          id3=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/events.db').execute('select id from events order by id desc limit 1 offset 2').fetchone()[0])")
+          echo "tercera $id3" | tee -a evidencia/siembra.txt
+          adb shell am force-stop "$PACKAGE" || true
+          sleep 2
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id3" > /dev/null 2>&1 || true
+          sleep 7
+          adb exec-out screencap -p > evidencia/02e-tercera-ficha.png
+          adb shell am force-stop "$PACKAGE" || true
+          sleep 2
           # De vuelta a la cita medica: el resto de la prueba se hace sobre ella.
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" > /dev/null 2>&1 || true
           sleep 6

@@ -12,6 +12,15 @@ object Escenas {
 
     private val CACHE = HashMap<String, Int>()
 
+    /**
+     * Escenas que el servidor manda con un nombre que no tiene archivo. Se traducen a la que
+     * de verdad existe, para que la ficha no caiga al relleno sin decir nada.
+     */
+    private val ALIAS_ESCENAS = mapOf(
+        "arbitro_figura" to "cat_arbitral",
+        "crest_fortaleza_ceif" to "estadio_techo",
+    )
+
     private val porCategoria = mapOf(
         "arbitral" to "cat_arbitral",
         // Futbol y Festivos no tenian ilustracion propia: caian en la de Personal.
@@ -73,8 +82,9 @@ object Escenas {
         tituloEvento: String = "",
         lugar: String = ""
     ): String {
-        if (escena.isNotBlank() && escena != "estadio_neutro" && idDe(context, escena) != 0) {
-            return escena
+        val pedida = ALIAS_ESCENAS[escena.trim().lowercase()] ?: escena
+        if (pedida.isNotBlank() && pedida != "estadio_neutro" && idDe(context, pedida) != 0) {
+            return pedida
         }
         val delLugar = escenaDeLugar(context, lugar)
         if (delLugar.isNotBlank()) {
@@ -83,8 +93,13 @@ object Escenas {
         // El lugar manda, pero solo si se reconoce el estadio. Si no, se respeta lo que traia
         // el evento tal cual (normalmente el neutro): poner el estadio del club cuando el
         // partido es en cancha ajena seria peor que una foto generica.
-        if (escena.isNotBlank() && idDe(context, escena) != 0) {
-            return escena
+        if (pedida.isNotBlank() && idDe(context, pedida) != 0) {
+            return pedida
+        }
+        // Si la escena que pide el evento no tiene archivo, queda dicho en el registro:
+        // antes caia al relleno sin avisar y no habia forma de enterarse.
+        if (escena.isNotBlank() && idDe(context, pedida) == 0) {
+            android.util.Log.w("Escenas", "escena sin archivo: $escena")
         }
         val delEquipo = escenaDeEquipo(context, tituloEvento)
         if (delEquipo.isNotBlank()) {

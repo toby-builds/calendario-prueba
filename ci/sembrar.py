@@ -47,23 +47,32 @@ print("categoria:", categoria)
 # las horas caben y el defecto de su cita medica no se reproduce.
 EVENTOS = [
     {
-        "titulo": "🩺 Cita médica · 🧪 Resultados de laboratorio",
-        "lugar": "",
-        "escena": "presion",
-        "calendario": "salud",
+        "titulo": "⚽ 🇨🇴 Fútbol · Colombia vs 🇨🇱 Chile · 🏆 Amistoso internacional",
+        "lugar": "🏟️ Olímpico Pascual Guerrero, Cali",
+        "escena": "estadio_neutro",
+        "calendario": "futbol",
         "descripcion": (
-            "🩺 Cita médica con el doctor\n"
-            "🕒 7:00 AM a 8:00 AM (hora de Caracas)\n"
-            "🧪 Ver resultados de laboratorio del 9 dic (glucosa 149, colesterol 394, triglicéridos 249)\n"
-            "📄 Llevar el papel de los resultados\n"
-            "💊 Preguntar qué pastilla de colesterol queda (la atorvastatina quedó suspendida)\n"
-            "🔔 Después de la cita: reactivar la serie de recordatorios"
+            "🏆 Amistoso internacional · Fecha FIFA noviembre 2026\n"
+            "⚽ 🟡🔵 Colombia vs 🔴⚪ Chile\n"
+            "🟨 Árbitro: Augusto Aragón (Ecuador)\n"
+            "🕒 7:00 p. m. (Colombia, UTC−5)\n"
+            "🕒 8:00 p. m. (Caracas, UTC−4)"
         ),
     },
     {
-        # Ultimo a proposito: el emulador abre el evento con el id mas alto. Este es el
-        # partido que sirve para el antes y el despues del pulido: su lugar es La Bombonera
-        # y la app le pinta el estadio neutro.
+        "titulo": "⚽ 🇨🇴 Fútbol · Fortaleza FC vs Independiente Medellín · 🏆 Liga BetPlay F18",
+        "lugar": "🏟️ Metropolitano de Techo, Bogotá",
+        "escena": "crest_fortaleza_ceif",
+        "calendario": "futbol",
+        "descripcion": (
+            "🏆 Liga BetPlay DIMAYOR II-2026 · Fecha 18\n"
+            "⚽ ⚪🔵 Fortaleza FC vs 🔴🔵 Independiente Medellín\n"
+            "🟨 Árbitro: José Bautista (Colombia)\n"
+            "🕒 8:00 p. m. (hora oficial, Colombia UTC-5)\n"
+            "🕒 9:00 p. m. (Caracas)"
+        ),
+    },
+    {
         "titulo": "⚽ 🇦🇷 Fútbol · Argentina vs 🇺🇾 Uruguay · 🏆 Amistoso internacional",
         "lugar": "🏟️ Alberto J. Armando (La Bombonera), Buenos Aires",
         "escena": "estadio_neutro",
