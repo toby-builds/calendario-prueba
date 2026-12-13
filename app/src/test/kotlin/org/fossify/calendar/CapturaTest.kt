@@ -296,6 +296,59 @@ class CapturaTest {
         capturar(a, "V70-cuadro-texto")
     }
 
+    /** La Agenda con eventos de verdad: asi se ve el velo de la ilustracion y la fecha en la tarjeta. */
+    @Test
+    fun agendaConEventos() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val hilo = Thread {
+            val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+            if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
+            var calendarios = ctx.calendarsDB.getCalendars()
+            if (calendarios.isEmpty()) {
+                ctx.calendarsDB.insertOrUpdate(
+                    org.fossify.calendar.models.CalendarEntity(
+                        id = org.fossify.calendar.helpers.LOCAL_CALENDAR_ID,
+                        title = "Personal",
+                        color = 0xFF4DA3FF.toInt()
+                    )
+                )
+                calendarios = ctx.calendarsDB.getCalendars()
+            }
+            ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
+            val cal = calendarios.firstOrNull() ?: return@Thread
+            val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            val ejemplos = listOf(
+                Triple("⚽ Fútbol · Santa Fe vs Nacional", 8 * 3600L, "Estadio El Campín, Bogotá"),
+                Triple("🩺 Cita médica · Resultados", 11 * 3600L, "Clínica del Country"),
+                Triple("💳 Pago · Cuota 2/12", 15 * 3600L, "DEUDA PERSONAL")
+            )
+            for ((titulo, segundos, lugar) in ejemplos) {
+                ctx.eventsDB.insertOrUpdate(
+                    org.fossify.calendar.models.Event(
+                        id = null,
+                        startTS = base + segundos,
+                        endTS = base + segundos + 3600L,
+                        title = titulo,
+                        description = lugar,
+                        location = lugar,
+                        timeZone = "America/Caracas",
+                        color = cal.color,
+                        calendarId = cal.id ?: 1L,
+                        scene = "cat_arbitral"
+                    )
+                )
+            }
+        }
+        hilo.start()
+        hilo.join()
+        val activity = abrir()
+        irA(activity, "Agenda")
+        esperar()
+        capturar(activity, "V71-agenda")
+    }
+
     /**
      * Dos eventos en dos calendarios distintos tienen que salir de dos colores en la lista.
      * Si el color del calendario no se resuelve, todo cae en Personal (azul) y se ve igual.
