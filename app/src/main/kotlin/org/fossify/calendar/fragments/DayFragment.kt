@@ -213,7 +213,7 @@ class DayFragment : Fragment() {
                 val alto = binding.dayGridScroll.height
                 if (alto > 0) {
                     // Diez horas por pantalla: medido en el Google de su telefono, la fila de hora ocupa 7,8% del alto.
-                    binding.dayGrid.ajustarA(10, alto)
+                    binding.dayGrid.ajustarA(11, alto)
                     val ahora = org.joda.time.DateTime()
                     val horaActual = ahora.hourOfDay + ahora.minuteOfHour / 60f
                     val y = ((horaActual - 1f) * binding.dayGrid.altoDeUnaHora()).toInt().coerceAtLeast(0)
