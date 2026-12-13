@@ -94,6 +94,9 @@ jobs:
           # La otra ficha, la del partido: dos horas, cada una con su pais.
           id2=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/events.db').execute('select id from events order by id desc limit 1 offset 1').fetchone()[0])")
           echo "partido $id2" | tee -a evidencia/siembra.txt
+          # La app ignora el intent si la ficha ya esta abierta: se cierra antes de abrir la otra.
+          adb shell am force-stop "$PACKAGE" || true
+          sleep 2
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id2" > /dev/null 2>&1 || true
           sleep 7
           adb exec-out screencap -p > evidencia/02b-ficha-futbol.png
