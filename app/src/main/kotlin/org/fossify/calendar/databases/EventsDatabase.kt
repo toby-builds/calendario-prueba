@@ -83,7 +83,7 @@ abstract class EventsDatabase : RoomDatabase() {
             Executors.newSingleThreadScheduledExecutor().execute {
                 val categories = listOf(
                     Triple(LOCAL_CALENDAR_ID, "Personal", 0xFF4DA3FF.toInt()),
-                    Triple(2L, "Arbitral", 0xFFC2414F.toInt()),
+                    // "Arbitral" ya no se crea: sobraba y confundia con Futbol.
                     Triple(3L, "Eventos", 0xFF4CD964.toInt()),
                     Triple(4L, "Finanzas", 0xFFFF7F5C.toInt())
                     // "Festivos" NO va: lo crea el importador de festivos y reutiliza el que exista.

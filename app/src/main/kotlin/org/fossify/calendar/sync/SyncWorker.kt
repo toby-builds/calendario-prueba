@@ -216,9 +216,9 @@ internal object SyncRunner {
         context.calendarsDB.getLocalCalendarIdWithTitle(category)?.let { return it }
         // Segundo intento sin el selector de variacion del emoji ni espacios de sobra: un emoji
         // escrito distinto no puede mandar todos los eventos al calendario Personal.
-        val buscada = Categorias.clave(category)
+        val buscada = Categorias.claveConAlias(category)
         return context.calendarsDB.getCalendars()
-            .firstOrNull { it.caldavCalendarId == 0 && Categorias.clave(it.title) == buscada }
+            .firstOrNull { it.caldavCalendarId == 0 && Categorias.claveConAlias(it.title) == buscada }
             ?.id
             ?: LOCAL_CALENDAR_ID
     }
