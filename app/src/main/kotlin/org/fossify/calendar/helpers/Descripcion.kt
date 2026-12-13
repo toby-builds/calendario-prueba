@@ -81,12 +81,18 @@ object Descripcion {
      */
     private fun acortarHora(linea: String): String {
         val hora = Regex("""\d{1,2}:\d{2}\s*[ap]\.?\s*m\.?""", RegexOption.IGNORE_CASE).find(linea)?.value ?: linea
-        val dentro = Regex("""\(([^)]*)\)""").find(linea)?.groupValues?.get(1) ?: return hora
-        val zona = dentro.split(",", " ").map { it.trim() }.firstOrNull {
-            it.isNotEmpty() && it.any { c -> c.isLetter() } &&
-                !it.equals("hora", true) && !it.equals("oficial", true) && !it.startsWith("UTC", true)
-        } ?: return hora
-        return "$hora $zona"
+        val dentro = Regex("""\(([^)]*)\)""").find(linea)?.groupValues?.get(1)
+        if (dentro != null) {
+            val zona = dentro.split(",", " ").map { it.trim() }.firstOrNull {
+                it.isNotEmpty() && it.any { c -> c.isLetter() } &&
+                    !it.equals("hora", true) && !it.equals("oficial", true) && !it.startsWith("UTC", true)
+            }
+            return if (zona == null) hora else "$hora $zona"
+        }
+        // Sin parentesis la etiqueta va detras de la hora ("9:00 p. m. Espana"): se conserva,
+        // porque en la ficha recogida dos horas sueltas no dicen de que pais es cada una.
+        val etiqueta = linea.substringAfter(hora, "").trim().trim('.', '·', '-', ',', ' ')
+        return if (etiqueta.isEmpty()) hora else "$hora $etiqueta"
     }
 
     /** Fuera los emojis del principio: los nombres de equipo y las horas van limpios. */
