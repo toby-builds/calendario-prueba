@@ -59,14 +59,47 @@ object Escenas {
         return porCategoria[limpio] ?: "cat_personal"
     }
 
-    /** Escena que se debe pintar: la propia si existe, si no la de la categoria. */
+    /** Escena que se debe pintar: la propia si existe, si no la del club de la tabla, si no la de la categoria. */
     fun resolver(context: Context, escena: String, tituloCalendario: String, tituloEvento: String = ""): String {
         if (escena.isNotBlank() && idDe(context, escena) != 0) {
             return escena
         }
+        val delEquipo = escenaDeEquipo(context, tituloEvento)
+        if (delEquipo.isNotBlank()) {
+            return delEquipo
+        }
         val base = porTituloDeCalendario(tituloCalendario)
         return if (base == "estadio_neutro") estadioPara(tituloEvento) else base
     }
+
+    /**
+     * Foto del estadio segun el club que va en el titulo del evento, buscando en la tabla de
+     * equipos. Gana el nombre mas largo que coincida ("Real Madrid" antes que "Madrid") y solo
+     * si esa foto esta empaquetada; si no, se sigue con la regla de la categoria.
+     */
+    private fun escenaDeEquipo(context: Context, titulo: String): String {
+        if (titulo.isBlank()) {
+            return ""
+        }
+        val limpio = sinTildes(titulo)
+        var elegida = ""
+        var largo = 0
+        for (equipo in Equipos.todos) {
+            if (equipo.escena.isBlank() || equipo.escena == "estadio_neutro") {
+                continue
+            }
+            val nombre = sinTildes(equipo.nombre)
+            if (nombre.length > largo && limpio.contains(nombre) && idDe(context, equipo.escena) != 0) {
+                elegida = equipo.escena
+                largo = nombre.length
+            }
+        }
+        return elegida
+    }
+
+    private fun sinTildes(texto: String): String =
+        java.text.Normalizer.normalize(texto.trim().lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
 
     /**
      * Escudo del equipo, si esta empaquetado. Devuelve 0 cuando no hay: en ese caso el nombre

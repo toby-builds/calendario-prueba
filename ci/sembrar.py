@@ -15,7 +15,7 @@ def columnas(t):
 # para que la captura no parezca un dato mal puesto.
 categoria = 1
 try:
-    filas = list(cur.execute("select id, name from event_types"))
+    filas = list(cur.execute("select id, title from event_types"))
     print("event_types:", filas)
     for ident, nombre in filas:
         limpio = (nombre or '').lower().replace('ú', 'u').replace('á', 'a').replace('í', 'i')
@@ -32,6 +32,7 @@ PARTIDOS = [
     {
         "titulo": "⚽ 🇪🇸 Fútbol · 👑 Real Madrid vs Alavés · 🏆 LaLiga J14",
         "lugar": "🏟️ Santiago Bernabéu, Madrid",
+        "escena": "estadio_bernabeu",
         "descripcion": (
             "🏆 LaLiga EA Sports 2026/27 · Jornada 14\n"
             "⚽ ⚪⚫👑 Real Madrid vs 🔵⚪ Alavés\n"
@@ -43,12 +44,27 @@ PARTIDOS = [
     {
         "titulo": "⚽ 🇨🇴 Fútbol · Deportivo Pereira vs Jaguares FC · 🏆 Liga BetPlay J5",
         "lugar": "🏟️ Hernán Ramírez Villegas, Pereira",
+        "escena": "estadio_hernan_ramirez_villegas",
         "descripcion": (
             "🏆 Liga BetPlay DIMAYOR II-2026 · Fecha 5 (partido aplazado)\n"
             "⚽ 🟡🔴 Deportivo Pereira vs 🔵⚪🐆 Jaguares FC\n"
             "🟨 Árbitro: Diego Alejandro Ruiz Casas (Colombia)\n"
             "🕒 4:00 p. m. (hora oficial, Colombia UTC-5)\n"
             "🕒 5:00 p. m. (Caracas)"
+        ),
+    },
+    {
+        # Este va de ultimo a proposito: el emulador abre el evento con el id mas alto,
+        # y la captura tiene que ser la del escudo de Osasuna junto al nombre.
+        "titulo": "⚽ 🇪🇸 Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
+        "lugar": "🏟️ Santiago Bernabéu, Madrid",
+        "escena": "estadio_bernabeu",
+        "descripcion": (
+            "🏆 LaLiga EA Sports 2026/27 · Jornada 16\n"
+            "⚽ ⚪⚫👑 Real Madrid vs 🔴🔵 Osasuna\n"
+            "🟨 Árbitro: Alejandro Quintero · VAR: Alejandro Muñiz\n"
+            "🕒 9:00 p. m. (hora oficial, España CET UTC+1)\n"
+            "🕒 4:00 p. m. (Caracas)"
         ),
     },
 ]
@@ -70,7 +86,7 @@ for numero, partido in enumerate(PARTIDOS, start=1):
         'last_updated': ahora, 'created_at': ahora, 'parent_id': 0,
         'repeat_interval': 0, 'repeat_limit': 0, 'repeat_rule': '',
         'repetition_exceptions': '', 'attendees': '', 'import_id': '',
-        'source': 'local', 'scene': '',
+        'source': 'local', 'scene': partido.get("escena", ''),
         'reminder_1_minutes': -1, 'reminder_2_minutes': -1, 'reminder_3_minutes': -1,
         'reminder_1_type': 0, 'reminder_2_type': 0, 'reminder_3_type': 0,
     }
