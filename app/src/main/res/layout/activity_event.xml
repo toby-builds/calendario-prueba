@@ -184,9 +184,9 @@
                 android:layout_marginStart="@dimen/small_margin"
                 android:layout_toEndOf="@+id/event_time_image"
                 android:background="?attr/selectableItemBackground"
-                android:paddingTop="@dimen/medium_margin"
+                android:paddingTop="@dimen/tiny_margin"
                 android:paddingEnd="@dimen/activity_margin"
-                android:paddingBottom="@dimen/medium_margin">
+                android:paddingBottom="@dimen/tiny_margin">
 
                 <org.fossify.commons.views.MyMaterialSwitch
                     android:id="@+id/event_all_day"

@@ -74,7 +74,8 @@ class RejillaDia @JvmOverloads constructor(
         strokeWidth = 2 * resources.displayMetrics.density
     }
     private val pincelTitulo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 15 * resources.displayMetrics.scaledDensity
+        // 13sp: ESTIMADO. No se pudo medir en el Google de Toby; es el valor conservador.
+        textSize = 13 * resources.displayMetrics.scaledDensity
         typeface = fuenteMedia
     }
     private val pincelDetalle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -214,9 +215,10 @@ class RejillaDia @JvmOverloads constructor(
             val arriba = margenSuperior + ((desdeMin - 60) / 60f * filaHora)
             val alto = ((hastaMinReal - desdeMin) / 60f * filaHora).coerceAtLeast(28 * densidad)
             val anchoColumna = anchoDisponible / columnas
-            val izquierda = margenIzquierdo + columna * anchoColumna + (if (columna > 0) 2 * densidad else 0f)
+            // 6dp de aire entre tarjetas solapadas: ESTIMADO, no medido en Google.
+            val izquierda = margenIzquierdo + columna * anchoColumna + (if (columna > 0) 6 * densidad else 0f)
             // La tarjeta llega casi al borde, como en Google: sin aire de sobra.
-            val derecha = (izquierda + anchoColumna - (if (columna < columnas - 1) 2 * densidad else 0f))
+            val derecha = (izquierda + anchoColumna - (if (columna < columnas - 1) 6 * densidad else 0f))
                 .coerceAtMost(finLinea - 10 * densidad)
             val caja = RectF(izquierda, arriba + 1 * densidad, derecha, arriba + alto - 1 * densidad)
 
