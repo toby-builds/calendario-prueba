@@ -238,8 +238,11 @@ class RejillaDia @JvmOverloads constructor(
             canvas.drawRoundRect(caja, 12 * densidad, 12 * densidad, pincelBarra)
             canvas.restore()
 
-            val textoX = caja.left + 13 * densidad
-            val tituloY = caja.top + 17 * densidad
+            // Margenes parejos a los dos lados y el texto usando todo el ancho: nada de franja muerta.
+            val margenTexto = 12 * densidad
+            val textoX = caja.left + margenTexto
+            val limiteDerecho = caja.right - margenTexto
+            val anchoTexto = limiteDerecho - textoX
 
             val horaInicio = hora12(inicio)
             val horaFin = hora12(fin)
@@ -249,50 +252,28 @@ class RejillaDia @JvmOverloads constructor(
                 "$horaInicio - $horaFin"
             }
 
-            // Etiqueta de la categoria, a la derecha dentro de la tarjeta
-            val nombreCategoria = nombresCategorias[evento.calendarId]
-            var limiteDerecho = caja.right - 10 * densidad
-            if (!nombreCategoria.isNullOrBlank()) {
-                val anchoTexto = pincelEtiqueta.measureText(nombreCategoria)
-                val altoEtiqueta = 18 * densidad
-                val etiquetaDerecha = caja.right - 8 * densidad
-                val etiquetaIzquierda = etiquetaDerecha - anchoTexto - 14 * densidad
-                val etiquetaArriba = caja.top + 6 * densidad
-                pincelEtiquetaFondo.color = pincelDetalle.color
-                pincelEtiquetaFondo.alpha = 22
-                val cajaEtiqueta = RectF(etiquetaIzquierda, etiquetaArriba, etiquetaDerecha, etiquetaArriba + altoEtiqueta)
-                canvas.drawRoundRect(cajaEtiqueta, altoEtiqueta / 2, altoEtiqueta / 2, pincelEtiquetaFondo)
-                pincelEtiqueta.color = pincelDetalle.color
-                canvas.drawText(
-                    nombreCategoria,
-                    etiquetaDerecha - 7 * densidad,
-                    etiquetaArriba + altoEtiqueta * 0.72f,
-                    pincelEtiqueta
-                )
-                limiteDerecho = etiquetaIzquierda - 6 * densidad
+            // Hasta tres lineas de titulo si el bloque da de alto para ellas.
+            val maxLineas = when {
+                caja.height() > 78 * densidad -> 3
+                caja.height() > 46 * densidad -> 2
+                else -> 1
+            }
+            val lineas = partirEn(evento.title, pincelTitulo, anchoTexto, maxLineas)
+            var y = caja.top + 17 * densidad
+            for (linea in lineas) {
+                canvas.drawText(linea, textoX, y, pincelTitulo)
+                y += 15 * densidad
             }
 
-            val anchoTitulo = limiteDerecho - textoX
-            val lineas = partirEnDos(evento.title, pincelTitulo, anchoTitulo, caja.height() > 46 * densidad)
-            canvas.drawText(lineas[0], textoX, tituloY, pincelTitulo)
-            if (lineas.size > 1) {
-                canvas.drawText(lineas[1], textoX, tituloY + 15 * densidad, pincelTitulo)
+            if (caja.bottom - y > 4 * densidad) {
+                canvas.drawText(recortar(detalle, pincelDetalle, anchoTexto), textoX, y, pincelDetalle)
+                y += 15 * densidad
             }
 
-            val alturaDetalle = tituloY + (if (lineas.size > 1) 30 * densidad else 15 * densidad)
-            if (caja.bottom - alturaDetalle > 4 * densidad) {
-                val detalleRecortado = recortar(detalle, pincelDetalle, caja.right - 10 * densidad - textoX)
-                canvas.drawText(detalleRecortado, textoX, alturaDetalle, pincelDetalle)
-            }
-
-            // Primera linea de la descripcion (los emojis del evento), solo si le cabe.
+            // Primera linea de la descripcion, solo si le cabe.
             val primeraLinea = evento.description.lineSequence().firstOrNull { it.isNotBlank() }
-            if (!primeraLinea.isNullOrBlank()) {
-                val yDescripcion = alturaDetalle + 15 * densidad
-                if (caja.bottom - yDescripcion > 4 * densidad) {
-                    val recortada = recortar(primeraLinea, pincelDetalle, caja.right - 10 * densidad - textoX)
-                    canvas.drawText(recortada, textoX, yDescripcion, pincelDetalle)
-                }
+            if (!primeraLinea.isNullOrBlank() && caja.bottom - y > 4 * densidad) {
+                canvas.drawText(recortar(primeraLinea, pincelDetalle, anchoTexto), textoX, y, pincelDetalle)
             }
 
             zonas.add(Pair(RectF(caja), evento))
@@ -329,27 +310,40 @@ class RejillaDia @JvmOverloads constructor(
         return "$h $sufijo"
     }
 
-    /** Parte el titulo en una o dos lineas; solo recorta si de verdad no cabe en dos. */
-    private fun partirEnDos(texto: String, pincel: Paint, anchoMaximo: Float, permitirDos: Boolean): List<String> {
-        if (pincel.measureText(texto) <= anchoMaximo) {
-            return listOf(texto)
+    /** Parte el titulo en hasta [maxLineas] lineas llenando el ancho; la ultima se recorta si no cabe. */
+    private fun partirEn(texto: String, pincel: Paint, anchoMaximo: Float, maxLineas: Int): List<String> {
+        if (anchoMaximo <= 0) {
+            return listOf("")
         }
-        val palabras = texto.split(" ")
-        if (palabras.size < 2 || !permitirDos) {
+        if (pincel.measureText(texto) <= anchoMaximo || maxLineas <= 1) {
             return listOf(recortar(texto, pincel, anchoMaximo))
         }
-        var mejor = 1
-        for (corte in 1 until palabras.size) {
-            val primera = palabras.subList(0, corte).joinToString(" ")
-            if (pincel.measureText(primera) <= anchoMaximo) {
-                mejor = corte
+        val palabras = texto.split(" ").filter { it.isNotBlank() }
+        if (palabras.size < 2) {
+            return listOf(recortar(texto, pincel, anchoMaximo))
+        }
+        val lineas = ArrayList<String>()
+        var pendientes = palabras
+        while (lineas.size < maxLineas && pendientes.isNotEmpty()) {
+            var mejor = 1
+            for (corte in 1..pendientes.size) {
+                val prueba = pendientes.subList(0, corte).joinToString(" ")
+                if (pincel.measureText(prueba) <= anchoMaximo) {
+                    mejor = corte
+                } else {
+                    break
+                }
+            }
+            val esUltima = lineas.size == maxLineas - 1
+            if (esUltima) {
+                lineas.add(recortar(pendientes.joinToString(" "), pincel, anchoMaximo))
+                pendientes = emptyList()
             } else {
-                break
+                lineas.add(pendientes.subList(0, mejor).joinToString(" "))
+                pendientes = pendientes.subList(mejor, pendientes.size)
             }
         }
-        val primera = palabras.subList(0, mejor).joinToString(" ")
-        val segunda = palabras.subList(mejor, palabras.size).joinToString(" ")
-        return listOf(primera, recortar(segunda, pincel, anchoMaximo))
+        return lineas
     }
 
     private fun recortar(texto: String, pincel: Paint, anchoMaximo: Float): String {
