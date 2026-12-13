@@ -16,7 +16,7 @@ object Formatter {
     private const val DAY_PATTERN = "d"
     private const val DAY_OF_WEEK_PATTERN = "EEE"
     private const val DATE_DAY_PATTERN = "EEEE d"
-    private const val PATTERN_TIME_12 = "hh:mm a"
+    private const val PATTERN_TIME_12 = "h:mm a"
     private const val PATTERN_TIME_24 = "HH:mm"
 
     private const val PATTERN_HOURS_12 = "h a"
