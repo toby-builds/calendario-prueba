@@ -764,7 +764,7 @@ class EventActivity : SimpleActivity() {
         val calendario = mStoredCalendars.firstOrNull { it.id == mEvent.calendarId }
         val tituloCalendario = calendario?.title ?: ""
         // La ilustracion vuelve a la ficha, como cabecera y con alto contenido.
-        binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario))
+        binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title))
         binding.cuadroIlustracion.visibility = View.VISIBLE
         binding.eventTitle.setTypeface(null, android.graphics.Typeface.BOLD)
         pintarFranjaCategoria(tituloCalendario, calendario?.color ?: 0)

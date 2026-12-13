@@ -335,7 +335,8 @@ class CapturaTest {
                     timeZone = "America/Caracas",
                     color = cal.color,
                     calendarId = cal.id ?: 1L,
-                    scene = "cat_arbitral",
+                    // Sin escena propia: tiene que caer en la del estadio por el titulo del partido.
+                    scene = "",
                     reminder1Minutes = 15
                 )
             )

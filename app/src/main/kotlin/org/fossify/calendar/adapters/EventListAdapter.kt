@@ -160,7 +160,7 @@ class EventListAdapter(
                 setColor(colorPastel)
             }
             // La ilustracion del evento, con un velo del color de la categoria para que el texto se lea.
-            val recursoEscena = Escenas.recursoDeEvento(activity, listEvent.scene, tituloCalendario(listEvent.calendarId))
+            val recursoEscena = Escenas.recursoDeEvento(activity, listEvent.scene, tituloCalendario(listEvent.calendarId), listEvent.title)
             val mapaEscena = EscenasBitmap.de(activity, recursoEscena)
             eventItemHolder.background = if (mapaEscena != null) {
                 EscenaFondo(
