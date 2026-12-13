@@ -942,10 +942,10 @@ class EventActivity : SimpleActivity() {
         val calendario = mStoredCalendars.firstOrNull { it.id == mEvent.calendarId }
         val tituloCalendario = calendario?.title ?: ""
         // La ilustracion vuelve a la ficha, como cabecera y con alto contenido.
-        binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title))
+        binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title, mEvent.location))
         binding.cuadroIlustracion.visibility = View.VISIBLE
         // Esquinas redondeadas de la ilustracion, recortando la foto misma.
-        recursoIlustracion = Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title)
+        recursoIlustracion = Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title, mEvent.location)
         // Proporcion acordada: 60% de la pantalla con la ficha recogida, 42% al desplegar.
         ajustarIlustracion(altoRecogido)
         binding.eventTitle.setTypeface(null, android.graphics.Typeface.BOLD)

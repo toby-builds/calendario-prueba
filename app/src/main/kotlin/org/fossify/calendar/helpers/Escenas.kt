@@ -59,10 +59,26 @@ object Escenas {
         return porCategoria[limpio] ?: "cat_personal"
     }
 
-    /** Escena que se debe pintar: la propia si existe, si no la del club de la tabla, si no la de la categoria. */
-    fun resolver(context: Context, escena: String, tituloCalendario: String, tituloEvento: String = ""): String {
-        if (escena.isNotBlank() && idDe(context, escena) != 0) {
+    /**
+     * Escena que se debe pintar, en este orden: la propia del evento (si es una foto de verdad),
+     * el estadio donde se juega segun el lugar, el del club de la tabla, y si no la categoria.
+     *
+     * "estadio_neutro" no cuenta como escena propia: es el relleno con el que vienen muchos
+     * partidos, y si se acepta se queda la foto generica aunque el lugar diga La Bombonera.
+     */
+    fun resolver(
+        context: Context,
+        escena: String,
+        tituloCalendario: String,
+        tituloEvento: String = "",
+        lugar: String = ""
+    ): String {
+        if (escena.isNotBlank() && escena != "estadio_neutro" && idDe(context, escena) != 0) {
             return escena
+        }
+        val delLugar = escenaDeLugar(context, lugar)
+        if (delLugar.isNotBlank()) {
+            return delLugar
         }
         val delEquipo = escenaDeEquipo(context, tituloEvento)
         if (delEquipo.isNotBlank()) {
@@ -70,6 +86,33 @@ object Escenas {
         }
         val base = porTituloDeCalendario(tituloCalendario)
         return if (base == "estadio_neutro") estadioPara(tituloEvento) else base
+    }
+
+    /**
+     * Foto del estadio segun el LUGAR del evento: manda el estadio donde se juega, no el club
+     * del titulo. "Alberto J. Armando (La Bombonera), Buenos Aires" da la Bombonera. Gana el
+     * nombre de estadio mas largo que coincida y solo si esa foto esta empaquetada.
+     */
+    private fun escenaDeLugar(context: Context, lugar: String): String {
+        if (lugar.isBlank()) {
+            return ""
+        }
+        val limpio = sinTildes(lugar)
+        var elegida = ""
+        var largo = 0
+        for (equipo in Equipos.todos) {
+            if (equipo.escena.isBlank() || equipo.escena == "estadio_neutro") {
+                continue
+            }
+            val estadio = sinTildes(equipo.estadio.substringBefore(","))
+            if (estadio.length >= 6 && estadio.length > largo && limpio.contains(estadio) &&
+                idDe(context, equipo.escena) != 0
+            ) {
+                elegida = equipo.escena
+                largo = estadio.length
+            }
+        }
+        return elegida
     }
 
     /**
@@ -160,8 +203,13 @@ object Escenas {
     }
 
     /** Recurso de la escena que corresponde a un evento, ya con el respaldo aplicado. */
-    fun recursoDeEvento(context: Context, escena: String, tituloCalendario: String, tituloEvento: String = ""): Int =
-        recurso(context, resolver(context, escena, tituloCalendario, tituloEvento))
+    fun recursoDeEvento(
+        context: Context,
+        escena: String,
+        tituloCalendario: String,
+        tituloEvento: String = "",
+        lugar: String = ""
+    ): Int = recurso(context, resolver(context, escena, tituloCalendario, tituloEvento, lugar))
 
     private fun idDe(context: Context, nombre: String): Int {
         val limpio = nombre.trim().lowercase().replace("-", "_").replace(" ", "_")
