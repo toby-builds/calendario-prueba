@@ -398,9 +398,12 @@ class CapturaTest {
                 )
             }
         }
+        // La app, al arrancar, crea y fusiona sus calendarios: se siembra DESPUES, sobre los definitivos.
+        val activity = abrir()
         hilo.start()
         hilo.join()
-        val activity = abrir()
+        irA(activity, "Día")
+        idle()
         irA(activity, "Agenda")
         activity.supportFragmentManager.executePendingTransactions()
         // La lista carga los eventos en segundo plano: se espera hasta que el adaptador tenga filas.
