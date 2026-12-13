@@ -11,6 +11,7 @@ import android.view.View
 import org.fossify.calendar.R
 import org.fossify.calendar.helpers.Formatter
 import org.fossify.calendar.models.Event
+import org.fossify.calendar.extensions.config
 import org.fossify.calendar.extensions.paletaDia
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.adjustAlpha
@@ -313,9 +314,16 @@ class RejillaDia @JvmOverloads constructor(
     private val formatoHora = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
 
     private fun hora12(fecha: org.joda.time.DateTime): String =
-        formatoHora.format(java.util.Date(fecha.millis))
+        if (context.config.use24HourFormat) {
+            org.fossify.calendar.helpers.Formatter.getTime(context, fecha)
+        } else {
+            formatoHora.format(java.util.Date(fecha.millis))
+        }
 
     private fun etiquetaHora(hora: Int): String {
+        if (context.config.use24HourFormat) {
+            return String.format("%02d:00", hora)
+        }
         val h = if (hora % 12 == 0) 12 else hora % 12
         val sufijo = if (hora < 12) "a. m." else "p. m."
         return "$h $sufijo"

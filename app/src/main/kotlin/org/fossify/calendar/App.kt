@@ -27,6 +27,13 @@ class App : FossifyApp() {
         // Esta es nuestra app, con nuestra firma: el aviso de "version falsa" de la libreria base
         // no tiene sentido aqui y asustaba. Se marca como revisada antes de que abra la primera pantalla.
         config.appSideloadingStatus = org.fossify.commons.helpers.SIDELOADING_FALSE
+        // Toby trabaja en 12 horas: la ficha salia en 24 y el Dia en 12. Se fija una vez;
+        // si el lo cambia en Ajustes, no se le vuelve a tocar.
+        val prefsCalco = getSharedPreferences("calco", Context.MODE_PRIVATE)
+        if (!prefsCalco.getBoolean("doce_horas_fijadas", false)) {
+            config.use24HourFormat = false
+            prefsCalco.edit().putBoolean("doce_horas_fijadas", true).apply()
+        }
         applyPaletteV2()
         sembrarAcento()
         limpiarCanalesViejos()

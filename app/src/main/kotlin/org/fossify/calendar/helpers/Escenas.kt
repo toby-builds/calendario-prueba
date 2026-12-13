@@ -52,9 +52,12 @@ object Escenas {
         return "estadio_neutro"
     }
 
-    /** Escena de respaldo segun el titulo del calendario. */
-    fun porTituloDeCalendario(titulo: String): String =
-        porCategoria[titulo.trim().lowercase()] ?: "cat_personal"
+    /** Escena de respaldo segun el titulo del calendario. Sin tildes: "Fútbol" tiene que encontrar "futbol". */
+    fun porTituloDeCalendario(titulo: String): String {
+        val limpio = java.text.Normalizer.normalize(titulo.trim().lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+        return porCategoria[limpio] ?: "cat_personal"
+    }
 
     /** Escena que se debe pintar: la propia si existe, si no la de la categoria. */
     fun resolver(context: Context, escena: String, tituloCalendario: String, tituloEvento: String = ""): String {

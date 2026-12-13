@@ -176,7 +176,11 @@ class CapturaTest {
             }
             ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
             val cal = futbol ?: return@Thread
-            val base = (System.currentTimeMillis() / 1000L / 1800L) * 1800L
+            // Hora fija (13:30 de hoy) para que el antes y el despues se puedan comparar de verdad.
+            val hoyInicio = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            val base = hoyInicio + 13 * 3600L + 1800L
             // Uno de dos horas, que tiene que llenar la celda, y uno corto, para ver la proporcion.
             ctx.eventsDB.insertOrUpdate(
                 org.fossify.calendar.models.Event(
@@ -212,14 +216,68 @@ class CapturaTest {
         val activity = abrir()
         irA(activity, "Día")
         preparar(activity)
+        // La rejilla abre en la hora actual; aqui se coloca en la 13 para que salgan los partidos.
+        val scrollDia = activity.findViewById<android.widget.ScrollView>(org.fossify.calendar.R.id.day_grid_scroll)
+        val rejillaDia = activity.findViewById<org.fossify.calendar.views.RejillaDia>(org.fossify.calendar.R.id.day_grid)
+        if (scrollDia != null && rejillaDia != null) {
+            scrollDia.scrollTo(0, ((13 - 1) * rejillaDia.altoDeUnaHora()).toInt())
+            idle()
+        }
         medirCabecera(activity, "dia-sin-barra", 0)
         capturar(activity, "01-dia")
     }
 
     @Test
     fun semana() {
+        // Dos partidos a la misma hora, por la tarde: es lo que hay que poder ver en la foto.
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val hilo = Thread {
+            val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+            if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
+            var calendarios = ctx.calendarsDB.getCalendars()
+            var futbol = calendarios.firstOrNull { it.title == "Fútbol" }
+            if (futbol == null) {
+                ctx.calendarsDB.insertOrUpdate(
+                    org.fossify.calendar.models.CalendarEntity(id = null, title = "Fútbol", color = 0xFFC2414F.toInt())
+                )
+                calendarios = ctx.calendarsDB.getCalendars()
+                futbol = calendarios.firstOrNull { it.title == "Fútbol" }
+            }
+            ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
+            val cal = futbol ?: return@Thread
+            val hoyInicio = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            val tarde = hoyInicio + 15 * 3600L + 45 * 60L
+            val ejemplos = listOf(
+                Triple("⚽ Fútbol · Olympique Lyonnais vs Marsella", tarde, 7200L),
+                Triple("⚽ Fútbol · Real Madrid vs Osasuna", tarde + 15 * 60L, 7200L)
+            )
+            for ((titulo, inicio, dur) in ejemplos) {
+                ctx.eventsDB.insertOrUpdate(
+                    org.fossify.calendar.models.Event(
+                        id = null,
+                        startTS = inicio,
+                        endTS = inicio + dur,
+                        title = titulo,
+                        description = "LaLiga",
+                        location = "Estadio",
+                        timeZone = "America/Caracas",
+                        color = cal.color,
+                        calendarId = cal.id ?: 1L,
+                        scene = ""
+                    )
+                )
+            }
+        }
+        hilo.start()
+        hilo.join()
         val activity = abrir()
         irA(activity, "Semana")
+        idle()
+        val scrollSemana = activity.findViewById<android.view.View>(org.fossify.calendar.R.id.week_events_scrollview)
+        scrollSemana?.scrollTo(0, (15 * 48 * activity.resources.displayMetrics.density).toInt())
+        idle()
         capturar(activity, "02-semana")
     }
 
