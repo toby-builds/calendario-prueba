@@ -212,8 +212,8 @@ class DayFragment : Fragment() {
             val irAlAhora = {
                 val alto = binding.dayGridScroll.height
                 if (alto > 0) {
-                    // Ocho horas caben de la 1 a las 9, que es lo que el pidio.
-                    binding.dayGrid.ajustarA(8, alto)
+                    // Diez horas por pantalla: medido en el Google de su telefono, la fila de hora ocupa 7,8% del alto.
+                    binding.dayGrid.ajustarA(10, alto)
                     val ahora = org.joda.time.DateTime()
                     val horaActual = ahora.hourOfDay + ahora.minuteOfHour / 60f
                     val y = ((horaActual - 1f) * binding.dayGrid.altoDeUnaHora()).toInt().coerceAtLeast(0)
