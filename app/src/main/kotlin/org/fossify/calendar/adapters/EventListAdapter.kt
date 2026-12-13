@@ -10,6 +10,10 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import org.fossify.calendar.R
 import org.fossify.calendar.activities.SimpleActivity
 import org.fossify.calendar.databinding.EventListItemBinding
+import org.fossify.calendar.extensions.calendarsDB
+import org.fossify.calendar.helpers.EscenaFondo
+import org.fossify.calendar.helpers.Escenas
+import org.fossify.calendar.helpers.EscenasBitmap
 import org.fossify.calendar.databinding.EventListSectionDayBinding
 import org.fossify.calendar.databinding.EventListSectionMonthBinding
 import org.fossify.calendar.dialogs.DeleteEventDialog
@@ -134,16 +138,40 @@ class EventListAdapter(
         notifyDataSetChanged()
     }
 
+    private val titulosCalendario = HashMap<Long, String>()
+
+    private fun tituloCalendario(calendarId: Long): String =
+        titulosCalendario.getOrPut(calendarId) {
+            try {
+                activity.calendarsDB.getCalendarWithId(calendarId)?.title ?: ""
+            } catch (t: Throwable) {
+                ""
+            }
+        }
+
     private fun setupListEvent(view: View, listEvent: ListEvent) {
         EventListItemBinding.bind(view).apply {
             eventItemHolder.isSelected = selectedKeys.contains(listEvent.hashCode())
             // Variante A: relleno pastel al 12 % del color de la categoria, con la barra llena al borde.
+            val colorPastel = mezclaPastel(activity.getProperBackgroundColor(), listEvent.color, 0.12f)
             val fondoPastel = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = resources.getDimension(org.fossify.commons.R.dimen.medium_margin)
-                setColor(mezclaPastel(activity.getProperBackgroundColor(), listEvent.color, 0.12f))
+                setColor(colorPastel)
             }
-            eventItemHolder.background = fondoPastel
+            // La ilustracion del evento, con un velo del color de la categoria para que el texto se lea.
+            val recursoEscena = Escenas.recursoDeEvento(activity, listEvent.scene, tituloCalendario(listEvent.calendarId))
+            val mapaEscena = EscenasBitmap.de(activity, recursoEscena)
+            eventItemHolder.background = if (mapaEscena != null) {
+                EscenaFondo(
+                    mapaEscena,
+                    colorPastel,
+                    208,
+                    resources.getDimension(org.fossify.commons.R.dimen.medium_margin)
+                )
+            } else {
+                fondoPastel
+            }
             eventItemTitle.text = listEvent.title
             eventItemTitle.checkViewStrikeThrough(listEvent.shouldStrikeThrough())
             eventItemTime.text = if (listEvent.isAllDay) allDayString else Formatter.getTimeFromTS(activity, listEvent.startTS)

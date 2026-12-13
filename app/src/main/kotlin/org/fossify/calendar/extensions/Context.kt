@@ -918,7 +918,9 @@ fun Context.getEventListItems(
                 it.isTask(),
                 it.isTaskCompleted(),
                 it.isAttendeeInviteDeclined(),
-                it.isEventCanceled()
+                it.isEventCanceled(),
+                it.calendarId,
+                it.scene
             )
         listItems.add(listEvent)
     }

@@ -14,7 +14,9 @@ data class ListEvent(
     var isTask: Boolean,
     var isTaskCompleted: Boolean,
     var isAttendeeInviteDeclined: Boolean,
-    var isEventCanceled: Boolean
+    var isEventCanceled: Boolean,
+    var calendarId: Long = 0L,
+    var scene: String = ""
 ) : ListItem() {
 
     companion object {
@@ -32,7 +34,9 @@ data class ListEvent(
             isTask = false,
             isTaskCompleted = false,
             isAttendeeInviteDeclined = false,
-            isEventCanceled = false
+            isEventCanceled = false,
+            calendarId = 0L,
+            scene = ""
         )
     }
 }
