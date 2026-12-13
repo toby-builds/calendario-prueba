@@ -733,6 +733,35 @@ class EventActivity : SimpleActivity() {
      * Recogido se ve solo la descripcion; desplegado vuelve todo. La primera vez se guarda
      * como estaba cada ajuste, para devolverlo tal cual.
      */
+    /**
+     * La ilustracion recortada con esquinas redondeadas y rellenando el recuadro: se escala
+     * como centerCrop y se recorta la foto, no la vista.
+     */
+    private fun ilustracionRedondeada(recurso: Int, ancho: Int, alto: Int): android.graphics.Bitmap? {
+        val dibujable = androidx.core.content.ContextCompat.getDrawable(this, recurso) ?: return null
+        val anchoOriginal = dibujable.intrinsicWidth.coerceAtLeast(1)
+        val altoOriginal = dibujable.intrinsicHeight.coerceAtLeast(1)
+        val escala = maxOf(ancho.toFloat() / anchoOriginal, alto.toFloat() / altoOriginal)
+        val anchoDibujo = (anchoOriginal * escala).toInt()
+        val altoDibujo = (altoOriginal * escala).toInt()
+        val salida = android.graphics.Bitmap.createBitmap(ancho, alto, android.graphics.Bitmap.Config.ARGB_8888)
+        val lienzo = android.graphics.Canvas(salida)
+        val camino = android.graphics.Path()
+        val radio = 18f * resources.displayMetrics.density
+        camino.addRoundRect(
+            android.graphics.RectF(0f, 0f, ancho.toFloat(), alto.toFloat()),
+            radio, radio, android.graphics.Path.Direction.CW
+        )
+        lienzo.save()
+        lienzo.clipPath(camino)
+        val izquierda = (ancho - anchoDibujo) / 2
+        val arriba = (alto - altoDibujo) / 2
+        dibujable.setBounds(izquierda, arriba, izquierda + anchoDibujo, arriba + altoDibujo)
+        dibujable.draw(lienzo)
+        lienzo.restore()
+        return salida
+    }
+
     private fun plegarAjustes(ocultar: Boolean) {
         val guardada = visibilidadAjustes ?: IntArray(idsAjustes.size) { i ->
             findViewById<View>(idsAjustes[i])?.visibility ?: View.GONE
@@ -855,6 +884,15 @@ class EventActivity : SimpleActivity() {
         // La ilustracion vuelve a la ficha, como cabecera y con alto contenido.
         binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title))
         binding.cuadroIlustracion.visibility = View.VISIBLE
+        // Esquinas redondeadas de la ilustracion, recortando la foto misma.
+        val recursoIlustracion = Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title)
+        binding.cuadroImagen.post {
+            val ancho = binding.cuadroImagen.width
+            val alto = binding.cuadroImagen.height
+            if (ancho > 0 && alto > 0) {
+                binding.cuadroImagen.setImageBitmap(ilustracionRedondeada(recursoIlustracion, ancho, alto))
+            }
+        }
         binding.eventTitle.setTypeface(null, android.graphics.Typeface.BOLD)
         pintarFranjaCategoria(tituloCalendario, calendario?.color ?: 0)
 
