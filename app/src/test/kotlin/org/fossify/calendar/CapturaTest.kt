@@ -402,13 +402,22 @@ class CapturaTest {
         hilo.join()
         val activity = abrir()
         irA(activity, "Agenda")
-        // La lista carga los eventos en segundo plano: hay que darle tiempo e ir vaciando la cola.
-        repeat(10) {
+        activity.supportFragmentManager.executePendingTransactions()
+        // La lista carga los eventos en segundo plano: se espera hasta que el adaptador tenga filas.
+        repeat(25) {
             idle()
-            Thread.sleep(150)
+            val lista = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(org.fossify.calendar.R.id.calendar_events_list)
+            if ((lista?.adapter?.itemCount ?: 0) > 0) {
+                return@repeat
+            }
+            Thread.sleep(200)
         }
         idle()
         // Diagnostico: se sube como texto junto a las capturas para saber por que la lista sale vacia.
+        val itemsEnLista = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(
+            org.fossify.calendar.R.id.calendar_events_list
+        )?.adapter?.itemCount ?: -1
+        val hiloDiag = Thread {
         try {
             val ahora = System.currentTimeMillis() / 1000L
             val diag = StringBuilder()
@@ -429,14 +438,16 @@ class CapturaTest {
             )
             val consultaDia = ctx.eventsDB.getOneTimeEventsFromToWithCalendarIds(hoyInicio + 24 * 3600, hoyInicio, tipos)
             diag.appendLine("consulta_dia=${consultaDia.size}")
-            val lista = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(org.fossify.calendar.R.id.calendar_events_list)
-            diag.appendLine("items_en_lista=${lista?.adapter?.itemCount ?: -1}")
+            diag.appendLine("items_en_lista=$itemsEnLista")
             File("build/capturas").mkdirs()
             File("build/capturas/V71-agenda.txt").writeText(diag.toString())
         } catch (t: Throwable) {
             File("build/capturas").mkdirs()
             File("build/capturas/V71-agenda.txt").writeText("fallo el diagnostico: $t")
         }
+        }
+        hiloDiag.start()
+        hiloDiag.join()
         capturar(activity, "V71-agenda")
     }
 
