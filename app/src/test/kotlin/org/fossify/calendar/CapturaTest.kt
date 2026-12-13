@@ -525,11 +525,28 @@ class CapturaTest {
         bmpAgenda.eraseColor(Color.WHITE)
         decorAgenda.draw(canvasAgenda)
         recycler?.let { r ->
+            // En este entorno la lista no se dibuja sola: hay que medirla, acomodarla y pintar
+            // cada fila a mano, si no la foto sale en blanco.
+            val anchoLista = if (r.width > 0) r.width else wAgenda
+            val altoLista = if (r.height > 0) r.height else hAgenda
+            r.measure(
+                View.MeasureSpec.makeMeasureSpec(anchoLista, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(altoLista, View.MeasureSpec.EXACTLY)
+            )
+            r.layout(0, 0, anchoLista, altoLista)
+            idle()
             val loc = IntArray(2)
             r.getLocationOnScreen(loc)
             canvasAgenda.save()
-            canvasAgenda.translate(loc[0].toFloat(), loc[1].toFloat())
-            r.draw(canvasAgenda)
+            canvasAgenda.translate(loc[0].toFloat(), loc[1].toFloat() - r.scrollY.toFloat())
+            for (i in 0 until r.childCount) {
+                val fila = r.getChildAt(i) ?: continue
+                if (fila.width <= 0 || fila.height <= 0) continue
+                canvasAgenda.save()
+                canvasAgenda.translate(fila.left.toFloat(), fila.top.toFloat())
+                fila.draw(canvasAgenda)
+                canvasAgenda.restore()
+            }
             canvasAgenda.restore()
         }
         File("build/capturas").mkdirs()
