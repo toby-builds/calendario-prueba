@@ -113,7 +113,8 @@ object Formatter {
 
     fun getHourPattern(context: Context) = if (context.config.use24HourFormat) PATTERN_HOURS_24 else PATTERN_HOURS_12
 
-    fun getTimePattern(context: Context) = if (context.config.use24HourFormat) PATTERN_TIME_24 else PATTERN_TIME_12
+    // Esta app va en 12 horas siempre: la ficha salia en 24 y el Dia en 12, y el trabaja en 12.
+    fun getTimePattern(context: Context) = PATTERN_TIME_12
 
     fun getExportedTime(ts: Long): String {
         val dateTime = DateTime(ts, DateTimeZone.UTC)

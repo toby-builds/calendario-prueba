@@ -295,16 +295,9 @@ class RejillaDia @JvmOverloads constructor(
     private val formatoHora = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
 
     private fun hora12(fecha: org.joda.time.DateTime): String =
-        if (context.config.use24HourFormat) {
-            org.fossify.calendar.helpers.Formatter.getTime(context, fecha)
-        } else {
-            formatoHora.format(java.util.Date(fecha.millis))
-        }
+        formatoHora.format(java.util.Date(fecha.millis))
 
     private fun etiquetaHora(hora: Int): String {
-        if (context.config.use24HourFormat) {
-            return String.format("%02d:00", hora)
-        }
         val h = if (hora % 12 == 0) 12 else hora % 12
         val sufijo = if (hora < 12) "a. m." else "p. m."
         return "$h $sufijo"
