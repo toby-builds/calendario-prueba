@@ -97,6 +97,8 @@ jobs:
           sleep 2
           adb shell input text " ok" || true
           sleep 1
+          adb shell input keyevent 66 || true
+          sleep 1
           adb shell input keyevent 4 || true
           sleep 2
           adb exec-out screencap -p > evidencia/04-titulo-cambiado.png
