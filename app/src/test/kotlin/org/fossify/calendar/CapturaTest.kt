@@ -541,6 +541,33 @@ class CapturaTest {
         capturar(a, "01-ficha-descripcion")
     }
 
+    /** La misma ficha con la ilustracion a otra fraccion: sirve para elegir la proporcion. */
+    private fun fichaConFraccion(frac: Float, nombre: String) {
+        abrir()
+        val (id, inicio) = sembrar(
+            "⚽ Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
+            descripcionPartido,
+            "Santiago Bernabéu, Madrid",
+            "Fútbol"
+        )
+        val previo = org.fossify.calendar.activities.EventActivity.altoRecogido
+        org.fossify.calendar.activities.EventActivity.altoRecogido = frac
+        try {
+            val a = abrirEvento(id, inicio)
+            capturar(a, nombre)
+        } finally {
+            org.fossify.calendar.activities.EventActivity.altoRecogido = previo
+        }
+    }
+
+    /** La ficha recogida con la ilustracion al 55 por ciento. */
+    @Test
+    fun fichaAl55() = fichaConFraccion(0.55f, "04-ficha-al-55")
+
+    /** La ficha recogida con la ilustracion al 57 por ciento. */
+    @Test
+    fun fichaAl57() = fichaConFraccion(0.57f, "05-ficha-al-57")
+
     /** El mismo evento con el texto plano desplegado: se escribe como siempre, el dato no cambia. */
     @Test
     fun descripcionEditando() {

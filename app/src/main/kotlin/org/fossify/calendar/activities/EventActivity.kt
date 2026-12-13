@@ -715,8 +715,9 @@ class EventActivity : SimpleActivity() {
     private var recursoIlustracion = 0
 
     companion object {
-        private const val ALTO_RECOGIDO = 0.60f
-        private const val ALTO_DESPLEGADO = 0.42f
+        /** Fraccion del alto de la pantalla que ocupa la ilustracion. Las capturas la cambian. */
+        var altoRecogido = 0.60f
+        var altoDesplegado = 0.42f
     }
 
     /** Alto de la ilustracion como fraccion de la pantalla, y la foto se vuelve a recortar. */
@@ -823,11 +824,11 @@ class EventActivity : SimpleActivity() {
                     binding.textoDescripcion.visibility = View.GONE
                     binding.eventDescription.visibility = View.VISIBLE
                     plegarAjustes(false)
-                    ajustarIlustracion(ALTO_DESPLEGADO)
+                    ajustarIlustracion(altoDesplegado)
                     editar.setText(R.string.editar_texto_abierto)
                 } else {
                     plegarAjustes(true)
-                    ajustarIlustracion(ALTO_RECOGIDO)
+                    ajustarIlustracion(altoRecogido)
                     pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
                 }
             }
@@ -867,12 +868,12 @@ class EventActivity : SimpleActivity() {
                 bloque.visibility = View.GONE
                 binding.eventDescription.visibility = View.VISIBLE
                 plegarAjustes(false)
-                ajustarIlustracion(ALTO_DESPLEGADO)
+                ajustarIlustracion(altoDesplegado)
                 editar.setText(R.string.editar_texto_abierto)
             } else {
                 // Recogido: solo la descripcion, y los ajustes otra vez a su sitio.
                 plegarAjustes(true)
-                ajustarIlustracion(ALTO_RECOGIDO)
+                ajustarIlustracion(altoRecogido)
                 pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
             }
         }
@@ -938,7 +939,7 @@ class EventActivity : SimpleActivity() {
         // Esquinas redondeadas de la ilustracion, recortando la foto misma.
         recursoIlustracion = Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title)
         // Proporcion acordada: 60% de la pantalla con la ficha recogida, 42% al desplegar.
-        ajustarIlustracion(ALTO_RECOGIDO)
+        ajustarIlustracion(altoRecogido)
         binding.eventTitle.setTypeface(null, android.graphics.Typeface.BOLD)
         pintarFranjaCategoria(tituloCalendario, calendario?.color ?: 0)
 

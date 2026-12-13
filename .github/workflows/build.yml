@@ -80,6 +80,8 @@ jobs:
               --tests org.fossify.calendar.CapturaTest.descripcionDePartido \
               --tests org.fossify.calendar.CapturaTest.descripcionEditando \
               --tests org.fossify.calendar.CapturaTest.descripcionSencilla \
+              --tests org.fossify.calendar.CapturaTest.fichaAl55 \
+              --tests org.fossify.calendar.CapturaTest.fichaAl57 \
               -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"; then
               exit 0
             fi
