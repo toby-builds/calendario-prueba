@@ -59,6 +59,11 @@ jobs:
           adb shell su 0 setprop persist.sys.timezone America/Caracas || adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true
           adb shell cmd locale set-app-locales "$PACKAGE" --locales es-ES || true
+          # Los permisos, concedidos de una vez: si no, la primera pantalla es el dialogo del sistema.
+          for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDAR \
+                        android.permission.POST_NOTIFICATIONS android.permission.READ_CONTACTS; do
+            adb shell pm grant "$PACKAGE" "$permiso" || true
+          done
           adb logcat -b crash -c
           launcher=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$PACKAGE" | tr -d '\r' | tail -n 1)
           echo "$launcher" | tee evidencia/launcher.txt
