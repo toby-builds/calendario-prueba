@@ -269,8 +269,8 @@ class CapturaTest {
         hilo.start()
         hilo.join()
         val intent = android.content.Intent(ctx, org.fossify.calendar.activities.EventActivity::class.java).apply {
-            putExtra(org.fossify.calendar.activities.EVENT_ID, id)
-            putExtra(org.fossify.calendar.activities.EVENT_OCCURRENCE_TS, inicio)
+            putExtra(org.fossify.calendar.helpers.EVENT_ID, id)
+            putExtra(org.fossify.calendar.helpers.EVENT_OCCURRENCE_TS, inicio)
         }
         val a = Robolectric.buildActivity(org.fossify.calendar.activities.EventActivity::class.java, intent).setup().get()
         repeat(6) { idle() }
