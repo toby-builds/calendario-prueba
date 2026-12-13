@@ -27,12 +27,12 @@ object Categorias {
      * Nombre comparable: sin el selector de variacion del emoji, sin espacios de sobra y en
      * minusculas. Asi "🏟️⚽ Futbol" y "🏟️⚽  Fútbol" son el mismo calendario.
      */
-    fun clave(nombre: String): String = nombre
-        .replace("\uFE0F", "")
-        .replace("\u200D", "")
-        .replace(Regex("\\s+"), " ")
-        .trim()
-        .lowercase()
+    fun clave(nombre: String): String {
+        val sinEmoji = nombre.replace(Regex("[\\p{So}\\p{Sk}\\p{Cn}\\uFE0F\\u200D\\u20E3]"), " ")
+        val sinTildes = java.text.Normalizer.normalize(sinEmoji, java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+        return sinTildes.replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim().lowercase()
+    }
 
     fun asegurar(context: Context) {
         try {

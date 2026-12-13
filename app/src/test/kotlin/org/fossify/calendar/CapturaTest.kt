@@ -293,6 +293,20 @@ class CapturaTest {
             val personal = calendarios.firstOrNull { it.title.trim().equals("Personal", ignoreCase = true) }
             val futbol = ctx.calendarsDB.getLocalCalendarIdWithTitle("\uD83C\uDFDF\uFE0F\u26BD Fútbol")
             println("COLOR personalId=" + personal?.id + " color=" + personal?.color + " futbolId=" + futbol)
+            // Prueba de resolucion con los nombres reales del servidor, emojis incluidos.
+            val nombresDelServidor = listOf(
+                "Personal", "\uD83D\uDE0E\uD83D\uDCAA Personal", "Arbitral",
+                "Eventos", "\uD83C\uDF89\uD83E\uDD73 Eventos", "Finanzas",
+                "\uD83D\uDCB3\uD83D\uDCB0 Finanzas", "\uD83E\uDE7A\uD83D\uDC8A Salud",
+                "\uD83C\uDFDF\uFE0F\u26BD Fútbol", "\uD83C\uDFDF\uFE0F\u26BD\uFE0F Fútbol"
+            )
+            for (nombre in nombresDelServidor) {
+                val exacto = ctx.calendarsDB.getLocalCalendarIdWithTitle(nombre)
+                val porClave = ctx.calendarsDB.getCalendars()
+                    .firstOrNull { it.caldavCalendarId == 0 && org.fossify.calendar.helpers.Categorias.clave(it.title) == org.fossify.calendar.helpers.Categorias.clave(nombre) }
+                    ?.id
+                println("COLOR nombre='" + nombre + "' clave='" + org.fossify.calendar.helpers.Categorias.clave(nombre) + "' exacto=" + exacto + " porClave=" + porClave)
+            }
             val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
                 org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
             )
