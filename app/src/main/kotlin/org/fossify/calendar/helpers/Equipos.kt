@@ -121,7 +121,7 @@ racing_club|Racing Club|Presidente Perón, Avellaneda|estadio_neutro|Argentina
 racing_de_santander|Racing de Santander|El Sardinero, Santander|estadio_neutro|España
 rayo_vallecano|Rayo Vallecano|Estadio de Vallecas, Madrid|estadio_neutro|España
 rb_leipzig|RB Leipzig|Red Bull Arena, Leipzig|estadio_red_bull_arena|Alemania
-real_betis|Real Betis|Benito Villamarín, Sevilla|estadio_neutro|España
+real_betis|Real Betis|Estadio La Cartuja, Sevilla|estadio_neutro|España
 real_cartagena|Real Cartagena|Jaime Morón León, Cartagena de Indias|estadio_neutro|Colombia
 real_cundinamarca|Real Cundinamarca|Municipal de Mosquera, Mosquera|estadio_neutro|Colombia
 real_madrid|Real Madrid|Santiago Bernabéu, Madrid|estadio_bernabeu|España
