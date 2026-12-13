@@ -10,7 +10,7 @@ import org.fossify.calendar.models.CalendarEntity
 @Dao
 interface CalendarsDao {
     // Futbol primero: es el calendario que mas se mira y asi no se pierde entre los demas.
-    @Query("SELECT * FROM event_types ORDER BY CASE WHEN title LIKE '%Fútbol%' OR title LIKE '%Futbol%' THEN 0 ELSE 1 END, title ASC")
+    @Query("SELECT * FROM event_types ORDER BY CASE WHEN title LIKE '%Fútbol%' OR title LIKE '%Futbol%' THEN 0 WHEN title LIKE '%Eventos%' THEN 1 WHEN title LIKE '%Festivos%' THEN 2 WHEN title LIKE '%Salud%' THEN 3 WHEN title LIKE '%Personal%' THEN 4 WHEN title LIKE '%Finanzas%' THEN 5 ELSE 6 END, title ASC")
     fun getCalendars(): List<CalendarEntity>
 
     @Query("SELECT * FROM event_types WHERE id = :id")

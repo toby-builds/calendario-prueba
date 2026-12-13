@@ -354,4 +354,18 @@ class CapturaTest {
         capturar(activity, "V70-dos-colores")
     }
 
+    /** La lista de calendarios con sus nombres y colores, en el orden fijado. */
+    @Test
+    fun calendarios() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val hilo = Thread { org.fossify.calendar.helpers.Categorias.asegurar(ctx) }
+        hilo.start()
+        hilo.join()
+        val a = Robolectric.buildActivity(
+            org.fossify.calendar.activities.ManageCalendarsActivity::class.java
+        ).setup().get()
+        esperar()
+        capturar(a, "V70-calendarios")
+    }
+
 }

@@ -13,14 +13,15 @@ import org.fossify.calendar.models.CalendarEntity
  * nombre, se respeta la que el tenga puesta.
  */
 object Categorias {
-    // Todas con dos emojis delante, y Futbol primero: es el que mas se usa.
+    // Los nombres exactos que fijo Toby, con dos emojis cada uno, y en este orden:
+    // Futbol primero y despues Eventos, Festivos, Salud, Personal y Finanzas.
     private val aprobadas = listOf(
         "\uD83C\uDFDF\uFE0F\u26BD Fútbol" to 0xFFC2414F.toInt(),      // rojo cereza
-        "\uD83E\uDE7A\uD83D\uDE91 Salud" to 0xFF7E57C2.toInt(),      // violeta
-        "\uD83D\uDCB3\uD83D\uDCB0 Finanzas" to 0xFFFF7F5C.toInt(),   // salmon
         "\uD83C\uDF89\uD83E\uDD73 Eventos" to 0xFF4CD964.toInt(),    // verde
+        "\uD83C\uDF8A\uD83C\uDF7E Festivos" to 0xFFF5D06B.toInt(),   // amarillo palido
+        "\uD83D\uDE91\uD83E\uDE7A Salud" to 0xFF7E57C2.toInt(),      // violeta
         "\uD83D\uDE0E\uD83D\uDCAA Personal" to 0xFF4DA3FF.toInt(),   // azul
-        "Festivos" to 0xFFF5D06B.toInt(),                                // amarillo palido
+        "\uD83D\uDCB3\uD83D\uDCB0 Finanzas" to 0xFFFF7F5C.toInt(),   // salmon
     )
 
     /**
@@ -134,7 +135,7 @@ object Categorias {
             return
         }
         val festivos = context.calendarsDB.getCalendars()
-            .firstOrNull { it.title.trim().equals("Festivos", ignoreCase = true) && it.caldavCalendarId == 0 }
+            .firstOrNull { clave(it.title) == "festivos" && it.caldavCalendarId == 0 }
         festivos?.id?.let { context.config.addDisplayCalendar(it.toString()) }
         context.config.festivosMarcado = true
     }
