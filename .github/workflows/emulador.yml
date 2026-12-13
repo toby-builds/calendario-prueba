@@ -76,20 +76,17 @@ jobs:
           # Sembrar un partido con titulo largo en la base de la app, para abrir su ficha.
           adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db
           python3 ci/sembrar.py /tmp/events.db | tee evidencia/siembra.txt
-          id=$(grep -o 'evento1=[0-9]*' evidencia/siembra.txt | cut -d= -f2)
-          id2=$(grep -o 'evento2=[0-9]*' evidencia/siembra.txt | cut -d= -f2)
-          echo "evento $id / $id2" | tee -a evidencia/siembra.txt
+          id=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/events.db').execute('select max(id) from events').fetchone()[0])")
+          echo "evento $id" | tee -a evidencia/siembra.txt
           adb push /tmp/events.db /data/local/tmp/events.db >/dev/null
           adb shell run-as "$PACKAGE" rm -f databases/events.db-wal databases/events.db-shm
           adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" | tee evidencia/ficha.txt
           sleep 7
           adb exec-out screencap -p > evidencia/02-ficha-recogida.png
-          # Segundo partido de verdad: la liga colombiana, para que la captura pruebe
-          # que el lugar con estadio y ciudad sale en un partido corriente.
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id2" > /dev/null 2>&1 || true
-          sleep 7
-          adb exec-out screencap -p > evidencia/08-ficha-partido-liga.png
+          adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee evidencia/actividad.txt || true
+          adb logcat -d -v time > evidencia/logcat-1.txt || true
+          grep -iE 'calendario|AndroidRuntime|FATAL' evidencia/logcat-1.txt | tail -40 | tee evidencia/logcat-1-filtrado.txt || true
           # Volcado justo en la ficha, para medir donde caen los dos iconos de la barra.
           adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
           adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true
@@ -101,6 +98,12 @@ jobs:
           python3 ci/tocar.py "Guardar" | tee -a evidencia/toque.txt || true
           sleep 4
           adb exec-out screencap -p > evidencia/06-guardado.png
+          # Que paso al guardar: la base de la app y si vuelve a su pantalla principal.
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/despues.db || true
+          python3 ci/estado.py /tmp/despues.db | tee evidencia/despues-de-guardar.txt || true
+          adb shell am start -W -n "$launcher" > /dev/null 2>&1 || true
+          sleep 6
+          adb exec-out screencap -p > evidencia/06b-vuelta-a-la-app.png
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" > /dev/null 2>&1 || true
           sleep 6
           adb exec-out screencap -p > evidencia/07-ficha-otra-vez.png
@@ -114,10 +117,14 @@ jobs:
           fi
           sleep 5
           adb exec-out screencap -p > evidencia/03-ficha-desplegada.png
+          adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+          adb exec-out cat /sdcard/ui.xml > evidencia/03b-volcado-desplegada.xml || true
           python3 ci/tocar.py "Editar texto" | tee -a evidencia/toque.txt || true
           sleep 5
           adb exec-out screencap -p > evidencia/04-ficha-otra-vez-recogida.png
           adb logcat -d -b crash > evidencia/crash.txt || true
+          adb logcat -d -v time > evidencia/logcat-final.txt || true
+          grep -iE 'calendario|AndroidRuntime|FATAL|ANR' evidencia/logcat-final.txt | tail -60 | tee evidencia/logcat-final-filtrado.txt || true
           if grep -F "$PACKAGE" evidencia/crash.txt; then echo 'La app se cerro con un error' >&2; exit 1; fi
           echo 'El emulador paso'
           CI_CHECK
