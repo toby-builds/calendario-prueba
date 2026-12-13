@@ -415,7 +415,7 @@ class SeisTest {
     @Test fun agendaClaro() = agenda("SEIS-agenda-claro", false)
     @Test fun agendaOscuro() = agenda("SEIS-agenda-oscuro", true)
 
-    // Tres maquetas de la semana con distinta altura de hora, para que Toby elija.
+    // Tres maquetas de la semana con distinta altura de hora, para que el usuario elija.
     private fun semanaConAlto(nombre: String, dp: Float, oscuro: Boolean) {
         colores(oscuro)
         ApplicationProvider.getApplicationContext<Context>().config.weeklyViewItemHeightMultiplier =

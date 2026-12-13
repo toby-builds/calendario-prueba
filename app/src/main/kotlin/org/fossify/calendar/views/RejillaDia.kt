@@ -75,7 +75,7 @@ class RejillaDia @JvmOverloads constructor(
         strokeWidth = 2 * resources.displayMetrics.density
     }
     private val pincelTitulo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        // 13sp: ESTIMADO. No se pudo medir en el Google de Toby; es el valor conservador.
+        // 13sp: ESTIMADO. No se pudo medir en el Google del usuario; es el valor conservador.
         textSize = 13 * resources.displayMetrics.scaledDensity
         typeface = fuenteMedia
     }

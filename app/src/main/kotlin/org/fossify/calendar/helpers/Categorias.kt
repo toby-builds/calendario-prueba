@@ -13,7 +13,7 @@ import org.fossify.calendar.models.CalendarEntity
  * nombre, se respeta la que el tenga puesta.
  */
 object Categorias {
-    // Los nombres exactos que fijo Toby, con dos emojis cada uno, y en este orden:
+    // Los nombres exactos que fijo el usuario, con dos emojis cada uno, y en este orden:
     // Futbol primero y despues Eventos, Festivos, Salud, Personal y Finanzas.
     // El nombre va LIMPIO, sin emojis: los emojis los pinta la app como icono de la fila.
     private val aprobadas = listOf(

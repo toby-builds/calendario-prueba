@@ -79,7 +79,7 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
 
     override fun onResume() {
         super.onResume()
-        // La barra de dias y el contador "7 dias" no van en la semana: Toby la usa fija a siete.
+        // La barra de dias y el contador "7 dias" no van en la semana: el usuario la usa fija a siete.
         binding.weekViewDaysCount.beGone()
         binding.weekViewSeekbar.beGone()
         binding.weekViewDaysCountDivider.beGone()

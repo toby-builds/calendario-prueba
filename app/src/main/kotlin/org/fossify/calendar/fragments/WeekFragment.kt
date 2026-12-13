@@ -300,7 +300,7 @@ class WeekFragment : Fragment(), WeeklyCalendar {
     }
 
     // La semana va siempre a siete dias. Antes salia con el numero que tuviera guardado
-    // el telefono (13 en el de Toby) y la tira de dias salia repetida.
+    // el telefono (13 en el del usuario) y la tira de dias salia repetida.
     private val dias: Int
         get() = 7
 
@@ -314,7 +314,7 @@ class WeekFragment : Fragment(), WeeklyCalendar {
             ).root
             val diaColumna = weekDateTime.plusDays(it)
             column.tag = Formatter.getDayCodeFromDateTime(diaColumna)
-            // Sin tinte de fin de semana: Toby lo vio como otro color. Toda la semana igual.
+            // Sin tinte de fin de semana: el usuario lo vio como otro color. Toda la semana igual.
             binding.weekEventsColumnsHolder.addView(column)
             dayColumns.add(column)
         }

@@ -49,7 +49,7 @@ class AppCaptura : FossifyApp() {
 /**
  * Capturas PNG de la app sin telefono: Robolectric con graficos nativos (Skia de verdad,
  * texto legible) y una barra de estado FALSA inyectada por insets, para que la imagen se
- * parezca a lo que ve Toby en el telefono.
+ * parezca a lo que ve el usuario en el telefono.
  *
  * Los PNG quedan en app/build/capturas/. La banda gris de arriba la pinta este test: es la
  * barra de estado simulada, no parte de la app.

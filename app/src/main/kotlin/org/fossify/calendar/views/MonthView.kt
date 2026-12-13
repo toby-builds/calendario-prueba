@@ -84,7 +84,7 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
             color = textColor
             textSize = normalTextSize.toFloat()
             textAlign = Paint.Align.CENTER
-            // Numeros firmes como en la app que Toby usa hoy: 17 sp y peso 600.
+            // Numeros firmes como en la app que el usuario usa hoy: 17 sp y peso 600.
             textSize = resources.getDimensionPixelSize(R.dimen.mes_numero_texto).toFloat()
             typeface = android.graphics.Typeface.create("sans-serif-semibold", android.graphics.Typeface.NORMAL)
             fontFeatureSettings = "tnum"
@@ -393,7 +393,7 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
     private fun measureDaySize(canvas: Canvas) {
         dayWidth = (canvas.width - horizontalOffset) / 7f
         // Seis filas siempre, repartidas en el alto de la pantalla: sin desplazamiento
-        // y sin franja vacia. Es la rejilla fija de la app de Toby.
+        // y sin franja vacia. Es la rejilla fija de la app del usuario.
         dayHeight = (canvas.height - weekDaysLetterHeight) / ROW_COUNT.toFloat()
         val availableHeightForEvents = dayHeight.toInt() - weekDaysLetterHeight
         maxEventsPerDay = availableHeightForEvents / eventTitleHeight

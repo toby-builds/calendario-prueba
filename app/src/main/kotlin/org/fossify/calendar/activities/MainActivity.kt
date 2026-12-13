@@ -1370,8 +1370,8 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         val tinta = getProperTextColor()
         val gris = tinta.adjustAlpha(0.55f)
         // Cabecera con el nombre, como en Proton. Sin correo: la app no tiene cuenta configurada.
-        binding.cajonInicial.text = "T"
-        binding.cajonNombre.text = "Toby Maíz"
+        binding.cajonInicial.text = "M"
+        binding.cajonNombre.text = "Mi calendario"
         binding.cajonNombre.setTextColor(tinta)
         binding.cajonTituloCalendarios.setTextColor(gris)
         binding.cajonTituloMas.setTextColor(gris)
