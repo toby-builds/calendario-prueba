@@ -16,10 +16,9 @@ if (keystorePropertiesFile.exists()) {
 }
 
 fun hasSigningVars(): Boolean {
-    return providers.environmentVariable("SIGNING_KEY_ALIAS").orNull != null
-            && providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_FILE").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull != null
+    val nombres = listOf("SIGNING_KEY_ALIAS", "SIGNING_KEY_PASSWORD", "SIGNING_STORE_FILE", "SIGNING_STORE_PASSWORD")
+    if (nombres.any { providers.environmentVariable(it).orNull.isNullOrBlank() }) return false
+    return file(providers.environmentVariable("SIGNING_STORE_FILE").get()).exists()
 }
 
 base {
@@ -51,15 +50,6 @@ android {
     }
 
     signingConfigs {
-        // Firma fija del proyecto: la misma llave en local y en GitHub, para que cada
-        // version se instale encima de la anterior sin desinstalar.
-        create("fija") {
-            storeFile = file("calendario-firma.jks")
-            storePassword = "CONTRASENA_DE_FIRMA_EN_SECRETO"
-            keyAlias = "calendario"
-            keyPassword = "CONTRASENA_DE_FIRMA_EN_SECRETO"
-        }
-
         if (keystorePropertiesFile.exists()) {
             register("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
@@ -95,7 +85,9 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            signingConfig = signingConfigs.getByName("fija")
+            if (keystorePropertiesFile.exists() || hasSigningVars()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         release {
             isMinifyEnabled = false

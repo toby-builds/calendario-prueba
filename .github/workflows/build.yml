@@ -36,8 +36,23 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Preparar la llave de firma
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$SIGNING_KEYSTORE_B64" ]; then
+            echo "Sin llave en los secretos: el APK saldra con la firma de depuracion."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/firma"
+          printf '%s' "$SIGNING_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/firma/calendario.jks"
+
       - name: Compilar
         env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/firma/calendario.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           # Canal propio del calendario. Van como secretos del repositorio, no escritos aqui.
           SYNC_BASE_URL: ${{ secrets.SYNC_BASE_URL }}
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
