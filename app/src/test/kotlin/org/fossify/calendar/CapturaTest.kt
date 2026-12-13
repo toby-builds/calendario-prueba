@@ -408,6 +408,35 @@ class CapturaTest {
             Thread.sleep(150)
         }
         idle()
+        // Diagnostico: se sube como texto junto a las capturas para saber por que la lista sale vacia.
+        try {
+            val ahora = System.currentTimeMillis() / 1000L
+            val diag = StringBuilder()
+            val todos = ctx.eventsDB.getAllEvents()
+            diag.appendLine("ahora=$ahora")
+            diag.appendLine("eventos_en_base=${todos.size}")
+            todos.forEach {
+                diag.appendLine("  id=${it.id} start=${it.startTS} fin=${it.endTS} cal=${it.calendarId} titulo=${it.title}")
+            }
+            diag.appendLine("displayCalendars=${ctx.config.displayCalendars}")
+            val tipos = ctx.config.getDisplayCalendarsAsList()
+            diag.appendLine("tipos=$tipos")
+            val hastaSeisMeses = ahora + 6L * 30 * 24 * 3600
+            val consultaAgenda = ctx.eventsDB.getOneTimeEventsFromToWithCalendarIds(hastaSeisMeses, ahora, tipos)
+            diag.appendLine("consulta_agenda=${consultaAgenda.size}")
+            val hoyInicio = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            val consultaDia = ctx.eventsDB.getOneTimeEventsFromToWithCalendarIds(hoyInicio + 24 * 3600, hoyInicio, tipos)
+            diag.appendLine("consulta_dia=${consultaDia.size}")
+            val lista = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(org.fossify.calendar.R.id.calendar_events_list)
+            diag.appendLine("items_en_lista=${lista?.adapter?.itemCount ?: -1}")
+            File("build/capturas").mkdirs()
+            File("build/capturas/V71-agenda.txt").writeText(diag.toString())
+        } catch (t: Throwable) {
+            File("build/capturas").mkdirs()
+            File("build/capturas/V71-agenda.txt").writeText("fallo el diagnostico: $t")
+        }
         capturar(activity, "V71-agenda")
     }
 
