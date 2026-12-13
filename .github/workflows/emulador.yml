@@ -84,6 +84,13 @@ jobs:
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" | tee evidencia/ficha.txt
           sleep 7
           adb exec-out screencap -p > evidencia/02-ficha-recogida.png
+          # Los tres puntos: el panel se despliega encima de la foto y se vuelve a recoger.
+          python3 ci/tocar_xy.py 1015 152 | tee -a evidencia/toque.txt || true
+          sleep 3
+          adb exec-out screencap -p > evidencia/02c-panel-abierto.png
+          python3 ci/tocar_xy.py 1015 152 | tee -a evidencia/toque.txt || true
+          sleep 3
+          adb exec-out screencap -p > evidencia/02d-panel-recogido.png
           # La otra ficha, la del partido: dos horas, cada una con su pais.
           id2=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/events.db').execute('select id from events order by id asc limit 1').fetchone()[0])")
           echo "partido $id2" | tee -a evidencia/siembra.txt
