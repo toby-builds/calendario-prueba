@@ -30,15 +30,6 @@ jobs:
         with:
           gradle-version: "9.9.3"
 
-      - name: Cache del Android SDK
-        uses: actions/cache@v4
-        with:
-          path: |
-            /usr/local/lib/android/sdk/platforms
-            /usr/local/lib/android/sdk/build-tools
-            /usr/local/lib/android/sdk/platform-tools
-          key: sdk-${{ runner.os }}-platforms36-buildtools36
-
       - name: Android SDK
         run: |
           SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
@@ -62,6 +53,7 @@ jobs:
 
       # Las capturas van en el mismo trabajo que el build: se ahorra preparar un segundo
       # trabajo entero (Gradle, cache del SDK, guardado de cache) y se reusa lo ya compilado.
+      # Solo las capturas que hacen falta: la tanda completa antes de enseñar nada.
       - name: Capturas de las vistas
         continue-on-error: true
         # La primera pasada a veces falla al bajar la libreria de Robolectric; al reintentar ya
@@ -69,7 +61,12 @@ jobs:
         run: |
           for intento in 1 2 3; do
             echo "Intento de capturas $intento"
-            if gradle testFossDebugUnitTest --tests org.fossify.calendar.SeisTest --tests org.fossify.calendar.CapturaTest -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"; then
+            if gradle testFossDebugUnitTest \
+              --tests org.fossify.calendar.CapturaTest.dia \
+              --tests org.fossify.calendar.CapturaTest.agendaConEventos \
+              --tests org.fossify.calendar.CapturaTest.semana \
+              --tests org.fossify.calendar.CapturaTest.fichaCuadroTexto \
+              -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"; then
               exit 0
             fi
             sleep 10
