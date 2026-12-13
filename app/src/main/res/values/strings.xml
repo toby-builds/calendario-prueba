@@ -333,4 +333,7 @@
     <string name="banner_sin_titulo">Evento sin título</string>
     <string name="buscar_dia">Buscar</string>
     <string name="cajon_nada_compartir">No hay eventos para compartir</string>
+    <string name="editar_texto_cerrado">Editar texto ⌄</string>
+    <string name="editar_texto_abierto">Editar texto ⌃</string>
+    <string name="vs_corto">vs</string>
 </resources>

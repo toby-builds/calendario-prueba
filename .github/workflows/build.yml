@@ -62,10 +62,9 @@ jobs:
           for intento in 1 2 3; do
             echo "Intento de capturas $intento"
             if gradle testFossDebugUnitTest \
-              --tests org.fossify.calendar.CapturaTest.dia \
-              --tests org.fossify.calendar.CapturaTest.agendaConEventos \
-              --tests org.fossify.calendar.CapturaTest.semana \
-              --tests org.fossify.calendar.CapturaTest.fichaCuadroTexto \
+              --tests org.fossify.calendar.CapturaTest.descripcionDePartido \
+              --tests org.fossify.calendar.CapturaTest.descripcionEditando \
+              --tests org.fossify.calendar.CapturaTest.descripcionSencilla \
               -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"; then
               exit 0
             fi

@@ -410,6 +410,113 @@ class CapturaTest {
         capturar(a, "V70-cuadro-texto")
     }
 
+    /** Siembra un evento y lo deja en la base. Devuelve id y hora de inicio. */
+    private fun sembrar(titulo: String, descripcion: String, lugar: String, calendario: String): Pair<Long, Long> {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        var id = 0L
+        var inicio = 0L
+        val hilo = Thread {
+            val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+            if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
+            var calendarios = ctx.calendarsDB.getCalendars()
+            var cal = calendarios.firstOrNull { it.title == calendario }
+            if (cal == null) {
+                ctx.calendarsDB.insertOrUpdate(
+                    org.fossify.calendar.models.CalendarEntity(id = null, title = calendario, color = 0xFFC2414F.toInt())
+                )
+                calendarios = ctx.calendarsDB.getCalendars()
+                cal = calendarios.firstOrNull { it.title == calendario }
+            }
+            ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
+            val c = cal ?: return@Thread
+            val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            inicio = base + 21 * 3600L
+            id = ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null,
+                    startTS = inicio,
+                    endTS = inicio + 7200L,
+                    title = titulo,
+                    description = descripcion,
+                    location = lugar,
+                    timeZone = "America/Caracas",
+                    color = c.color,
+                    calendarId = c.id ?: 1L,
+                    scene = "",
+                    reminder1Minutes = 15
+                )
+            )
+        }
+        hilo.start()
+        hilo.join()
+        return Pair(id, inicio)
+    }
+
+    private fun abrirEvento(id: Long, inicio: Long): android.app.Activity {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val intent = android.content.Intent(ctx, org.fossify.calendar.activities.EventActivity::class.java).apply {
+            putExtra(org.fossify.calendar.helpers.EVENT_ID, id)
+            putExtra(org.fossify.calendar.helpers.EVENT_OCCURRENCE_TS, inicio)
+        }
+        val a = Robolectric.buildActivity(org.fossify.calendar.activities.EventActivity::class.java, intent).setup().get()
+        esperar()
+        return a
+    }
+
+    private val descripcionPartido = "9:00 p. m. España\n" +
+        "4:00 p. m. Caracas\n" +
+        "LaLiga 2026/27 · Jornada 16\n" +
+        "Real Madrid vs Osasuna\n" +
+        "Árbitro: Alejandro Quintero\n" +
+        "VAR: Alejandro Muñiz\n" +
+        "Santiago Bernabéu, Madrid"
+
+    /** La descripcion de un partido agrupada en hora, grupo y detalle, con "Editar texto" cerrado. */
+    @Test
+    fun descripcionDePartido() {
+        val (id, inicio) = sembrar(
+            "⚽ Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
+            descripcionPartido,
+            "Santiago Bernabéu, Madrid",
+            "Fútbol"
+        )
+        val a = abrirEvento(id, inicio)
+        capturar(a, "01-ficha-descripcion")
+    }
+
+    /** El mismo evento con el texto plano desplegado: se escribe como siempre, el dato no cambia. */
+    @Test
+    fun descripcionEditando() {
+        val (id, inicio) = sembrar(
+            "⚽ Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
+            descripcionPartido,
+            "Santiago Bernabéu, Madrid",
+            "Fútbol"
+        )
+        val a = abrirEvento(id, inicio)
+        a.findViewById<View>(org.fossify.calendar.R.id.editar_texto)?.performClick()
+        idle()
+        esperar()
+        capturar(a, "02-ficha-editar")
+    }
+
+    /** Un evento que no es partido: la descripcion tiene que verse como siempre, sin bloque. */
+    @Test
+    fun descripcionSencilla() {
+        val (id, inicio) = sembrar(
+            "Cita con el dentista",
+            "Llevar la orden del seguro\n" +
+                "Confirmar con la clínica el día antes\n" +
+                "Preguntar cuánto cuesta la limpieza",
+            "Clínica Dental Norte",
+            "Personal"
+        )
+        val a = abrirEvento(id, inicio)
+        capturar(a, "03-ficha-sin-partido")
+    }
+
     /** La Agenda con eventos de verdad: asi se ve el velo de la ilustracion y la fecha en la tarjeta. */
     @Test
     fun agendaConEventos() {

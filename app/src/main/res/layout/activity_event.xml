@@ -135,30 +135,152 @@
                 android:padding="@dimen/small_margin"
                 android:src="@drawable/ic_place_vector" />
 
-            <org.fossify.commons.views.MyEditText
-                android:id="@+id/event_description"
-                android:fontFamily="@font/roboto_regular"
+            <LinearLayout
+                android:id="@+id/caja_descripcion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/event_location"
-                android:background="@null"
                 android:layout_marginStart="@dimen/activity_margin"
                 android:layout_marginTop="@dimen/activity_margin"
                 android:layout_marginEnd="@dimen/activity_margin"
-                android:autoLink="all"
-                android:gravity="top"
-                android:hint="@string/description"
-                android:inputType="textCapSentences|textMultiLine"
-                android:linksClickable="true"
-                android:minEms="20"
-                android:textCursorDrawable="@null"
-                android:textSize="@dimen/day_text_size" />
+                android:orientation="vertical">
+
+                <!-- Descripcion agrupada: solo aparece cuando el texto se puede ordenar. -->
+                <LinearLayout
+                    android:id="@+id/bloque_descripcion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <org.fossify.commons.views.MyTextView
+                        android:id="@+id/hora_descripcion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/roboto_medium"
+                        android:maxLines="1"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="22sp"
+                        android:visibility="gone"
+                        tools:text="9:00 p. m. España · 4:00 p. m. Caracas" />
+
+                    <org.fossify.commons.views.MyTextView
+                        android:id="@+id/grupo_descripcion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:fontFamily="@font/roboto_medium"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textSize="16sp"
+                        android:visibility="gone"
+                        tools:text="LaLiga 2026/27 · Jornada 16" />
+
+                    <LinearLayout
+                        android:id="@+id/partido_descripcion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:id="@+id/escudo_a"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+
+                        <org.fossify.commons.views.MyTextView
+                            android:id="@+id/equipo_a"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:fontFamily="@font/roboto_regular"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="15sp"
+                            tools:text="Real Madrid" />
+
+                        <org.fossify.commons.views.MyTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:fontFamily="@font/roboto_regular"
+                            android:text="@string/vs_corto"
+                            android:textColor="@color/texto_apagado"
+                            android:textSize="12sp" />
+
+                        <ImageView
+                            android:id="@+id/escudo_b"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+
+                        <org.fossify.commons.views.MyTextView
+                            android:id="@+id/equipo_b"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:fontFamily="@font/roboto_regular"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="15sp"
+                            tools:text="Osasuna" />
+                    </LinearLayout>
+
+                    <org.fossify.commons.views.MyTextView
+                        android:id="@+id/detalle_descripcion"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:fontFamily="@font/roboto_light"
+                        android:lineSpacingMultiplier="1.85"
+                        android:textColor="@color/texto_detalle"
+                        android:textSize="13.5sp"
+                        android:visibility="gone"
+                        tools:text="Árbitro: Alejandro Quintero" />
+                </LinearLayout>
+
+                <!-- Se despliega el texto plano de siempre para escribir. El dato no cambia. -->
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/editar_texto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/roboto_regular"
+                    android:gravity="end"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/editar_texto_cerrado"
+                    android:textColor="@color/texto_apagado"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <org.fossify.commons.views.MyEditText
+                    android:id="@+id/event_description"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:autoLink="all"
+                    android:gravity="top"
+                    android:hint="@string/description"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:linksClickable="true"
+                    android:minEms="20"
+                    android:textCursorDrawable="@null"
+                    android:textSize="@dimen/day_text_size" />
+            </LinearLayout>
 
             <ImageView
                 android:id="@+id/event_description_divider"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/divider_height"
-                android:layout_below="@+id/event_description"
+                android:layout_below="@+id/caja_descripcion"
                 android:layout_marginTop="@dimen/activity_margin"
                 android:layout_marginBottom="@dimen/normal_margin"
                 android:background="@color/divider_grey"

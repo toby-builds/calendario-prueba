@@ -9,4 +9,6 @@
     <color name="default_primary_color">#FF4DA3FF</color>
     <color name="fondo_calco">#FCFCFF</color>
     <color name="linea_rejilla">#E4E7EE</color>
+    <color name="texto_detalle">#6E6E6E</color>
+    <color name="texto_apagado">#9A9A9A</color>
 </resources>

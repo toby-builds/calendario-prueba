@@ -68,6 +68,40 @@ object Escenas {
         return if (base == "estadio_neutro") estadioPara(tituloEvento) else base
     }
 
+    /**
+     * Escudo del equipo, si esta empaquetado. Devuelve 0 cuando no hay: en ese caso el nombre
+     * del equipo se pinta solo, sin hueco de escudo.
+     */
+    fun cresta(context: Context, equipo: String): Int {
+        if (equipo.isBlank()) return 0
+        val limpio = java.text.Normalizer.normalize(equipo.trim().lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("""\p{M}+"""), "")
+            .replace(Regex("""[^a-z0-9]+"""), "_")
+            .trim('_')
+        if (limpio.isEmpty()) return 0
+        val directo = context.resources.getIdentifier("escena_crest_$limpio", "drawable", context.packageName)
+        if (directo != 0) return directo
+        val alias = ALIAS_EQUIPOS[limpio] ?: return 0
+        return context.resources.getIdentifier("escena_crest_$alias", "drawable", context.packageName)
+    }
+
+    private val ALIAS_EQUIPOS = mapOf(
+        "real_madrid_cf" to "real_madrid",
+        "atletico_de_madrid" to "atletico_de_madrid",
+        "fc_barcelona" to "fc_barcelona",
+        "barcelona_sc" to "barcelona",
+        "santa_fe" to "santa_fe",
+        "independiente_santa_fe" to "independiente_santa_fe",
+        "millonarios_fc" to "millonarios",
+        "atletico_nacional" to "atletico_nacional",
+        "america" to "america_de_cali",
+        "deportivo_cali" to "deportivo_cali",
+        "paris_saint_germain_fc" to "paris_saint_germain",
+        "manchester_city_fc" to "manchester_city",
+        "manchester_united_fc" to "manchester_united",
+        "liverpool_fc" to "liverpool"
+    )
+
     fun existe(context: Context, nombre: String): Boolean = idDe(context, nombre) != 0
 
     fun recurso(context: Context, nombre: String): Int {

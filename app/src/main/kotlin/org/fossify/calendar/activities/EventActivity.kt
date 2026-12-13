@@ -62,6 +62,7 @@ import org.fossify.calendar.helpers.CALENDAR_ID
 import org.fossify.calendar.helpers.CLASS
 import org.fossify.calendar.helpers.CURRENT_TIME_ZONE
 import org.fossify.calendar.helpers.DELETE_ALL_OCCURRENCES
+import org.fossify.calendar.helpers.Descripcion
 import org.fossify.calendar.helpers.DELETE_FUTURE_OCCURRENCES
 import org.fossify.calendar.helpers.DELETE_SELECTED_OCCURRENCE
 import org.fossify.calendar.helpers.EDIT_ALL_OCCURRENCES
@@ -711,6 +712,57 @@ class EventActivity : SimpleActivity() {
     }
 
     /** Franja de arriba del detalle: los dos emojis de la categoria y su nombre, en su color. */
+    /**
+     * La descripcion se agrupa en tres niveles: hora, grupo y detalle. Si el texto no se puede
+     * agrupar, no se toca nada y queda el campo de texto de siempre, sin huecos vacios.
+     */
+    private fun pintarDescripcion(texto: String?, lugar: String?) {
+        val agrupada = Descripcion.agrupar(texto, lugar)
+        val bloque = binding.bloqueDescripcion
+        val editar = binding.editarTexto
+        if (agrupada == null) {
+            bloque.visibility = View.GONE
+            editar.visibility = View.GONE
+            binding.eventDescription.visibility = View.VISIBLE
+            return
+        }
+
+        binding.horaDescripcion.beVisibleIf(agrupada.hora.isNotEmpty())
+        binding.horaDescripcion.text = agrupada.hora
+        binding.grupoDescripcion.beVisibleIf(agrupada.grupo.isNotEmpty())
+        binding.grupoDescripcion.text = agrupada.grupo
+        binding.partidoDescripcion.beVisibleIf(agrupada.tienePartido)
+        if (agrupada.tienePartido) {
+            binding.equipoA.text = agrupada.equipoA
+            binding.equipoB.text = agrupada.equipoB
+            val escudoA = Escenas.cresta(this, agrupada.equipoA)
+            binding.escudoA.beVisibleIf(escudoA != 0)
+            if (escudoA != 0) binding.escudoA.setImageResource(escudoA)
+            val escudoB = Escenas.cresta(this, agrupada.equipoB)
+            binding.escudoB.beVisibleIf(escudoB != 0)
+            if (escudoB != 0) binding.escudoB.setImageResource(escudoB)
+        }
+        binding.detalleDescripcion.beVisibleIf(agrupada.detalle.isNotEmpty())
+        binding.detalleDescripcion.text = agrupada.detalle.joinToString("\n")
+
+        bloque.visibility = View.VISIBLE
+        editar.visibility = View.VISIBLE
+        binding.eventDescription.visibility = View.GONE
+        editar.setText(R.string.editar_texto_cerrado)
+
+        editar.setOnClickListener {
+            val abriendo = binding.eventDescription.visibility != View.VISIBLE
+            if (abriendo) {
+                bloque.visibility = View.GONE
+                binding.eventDescription.visibility = View.VISIBLE
+                editar.setText(R.string.editar_texto_abierto)
+            } else {
+                // Se vuelve a leer lo que haya escrito: el dato es el del campo, no una copia.
+                pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
+            }
+        }
+    }
+
     private fun pintarFranjaCategoria(nombre: String, color: Int) {
         if (nombre.isBlank()) {
             binding.franjaCategoria.visibility = View.GONE
@@ -759,6 +811,7 @@ class EventActivity : SimpleActivity() {
         binding.eventTitle.setText(mEvent.title)
         binding.eventLocation.setText(mEvent.location)
         binding.eventDescription.setText(mEvent.description)
+        pintarDescripcion(mEvent.description, mEvent.location)
 
         // Fondo liso: fuera la foto. La franja de arriba lleva los emojis y el nombre de la categoria.
         val calendario = mStoredCalendars.firstOrNull { it.id == mEvent.calendarId }
