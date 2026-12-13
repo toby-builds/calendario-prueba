@@ -79,7 +79,8 @@ class DayFragment : Fragment() {
         val nombreMes = Formatter.getShortMonthName(requireContext(), fecha.monthOfYear)
         val mesCompleto = fecha.monthOfYear().getAsText(java.util.Locale.getDefault())
         val day = mesCompleto.replaceFirstChar { it.uppercase() }
-        binding.cabCajaDia.beVisibleIf(org.fossify.calendar.activities.REJILLA_ACTIVA)
+        // La banda ya muestra el dia: la pildora 13 de la cabecera sobraba.
+        binding.cabCajaDia.beVisibleIf(false)
         binding.cabMas.beVisibleIf(org.fossify.calendar.activities.REJILLA_ACTIVA)
         if (org.fossify.calendar.activities.REJILLA_ACTIVA) {
             // El cuadro de la cabecera es siempre HOY: no cambia al moverse por los dias.

@@ -763,7 +763,9 @@ class EventActivity : SimpleActivity() {
         // Fondo liso: fuera la foto. La franja de arriba lleva los emojis y el nombre de la categoria.
         val calendario = mStoredCalendars.firstOrNull { it.id == mEvent.calendarId }
         val tituloCalendario = calendario?.title ?: ""
-        binding.cuadroIlustracion.visibility = View.GONE
+        // La ilustracion vuelve a la ficha, como cabecera y con alto contenido.
+        binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario))
+        binding.cuadroIlustracion.visibility = View.VISIBLE
         binding.eventTitle.setTypeface(null, android.graphics.Typeface.BOLD)
         pintarFranjaCategoria(tituloCalendario, calendario?.color ?: 0)
 

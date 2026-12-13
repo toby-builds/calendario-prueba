@@ -844,8 +844,9 @@ class WeekFragment : Fragment(), WeeklyCalendar {
 
                         weekEventLabel.apply {
                             setTextColor(textColor)
-                            // Una sola linea, con puntos suspensivos: nunca cortar a mitad de palabra.
-                            maxLines = 1
+                            // Dos lineas si el bloque da de alto para ellas; si no, una.
+                            val altoBloque = (currentEventWeeklyView.range.upper - currentEventWeeklyView.range.lower) * minuteHeight
+                            maxLines = if (altoBloque >= 52 * density) 2 else 1
                             ellipsize = android.text.TextUtils.TruncateAt.END
 
                             text = event.title

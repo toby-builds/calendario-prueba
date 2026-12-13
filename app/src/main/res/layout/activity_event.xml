@@ -39,7 +39,7 @@
             <FrameLayout
                 android:id="@+id/cuadro_ilustracion"
                 android:layout_width="match_parent"
-                android:layout_height="170dp"
+                android:layout_height="120dp"
                 android:layout_marginStart="@dimen/activity_margin"
                 android:layout_marginTop="@dimen/activity_margin"
                 android:layout_marginEnd="@dimen/activity_margin"

@@ -217,7 +217,7 @@ class RejillaDia @JvmOverloads constructor(
             val izquierda = margenIzquierdo + columna * anchoColumna + (if (columna > 0) 2 * densidad else 0f)
             // La tarjeta llega casi al borde, como en Google: sin aire de sobra.
             val derecha = (izquierda + anchoColumna - (if (columna < columnas - 1) 2 * densidad else 0f))
-                .coerceAtMost(finLinea - 2 * densidad)
+                .coerceAtMost(finLinea - 10 * densidad)
             val caja = RectF(izquierda, arriba + 1 * densidad, derecha, arriba + alto - 1 * densidad)
 
             pincelTarjeta.color = fondoCategoria(nombresCategorias[evento.calendarId])
