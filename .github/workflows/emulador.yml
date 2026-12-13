@@ -97,14 +97,18 @@ jobs:
           sleep 2
           adb shell input text " ok" || true
           sleep 1
-          adb shell input keyevent 111 || true
+          adb shell input keyevent 4 || true
           sleep 2
           adb exec-out screencap -p > evidencia/04-titulo-cambiado.png
           python3 ci/tocar_xy.py 1015 152 | tee -a evidencia/toque.txt || true
           sleep 3
           adb exec-out screencap -p > evidencia/05-menu-abierto.png
           python3 ci/tocar_xy.py 661 336 | tee -a evidencia/toque.txt || true
-          sleep 5
+          sleep 4
+          if adb shell dumpsys activity activities | grep -q 'topResumedActivity.*EventActivity'; then
+            python3 ci/tocar_xy.py 661 270 | tee -a evidencia/toque.txt || true
+            sleep 4
+          fi
           adb exec-out screencap -p > evidencia/06-guardado.png
           adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee evidencia/actividad-despues.txt || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/despues.db || true
