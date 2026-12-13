@@ -594,10 +594,12 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun refreshMenuItems() {
+        // La barra ya no lleva menu: sin los tres puntos no hay desplegable. Se deja dicho
+        // por si algun dia vuelve, sin que reviente cuando el menu esta vacio.
         if (::mEvent.isInitialized) {
             binding.eventToolbar.menu.apply {
-                findItem(R.id.delete).isVisible = mEvent.id != null
-                findItem(R.id.share).isVisible = mEvent.id != null
+                findItem(R.id.delete)?.isVisible = mEvent.id != null
+                findItem(R.id.share)?.isVisible = mEvent.id != null
             }
         }
     }
@@ -2647,7 +2649,9 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun updateActionBarTitle() {
-        // La barra de arriba va sin titulo: el evento ya se ve en la pantalla.
-        binding.eventToolbar.title = ""
+        // La barra lleva la flecha y el titulo, y nada mas: ni chulo de guardar ni tres puntos.
+        val nuevo = !(::mEvent.isInitialized && mEvent.id != null)
+        binding.eventToolbar.title = getString(if (nuevo) R.string.new_event else R.string.edit_event)
+        binding.eventToolbar.setTitleTextColor(android.graphics.Color.WHITE)
     }
 }

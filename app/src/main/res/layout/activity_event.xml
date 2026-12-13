@@ -929,7 +929,7 @@
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <!-- La barra flota encima de la foto: transparente, solo la flecha y los tres puntos. -->
+    <!-- La barra flota encima de la foto: transparente, la flecha y el titulo. Sin chulo y sin tres puntos. -->
     <FrameLayout
         android:id="@+id/barra_flotante"
         android:layout_width="match_parent"
@@ -942,7 +942,6 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="@android:color/transparent"
-            app:menu="@menu/menu_event"
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
     </FrameLayout>
