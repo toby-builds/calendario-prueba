@@ -412,11 +412,19 @@ class CapturaTest {
             }
             Thread.sleep(200)
         }
+        // La lista tiene filas en el adaptador pero hay que forzar que se dibujen antes de la foto.
+        val recycler = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(org.fossify.calendar.R.id.calendar_events_list)
+        recycler?.requestLayout()
+        idle()
+        preparar(activity)
+        recycler?.scrollToPosition(0)
+        idle()
+        preparar(activity)
         idle()
         // Diagnostico: se sube como texto junto a las capturas para saber por que la lista sale vacia.
-        val itemsEnLista = activity.findViewById<androidx.recyclerview.widget.RecyclerView>(
-            org.fossify.calendar.R.id.calendar_events_list
-        )?.adapter?.itemCount ?: -1
+        val itemsEnLista = recycler?.adapter?.itemCount ?: -1
+        val hijosEnLista = recycler?.childCount ?: -1
+        val altoLista = recycler?.height ?: -1
         val hiloDiag = Thread {
         try {
             val ahora = System.currentTimeMillis() / 1000L
@@ -438,7 +446,7 @@ class CapturaTest {
             )
             val consultaDia = ctx.eventsDB.getOneTimeEventsFromToWithCalendarIds(hoyInicio + 24 * 3600, hoyInicio, tipos)
             diag.appendLine("consulta_dia=${consultaDia.size}")
-            diag.appendLine("items_en_lista=$itemsEnLista")
+            diag.appendLine("items_en_lista=$itemsEnLista hijos=$hijosEnLista alto=$altoLista")
             File("build/capturas").mkdirs()
             File("build/capturas/V71-agenda.txt").writeText(diag.toString())
         } catch (t: Throwable) {
