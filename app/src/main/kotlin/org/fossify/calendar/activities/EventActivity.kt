@@ -271,6 +271,21 @@ class EventActivity : SimpleActivity() {
         binding.eventAppbar.outlineProvider = null
         binding.eventToolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         binding.eventToolbar.elevation = 0f
+
+        // La ventana va de borde a borde: el alto de la barra de estado se aparta a mano,
+        // tanto en el contenido como en la barra flotante.
+        val altoBarraEstado = resources.getIdentifier("status_bar_height", "dimen", "android")
+            .let { if (it > 0) resources.getDimensionPixelSize(it) else 0 }
+        binding.eventCoordinator.setPadding(0, altoBarraEstado, 0, 0)
+        binding.barraFlotante.setPadding(0, altoBarraEstado, 0, 0)
+
+        // Iconos blancos con un circulo apenas oscurecido: se leen sobre foto clara u oscura.
+        val circulo = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.circulo_icono_barra)
+        binding.eventToolbar.navigationIcon?.setTint(android.graphics.Color.WHITE)
+        binding.eventToolbar.overflowIcon?.setTint(android.graphics.Color.WHITE)
+        for (i in 0 until binding.eventToolbar.childCount) {
+            (binding.eventToolbar.getChildAt(i) as? android.widget.ImageButton)?.background = circulo
+        }
         binding.eventToolbar.setNavigationOnClickListener {
             maybeShowUnsavedChangesDialog {
                 hideKeyboard()

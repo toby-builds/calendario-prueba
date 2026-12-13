@@ -84,6 +84,10 @@ jobs:
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" | tee evidencia/ficha.txt
           sleep 7
           adb exec-out screencap -p > evidencia/02-ficha-recogida.png
+          # Volcado justo en la ficha, para medir donde caen los dos iconos de la barra.
+          adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+          adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true
+          grep -o 'content-desc="[^"]*"' evidencia/00-ficha-volcado.xml | sort -u | head -20 | tee evidencia/descripciones.txt || true
           # El menu de tres puntos: cerrado, abierto y el momento de guardar.
           python3 ci/tocar.py "opciones" | tee -a evidencia/toque.txt || true
           sleep 3
@@ -95,6 +99,13 @@ jobs:
           sleep 6
           adb exec-out screencap -p > evidencia/07-ficha-otra-vez.png
           python3 ci/tocar.py "Editar texto" | tee evidencia/toque.txt || true
+          if grep -q "no encontre" evidencia/toque.txt; then
+            python3 ci/tocar.py "Fútbol ·" | tee -a evidencia/toque.txt || true
+            sleep 5
+            adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+            adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true
+            adb exec-out screencap -p > evidencia/02b-ficha-por-titulo.png
+          fi
           sleep 5
           adb exec-out screencap -p > evidencia/03-ficha-desplegada.png
           python3 ci/tocar.py "Editar texto" | tee -a evidencia/toque.txt || true

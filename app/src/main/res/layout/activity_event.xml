@@ -930,6 +930,12 @@
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <!-- La barra flota encima de la foto: transparente, solo la flecha y los tres puntos. -->
+    <FrameLayout
+        android:id="@+id/barra_flotante"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top">
+
     <org.fossify.commons.views.MyAppBarLayout
         android:id="@+id/event_appbar"
         android:layout_width="match_parent"
@@ -947,5 +953,7 @@
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
     </org.fossify.commons.views.MyAppBarLayout>
+
+    </FrameLayout>
 
 </FrameLayout>
