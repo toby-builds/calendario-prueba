@@ -716,7 +716,7 @@ class EventActivity : SimpleActivity() {
 
     companion object {
         /** Fraccion del alto de la pantalla que ocupa la ilustracion. Las capturas la cambian. */
-        var altoRecogido = 0.55f
+        var altoRecogido = 0.53f
         var altoDesplegado = 0.42f
     }
 
