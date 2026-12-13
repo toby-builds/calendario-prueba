@@ -12,13 +12,8 @@
         android:title="@string/delete"
         app:showAsAction="always" />
     <item
-        android:id="@+id/duplicate"
-        android:icon="@drawable/ic_copy_vector"
-        android:title="@string/duplicate_event"
-        app:showAsAction="always" />
-    <item
         android:id="@+id/share"
         android:icon="@drawable/ic_share_vector"
         android:title="@string/share"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="never" />
 </menu>

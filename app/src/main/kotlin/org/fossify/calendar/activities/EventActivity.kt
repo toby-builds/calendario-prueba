@@ -443,7 +443,7 @@ class EventActivity : SimpleActivity() {
 
             if (intent.getBooleanExtra(IS_DUPLICATE_INTENT, false)) {
                 mEvent.id = null
-                eventToolbar.title = getString(R.string.new_event)
+                eventToolbar.title = ""
             } else {
                 cancelNotification(mEvent.id!!)
             }
@@ -499,16 +499,7 @@ class EventActivity : SimpleActivity() {
         eventRepetitionLimitHolder.setOnClickListener { showRepetitionTypePicker() }
 
         eventReminder1.setOnClickListener {
-            handleNotificationAvailability {
-                if (config.wasAlarmWarningShown) {
-                    showReminder1Dialog()
-                } else {
-                    ReminderWarningDialog(this@EventActivity) {
-                        config.wasAlarmWarningShown = true
-                        showReminder1Dialog()
-                    }
-                }
-            }
+            handleNotificationAvailability { showReminder1Dialog() }
         }
 
         eventReminder2.setOnClickListener { showReminder2Dialog() }
@@ -590,7 +581,6 @@ class EventActivity : SimpleActivity() {
             binding.eventToolbar.menu.apply {
                 findItem(R.id.delete).isVisible = mEvent.id != null
                 findItem(R.id.share).isVisible = mEvent.id != null
-                findItem(R.id.duplicate).isVisible = mEvent.id != null
             }
         }
     }
@@ -907,7 +897,7 @@ class EventActivity : SimpleActivity() {
         mOriginalEndTS = realStart + duration
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
-        binding.eventToolbar.title = getString(R.string.edit_event)
+        binding.eventToolbar.title = ""
         mOriginalTimeZone = mEvent.timeZone
         if (config.allowChangingTimeZones) {
             try {
@@ -969,7 +959,7 @@ class EventActivity : SimpleActivity() {
     private fun setupNewEvent() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         binding.eventTitle.requestFocus()
-        binding.eventToolbar.title = getString(R.string.new_event)
+        binding.eventToolbar.title = ""
 
         val selectedCalendar = mStoredCalendars.firstOrNull { it.id == mCalendarId }
         val selectedCaldavId = selectedCalendar?.caldavCalendarId ?: 0
@@ -2647,10 +2637,7 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun updateActionBarTitle() {
-        binding.eventToolbar.title = if (mIsNewEvent) {
-            getString(R.string.new_event)
-        } else {
-            getString(R.string.edit_event)
-        }
+        // La barra de arriba va sin titulo: el evento ya se ve en la pantalla.
+        binding.eventToolbar.title = ""
     }
 }

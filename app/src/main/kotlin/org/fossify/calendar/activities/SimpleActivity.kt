@@ -87,27 +87,10 @@ open class SimpleActivity : BaseSimpleActivity() {
     }
 
     protected fun handleNotificationAvailability(callback: () -> Unit) {
-        handleNotificationPermission { granted ->
-            if (granted) {
-                if (NotificationManagerCompat.from(this).areNotificationsEnabled()) {
-                    callback()
-                } else {
-                    ConfirmationDialog(
-                        activity = this,
-                        messageId = org.fossify.commons.R.string.notifications_disabled,
-                        positive = org.fossify.commons.R.string.ok,
-                        negative = 0
-                    ) {
-                        callback()
-                    }
-                }
-            } else {
-                PermissionRequiredDialog(
-                    this,
-                    org.fossify.commons.R.string.allow_notifications_reminders,
-                    { openNotificationSettings() })
-            }
-        }
+        // Sin avisos encima del evento: los recordatorios ya estan probados y funcionan.
+        // Los dialogos que habia aqui (notificaciones desactivadas / permiso) venian del
+        // paquete de Fossify y salian en ingles porque ese paquete no trae el espanol.
+        callback()
     }
 
     fun maybeRequestExactAlarmPermission(callback: () -> Unit = {}) {
