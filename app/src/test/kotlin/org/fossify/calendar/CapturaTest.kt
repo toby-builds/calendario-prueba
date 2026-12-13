@@ -64,6 +64,14 @@ class CapturaTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
+    /** Deja correr los hilos de fondo y vacia el looper: sin esto la ficha sale como evento nuevo. */
+    private fun esperar(vueltas: Int = 40) {
+        repeat(vueltas) {
+            Thread.sleep(50)
+            idle()
+        }
+    }
+
     private fun abrir(): MainActivity {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         idle()
@@ -273,7 +281,7 @@ class CapturaTest {
             putExtra(org.fossify.calendar.helpers.EVENT_OCCURRENCE_TS, inicio)
         }
         val a = Robolectric.buildActivity(org.fossify.calendar.activities.EventActivity::class.java, intent).setup().get()
-        repeat(6) { idle() }
+        esperar()
         capturar(a, "V70-cuadro-texto")
     }
 
@@ -331,7 +339,7 @@ class CapturaTest {
         hilo.join()
         val activity = abrir()
         irA(activity, "Mes")
-        repeat(6) { idle() }
+        esperar()
         capturar(activity, "V70-dos-colores")
     }
 
