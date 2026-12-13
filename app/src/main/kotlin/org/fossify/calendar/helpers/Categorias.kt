@@ -93,6 +93,15 @@ object Categorias {
             fusionarDuplicados(context)
             marcarFestivos(context)
             limpiarCalendariosQueYaNoExisten(context)
+            // Red de seguridad: si la lista de calendarios visibles quedo vacia, la app abre
+            // sin nada aunque los eventos sigan en la base. Se vuelven a marcar todos.
+            if (context.config.displayCalendars.isEmpty()) {
+                val todos = context.calendarsDB.getCalendars().mapNotNull { it.id?.toString() }.toSet()
+                if (todos.isNotEmpty()) {
+                    context.config.displayCalendars = todos
+                    context.updateWidgets()
+                }
+            }
         } catch (t: Throwable) {
             // sin categorias nuevas se sigue igual: no es critico
         }
