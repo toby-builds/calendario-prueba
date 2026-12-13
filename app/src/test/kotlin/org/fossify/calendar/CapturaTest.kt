@@ -248,7 +248,18 @@ class CapturaTest {
         val hilo = Thread {
             val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
             if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
-            val calendarios = ctx.calendarsDB.getCalendars()
+            var calendarios = ctx.calendarsDB.getCalendars()
+            if (calendarios.isEmpty()) {
+                // Sin ningun calendario no se puede guardar un evento: se crea uno como el de la app.
+                ctx.calendarsDB.insertOrUpdate(
+                    org.fossify.calendar.models.CalendarEntity(
+                        id = org.fossify.calendar.helpers.LOCAL_CALENDAR_ID,
+                        title = "Personal",
+                        color = 0xFF4DA3FF.toInt()
+                    )
+                )
+                calendarios = ctx.calendarsDB.getCalendars()
+            }
             ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
             val cal = calendarios.firstOrNull() ?: return@Thread
             val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
