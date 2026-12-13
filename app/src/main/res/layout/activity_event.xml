@@ -929,7 +929,8 @@
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <!-- La barra flota encima de la foto: transparente, la flecha y el titulo. Sin chulo y sin tres puntos. -->
+    <!-- La barra flota encima de la foto: transparente, la flecha, el titulo y los tres puntos.
+         El chulo de guardar no esta en la barra: vive dentro del menu de los tres puntos. -->
     <FrameLayout
         android:id="@+id/barra_flotante"
         android:layout_width="match_parent"
@@ -942,6 +943,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="@android:color/transparent"
+            app:menu="@menu/menu_event"
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
     </FrameLayout>
