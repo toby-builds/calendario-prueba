@@ -13,3 +13,6 @@ local.properties
 *.keystore
 *.jks
 keystore.properties
+
+# Estado local de wrangler (cuenta de Cloudflare)
+.wrangler/
