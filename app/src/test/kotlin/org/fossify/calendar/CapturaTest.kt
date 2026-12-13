@@ -459,7 +459,22 @@ class CapturaTest {
         }
         hiloDiag.start()
         hiloDiag.join()
-        capturar(activity, "V71-agenda")
+        // La lista se dibuja aparte encima de la foto: en este test su contenido no sale en el decor.
+        val (decorAgenda, wAgenda, hAgenda) = preparar(activity)
+        val bmpAgenda = Bitmap.createBitmap(wAgenda, hAgenda, Bitmap.Config.ARGB_8888)
+        val canvasAgenda = Canvas(bmpAgenda)
+        bmpAgenda.eraseColor(Color.WHITE)
+        decorAgenda.draw(canvasAgenda)
+        recycler?.let { r ->
+            val loc = IntArray(2)
+            r.getLocationOnScreen(loc)
+            canvasAgenda.save()
+            canvasAgenda.translate(loc[0].toFloat(), loc[1].toFloat())
+            r.draw(canvasAgenda)
+            canvasAgenda.restore()
+        }
+        File("build/capturas").mkdirs()
+        FileOutputStream(File("build/capturas/V71-agenda.png")).use { bmpAgenda.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     /**
