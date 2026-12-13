@@ -374,13 +374,12 @@ class CapturaTest {
             }
             ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
             val cal = futbol ?: return@Thread
-            val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
-                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
-            )
+            // Relativos a AHORA: la lista solo pinta de la hora actual en adelante.
+            val base = (System.currentTimeMillis() / 1000L / 1800L) * 1800L
             val ejemplos = listOf(
-                Triple("⚽ Fútbol · Santa Fe vs Nacional", 8 * 3600L, "Estadio El Campín, Bogotá"),
-                Triple("⚽ Fútbol · Millonarios vs Deportivo Cali", 11 * 3600L, "Estadio El Campín, Bogotá"),
-                Triple("⚽ Fútbol · Nacional vs Medellín", 15 * 3600L, "Atanasio Girardot, Medellín")
+                Triple("⚽ Fútbol · Santa Fe vs Nacional", 3600L, "Estadio El Campín, Bogotá"),
+                Triple("⚽ Fútbol · Millonarios vs Deportivo Cali", 3 * 3600L, "Estadio El Campín, Bogotá"),
+                Triple("⚽ Fútbol · Nacional vs Medellín", 5 * 3600L, "Atanasio Girardot, Medellín")
             )
             for ((titulo, segundos, lugar) in ejemplos) {
                 ctx.eventsDB.insertOrUpdate(
