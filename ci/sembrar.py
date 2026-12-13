@@ -47,21 +47,6 @@ print("categoria:", categoria)
 # las horas caben y el defecto de su cita medica no se reproduce.
 EVENTOS = [
     {
-        "titulo": "⚽ 🇨🇴 Fútbol · Once Caldas vs Atlético Nacional · 🏆 Liga BetPlay Cuadrangulares F1",
-        "lugar": "🏟️ Palogrande, Manizales",
-        "escena": "estadio_palogrande",
-        "calendario": "futbol",
-        "descripcion": (
-            "🏆 Liga BetPlay Dimayor II-2026 · Cuadrangulares semifinales · Fecha 1\n"
-            "⚽ ⚪⚫🐻 Once Caldas vs 🟢⚪🐯 Atlético Nacional\n"
-            "🟨 Árbitro: Jhon Ospina (Quindío) · VAR: Never Manjarrez (Córdoba)\n"
-            "🕒 8:15 p. m. (hora de Colombia)\n"
-            "🕒 9:15 p. m. (Caracas)"
-        ),
-    },
-    {
-        # Este va de ultimo a proposito: el emulador abre el evento con el id mas alto,
-        # asi la captura sale con la cita medica, que es donde a Toby se le cortaba la hora.
         "titulo": "🩺 Cita médica · 🧪 Resultados de laboratorio",
         "lugar": "",
         "escena": "presion",
@@ -73,6 +58,22 @@ EVENTOS = [
             "📄 Llevar el papel de los resultados\n"
             "💊 Preguntar qué pastilla de colesterol queda (la atorvastatina quedó suspendida)\n"
             "🔔 Después de la cita: reactivar la serie de recordatorios"
+        ),
+    },
+    {
+        # Ultimo a proposito: el emulador abre el evento con el id mas alto. Este es el
+        # partido que sirve para el antes y el despues del pulido: su lugar es La Bombonera
+        # y la app le pinta el estadio neutro.
+        "titulo": "⚽ 🇦🇷 Fútbol · Argentina vs 🇺🇾 Uruguay · 🏆 Amistoso internacional",
+        "lugar": "🏟️ Alberto J. Armando (La Bombonera), Buenos Aires",
+        "escena": "estadio_neutro",
+        "calendario": "futbol",
+        "descripcion": (
+            "🏆 Amistoso internacional · Fecha FIFA de noviembre\n"
+            "⚽ 🔵⚪ Argentina vs 🇺🇾 🔵⚫ Uruguay\n"
+            "🟨 Árbitro: Flávio Rodrigues de Souza (Brasil)\n"
+            "🕒 8:00 p. m. (hora oficial, Argentina UTC-3)\n"
+            "🕒 7:00 p. m. (Caracas)"
         ),
     },
 ]
