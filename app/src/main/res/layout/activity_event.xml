@@ -251,6 +251,18 @@
                         tools:text="Árbitro: Alejandro Quintero" />
                 </LinearLayout>
 
+                <!-- Descripcion sin agrupar: se lee tal cual, sin caja de texto. -->
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/texto_descripcion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/roboto_regular"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="14.5sp"
+                    android:visibility="gone"
+                    tools:text="Llevar la orden del seguro" />
+
                 <!-- Se despliega el texto plano de siempre para escribir. El dato no cambia. -->
                 <org.fossify.commons.views.MyTextView
                     android:id="@+id/editar_texto"

@@ -780,10 +780,35 @@ class EventActivity : SimpleActivity() {
         val agrupada = Descripcion.agrupar(texto, lugar)
         val bloque = binding.bloqueDescripcion
         val editar = binding.editarTexto
-        if (agrupada == null) {
+        // Sin descripcion no hay nada que recoger: la pantalla se queda como siempre.
+        if (texto.isNullOrBlank()) {
             bloque.visibility = View.GONE
+            binding.textoDescripcion.visibility = View.GONE
             editar.visibility = View.GONE
             binding.eventDescription.visibility = View.VISIBLE
+            return
+        }
+        // Cualquier evento se recoge igual: si la descripcion no se agrupa, se lee tal cual.
+        if (agrupada == null) {
+            bloque.visibility = View.GONE
+            binding.textoDescripcion.text = texto
+            binding.textoDescripcion.visibility = View.VISIBLE
+            editar.visibility = View.VISIBLE
+            binding.eventDescription.visibility = View.GONE
+            editar.setText(R.string.editar_texto_cerrado)
+            binding.root.post { plegarAjustes(true) }
+            editar.setOnClickListener {
+                val abriendo = binding.eventDescription.visibility != View.VISIBLE
+                if (abriendo) {
+                    binding.textoDescripcion.visibility = View.GONE
+                    binding.eventDescription.visibility = View.VISIBLE
+                    plegarAjustes(false)
+                    editar.setText(R.string.editar_texto_abierto)
+                } else {
+                    plegarAjustes(true)
+                    pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
+                }
+            }
             return
         }
 
@@ -806,6 +831,7 @@ class EventActivity : SimpleActivity() {
         binding.detalleDescripcion.text = agrupada.detalle.joinToString("\n")
 
         bloque.visibility = View.VISIBLE
+        binding.textoDescripcion.visibility = View.GONE
         editar.visibility = View.VISIBLE
         binding.eventDescription.visibility = View.GONE
         // Recogida por defecto: solo la descripcion.
