@@ -249,19 +249,21 @@ class CapturaTest {
             val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
             if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
             var calendarios = ctx.calendarsDB.getCalendars()
-            if (calendarios.isEmpty()) {
-                // Sin ningun calendario no se puede guardar un evento: se crea uno como el de la app.
+            var futbol = calendarios.firstOrNull { it.title == "Fútbol" }
+            if (futbol == null) {
+                // La captura tiene que ser coherente: un partido en su calendario de futbol, no en Personal.
                 ctx.calendarsDB.insertOrUpdate(
                     org.fossify.calendar.models.CalendarEntity(
-                        id = org.fossify.calendar.helpers.LOCAL_CALENDAR_ID,
-                        title = "Personal",
-                        color = 0xFF4DA3FF.toInt()
+                        id = null,
+                        title = "Fútbol",
+                        color = 0xFFC2414F.toInt()
                     )
                 )
                 calendarios = ctx.calendarsDB.getCalendars()
+                futbol = calendarios.firstOrNull { it.title == "Fútbol" }
             }
             ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
-            val cal = calendarios.firstOrNull() ?: return@Thread
+            val cal = futbol ?: return@Thread
             val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
                 org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
             )
@@ -304,25 +306,28 @@ class CapturaTest {
             val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
             if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
             var calendarios = ctx.calendarsDB.getCalendars()
-            if (calendarios.isEmpty()) {
+            var futbol = calendarios.firstOrNull { it.title == "Fútbol" }
+            if (futbol == null) {
+                // La captura tiene que ser coherente: un partido en su calendario de futbol, no en Personal.
                 ctx.calendarsDB.insertOrUpdate(
                     org.fossify.calendar.models.CalendarEntity(
-                        id = org.fossify.calendar.helpers.LOCAL_CALENDAR_ID,
-                        title = "Personal",
-                        color = 0xFF4DA3FF.toInt()
+                        id = null,
+                        title = "Fútbol",
+                        color = 0xFFC2414F.toInt()
                     )
                 )
                 calendarios = ctx.calendarsDB.getCalendars()
+                futbol = calendarios.firstOrNull { it.title == "Fútbol" }
             }
             ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
-            val cal = calendarios.firstOrNull() ?: return@Thread
+            val cal = futbol ?: return@Thread
             val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
                 org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
             )
             val ejemplos = listOf(
                 Triple("⚽ Fútbol · Santa Fe vs Nacional", 8 * 3600L, "Estadio El Campín, Bogotá"),
-                Triple("🩺 Cita médica · Resultados", 11 * 3600L, "Clínica del Country"),
-                Triple("💳 Pago · Cuota 2/12", 15 * 3600L, "DEUDA PERSONAL")
+                Triple("⚽ Fútbol · Millonarios vs Deportivo Cali", 11 * 3600L, "Estadio El Campín, Bogotá"),
+                Triple("⚽ Fútbol · Nacional vs Medellín", 15 * 3600L, "Atanasio Girardot, Medellín")
             )
             for ((titulo, segundos, lugar) in ejemplos) {
                 ctx.eventsDB.insertOrUpdate(
