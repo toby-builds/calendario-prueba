@@ -26,40 +26,65 @@ except Exception as error:
     print("sin event_types utilizables:", error)
 print("categoria:", categoria)
 
-DESC = ("9:00 p. m. España\n4:00 p. m. Caracas\nLaLiga 2026/27 · Jornada 16\n"
-        "Real Madrid vs Osasuna\nÁrbitro: Alejandro Quintero\nVAR: Alejandro Muñiz\n"
-        "Santiago Bernabéu, Madrid")
+# Dos partidos de verdad, tal como estan en el calendario de Toby y como los deja
+# la tabla de equipos: titulo, descripcion y lugar con estadio y ciudad.
+PARTIDOS = [
+    {
+        "titulo": "⚽ 🇪🇸 Fútbol · 👑 Real Madrid vs Alavés · 🏆 LaLiga J14",
+        "lugar": "🏟️ Santiago Bernabéu, Madrid",
+        "descripcion": (
+            "🏆 LaLiga EA Sports 2026/27 · Jornada 14\n"
+            "⚽ ⚪⚫👑 Real Madrid vs 🔵⚪ Alavés\n"
+            "🟨 Árbitro: César Soto Grado · VAR: Jorge Figueroa Vázquez\n"
+            "🕒 9:00 p. m. (hora oficial, España CET UTC+1)\n"
+            "🕒 4:00 p. m. (Caracas)"
+        ),
+    },
+    {
+        "titulo": "⚽ 🇨🇴 Fútbol · Deportivo Pereira vs Jaguares FC · 🏆 Liga BetPlay J5",
+        "lugar": "🏟️ Hernán Ramírez Villegas, Pereira",
+        "descripcion": (
+            "🏆 Liga BetPlay DIMAYOR II-2026 · Fecha 5 (partido aplazado)\n"
+            "⚽ 🟡🔴 Deportivo Pereira vs 🔵⚪🐆 Jaguares FC\n"
+            "🟨 Árbitro: Diego Alejandro Ruiz Casas (Colombia)\n"
+            "🕒 4:00 p. m. (hora oficial, Colombia UTC-5)\n"
+            "🕒 5:00 p. m. (Caracas)"
+        ),
+    },
+]
+
+cols = columnas('events')
+print("events:", [c[0] for c in cols])
 ahora = int(time.time())
 inicio = ahora
 fin = ahora + 2 * 3600 * 1000
 
-valores = {
-    'start_ts': inicio, 'end_ts': fin,
-    'title': '⚽ Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16',
-    'description': DESC, 'location': 'Santiago Bernabéu, Madrid',
-    'color': 0xFFC2414F - 0x100000000, 'time_zone': 'America/Caracas',
-    'is_all_day': 0, 'flags': 0, 'event_type': categoria, 'type': 0, 'status': 0,
-    'availability': 0, 'access_level': 0, 'dirty': 0, 'server_id': 0,
-    'last_updated': ahora, 'created_at': ahora, 'parent_id': 0,
-    'repeat_interval': 0, 'repeat_limit': 0, 'repeat_rule': '',
-    'repetition_exceptions': '', 'attendees': '', 'import_id': '',
-    'source': 'local', 'scene': 'estadio_bernabeu',
-    'reminder_1_minutes': -1, 'reminder_2_minutes': -1, 'reminder_3_minutes': -1,
-    'reminder_1_type': 0, 'reminder_2_type': 0, 'reminder_3_type': 0,
-}
-
-cols = columnas('events')
-print("events:", [c[0] for c in cols])
-usar = {}
-for nombre, tipo, no_nulo in cols:
-    if nombre == 'id':
-        continue
-    if nombre in valores:
-        usar[nombre] = valores[nombre]
-    elif no_nulo:
-        usar[nombre] = '' if (tipo or '').upper().startswith('TEXT') else 0
-marcas = ','.join('?' * len(usar))
-cur.execute(f"insert into events ({','.join(usar)}) values ({marcas})", list(usar.values()))
-nuevo = cur.lastrowid
-db.commit()
-print("evento sembrado:", nuevo)
+for numero, partido in enumerate(PARTIDOS, start=1):
+    valores = {
+        'start_ts': inicio, 'end_ts': fin,
+        'title': partido["titulo"],
+        'description': partido["descripcion"], 'location': partido["lugar"],
+        'color': 0xFFC2414F - 0x100000000, 'time_zone': 'America/Caracas',
+        'is_all_day': 0, 'flags': 0, 'event_type': categoria, 'type': 0, 'status': 0,
+        'availability': 0, 'access_level': 0, 'dirty': 0, 'server_id': 0,
+        'last_updated': ahora, 'created_at': ahora, 'parent_id': 0,
+        'repeat_interval': 0, 'repeat_limit': 0, 'repeat_rule': '',
+        'repetition_exceptions': '', 'attendees': '', 'import_id': '',
+        'source': 'local', 'scene': '',
+        'reminder_1_minutes': -1, 'reminder_2_minutes': -1, 'reminder_3_minutes': -1,
+        'reminder_1_type': 0, 'reminder_2_type': 0, 'reminder_3_type': 0,
+    }
+    usar = {}
+    for nombre, tipo, no_nulo in cols:
+        if nombre == 'id':
+            continue
+        if nombre in valores:
+            usar[nombre] = valores[nombre]
+        elif no_nulo:
+            usar[nombre] = '' if (tipo or '').upper().startswith('TEXT') else 0
+    marcas = ','.join('?' * len(usar))
+    cur.execute(f"insert into events ({','.join(usar)}) values ({marcas})", list(usar.values()))
+    nuevo = cur.lastrowid
+    db.commit()
+    print(f"evento{numero}={nuevo}")
+    print("evento sembrado:", nuevo, partido["titulo"])
