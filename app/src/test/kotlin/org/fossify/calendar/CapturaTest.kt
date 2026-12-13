@@ -15,7 +15,9 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import org.fossify.calendar.activities.MainActivity
+import org.fossify.calendar.extensions.calendarsDB
 import org.fossify.calendar.extensions.config
+import org.fossify.calendar.extensions.eventsDB
 import org.fossify.calendar.helpers.YEARLY_VIEW
 import org.fossify.commons.FossifyApp
 import org.junit.Test
@@ -85,7 +87,7 @@ class CapturaTest {
         return px
     }
 
-    private fun preparar(activity: MainActivity): Triple<View, Int, Int> {
+    private fun preparar(activity: android.app.Activity): Triple<View, Int, Int> {
         val decor = activity.window.decorView
         val dm = activity.resources.displayMetrics
         val w = dm.widthPixels
@@ -108,7 +110,7 @@ class CapturaTest {
         println("MEDIDA $etiqueta barraPx=$barraPx paddingTopContenido=${contenido?.paddingTop} topValueY=${loc[1]} topValueAlto=${valor?.height}")
     }
 
-    private fun capturar(activity: MainActivity, nombre: String, barraPx: Int = 0) {
+    private fun capturar(activity: android.app.Activity, nombre: String, barraPx: Int = 0) {
         val (decor, w, h) = preparar(activity)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -226,4 +228,53 @@ class CapturaTest {
         val px = insetBarra(activity)
         capturar(activity, "09-semana-barra", px)
     }
+    /**
+     * La ficha con la ilustracion como cuadro enmarcado y todo lo demas en texto.
+     * El evento se siembra en un hilo porque Room no deja escribir desde el principal.
+     */
+    @Test
+    fun fichaCuadroTexto() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        var id = 0L
+        var inicio = 0L
+        val hilo = Thread {
+            val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+            if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
+            val calendarios = ctx.calendarsDB.getCalendars()
+            ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
+            val cal = calendarios.firstOrNull() ?: return@Thread
+            val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            inicio = base + 20 * 3600L + 1800L
+            id = ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null,
+                    startTS = inicio,
+                    endTS = inicio + 7200L,
+                    title = "⚽ Fútbol · Atlético Bucaramanga vs Independiente Santa Fe",
+                    description = "Liga BetPlay DIMAYOR II-2026 · Final · Vuelta\n" +
+                        "Estadio Américo Montanini, Bucaramanga\n" +
+                        "Árbitro: por confirmar\n" +
+                        "Vuelta: 19 de diciembre · Palogrande, Manizales",
+                    location = "Estadio Américo Montanini, Bucaramanga",
+                    timeZone = "America/Caracas",
+                    color = cal.color,
+                    calendarId = cal.id ?: 1L,
+                    scene = "cat_arbitral",
+                    reminder1Minutes = 15
+                )
+            )
+        }
+        hilo.start()
+        hilo.join()
+        val intent = android.content.Intent(ctx, org.fossify.calendar.activities.EventActivity::class.java).apply {
+            putExtra(org.fossify.calendar.activities.EVENT_ID, id)
+            putExtra(org.fossify.calendar.activities.EVENT_OCCURRENCE_TS, inicio)
+        }
+        val a = Robolectric.buildActivity(org.fossify.calendar.activities.EventActivity::class.java, intent).setup().get()
+        repeat(6) { idle() }
+        capturar(a, "V70-cuadro-texto")
+    }
+
 }

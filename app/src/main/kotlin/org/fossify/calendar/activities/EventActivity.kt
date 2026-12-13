@@ -74,6 +74,7 @@ import org.fossify.calendar.helpers.EVENT_COLOR
 import org.fossify.calendar.helpers.EVENT_ID
 import org.fossify.calendar.helpers.EVENT_OCCURRENCE_TS
 import org.fossify.calendar.helpers.FLAG_ALL_DAY
+import org.fossify.calendar.helpers.Escenas
 import org.fossify.calendar.helpers.Formatter
 import org.fossify.calendar.helpers.IS_DUPLICATE_INTENT
 import org.fossify.calendar.helpers.IS_NEW_EVENT
@@ -737,6 +738,11 @@ class EventActivity : SimpleActivity() {
         binding.eventTitle.setText(mEvent.title)
         binding.eventLocation.setText(mEvent.location)
         binding.eventDescription.setText(mEvent.description)
+
+        // La ilustracion va como cuadro enmarcado arriba; el resto de la ficha queda en texto.
+        val tituloCalendario = mStoredCalendars.firstOrNull { it.id == mEvent.calendarId }?.title ?: ""
+        binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario))
+        binding.cuadroIlustracion.visibility = View.VISIBLE
 
         mReminder1Minutes = mEvent.reminder1Minutes
         mReminder2Minutes = mEvent.reminder2Minutes
