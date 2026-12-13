@@ -42,20 +42,6 @@ PARTIDOS = [
         ),
     },
     {
-        "titulo": "⚽ 🇨🇴 Fútbol · Deportivo Pereira vs Jaguares FC · 🏆 Liga BetPlay J5",
-        "lugar": "🏟️ Hernán Ramírez Villegas, Pereira",
-        "escena": "estadio_hernan_ramirez_villegas",
-        "descripcion": (
-            "🏆 Liga BetPlay DIMAYOR II-2026 · Fecha 5 (partido aplazado)\n"
-            "⚽ 🟡🔴 Deportivo Pereira vs 🔵⚪🐆 Jaguares FC\n"
-            "🟨 Árbitro: Diego Alejandro Ruiz Casas (Colombia)\n"
-            "🕒 4:00 p. m. (hora oficial, Colombia UTC-5)\n"
-            "🕒 5:00 p. m. (Caracas)"
-        ),
-    },
-    {
-        # Este va de ultimo a proposito: el emulador abre el evento con el id mas alto,
-        # y la captura tiene que ser la del escudo de Osasuna junto al nombre.
         "titulo": "⚽ 🇪🇸 Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
         "lugar": "🏟️ Santiago Bernabéu, Madrid",
         "escena": "estadio_bernabeu",
@@ -65,6 +51,20 @@ PARTIDOS = [
             "🟨 Árbitro: Alejandro Quintero · VAR: Alejandro Muñiz\n"
             "🕒 9:00 p. m. (hora oficial, España CET UTC+1)\n"
             "🕒 4:00 p. m. (Caracas)"
+        ),
+    },
+    {
+        # Este va de ultimo a proposito: el emulador abre el evento con el id mas alto,
+        # asi la captura sale con la foto del Hernan Ramirez Villegas arriba.
+        "titulo": "⚽ 🇨🇴 Fútbol · Deportivo Pereira vs Jaguares FC · 🏆 Liga BetPlay J5",
+        "lugar": "🏟️ Hernán Ramírez Villegas, Pereira",
+        "escena": "estadio_hernan_ramirez_villegas",
+        "descripcion": (
+            "🏆 Liga BetPlay DIMAYOR II-2026 · Fecha 5 (partido aplazado)\n"
+            "⚽ 🟡🔴 Deportivo Pereira vs 🔵⚪🐆 Jaguares FC\n"
+            "🟨 Árbitro: Diego Alejandro Ruiz Casas (Colombia)\n"
+            "🕒 4:00 p. m. (hora oficial, Colombia UTC-5)\n"
+            "🕒 5:00 p. m. (Caracas)"
         ),
     },
 ]
