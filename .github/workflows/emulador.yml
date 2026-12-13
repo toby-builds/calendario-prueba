@@ -90,13 +90,13 @@ jobs:
           grep -o 'content-desc="[^"]*"' evidencia/00-ficha-volcado.xml | sort -u | head -20 | tee evidencia/descripciones.txt || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/antes.db || true
           python3 ci/estado.py /tmp/antes.db | tee evidencia/antes-de-guardar.txt || true
-          python3 ci/tocar_xy.py 946 1937 | tee evidencia/toque.txt || true
+          python3 ci/tocar_xy.py 946 2024 | tee evidencia/toque.txt || true
           sleep 4
           adb exec-out screencap -p > evidencia/03-ficha-desplegada.png
           python3 ci/tocar_xy.py 1015 152 | tee -a evidencia/toque.txt || true
           sleep 3
           adb exec-out screencap -p > evidencia/05-menu-abierto.png
-          python3 ci/tocar_xy.py 661 270 | tee -a evidencia/toque.txt || true
+          python3 ci/tocar_xy.py 661 336 | tee -a evidencia/toque.txt || true
           sleep 5
           adb exec-out screencap -p > evidencia/06-guardado.png
           adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee evidencia/actividad-despues.txt || true
