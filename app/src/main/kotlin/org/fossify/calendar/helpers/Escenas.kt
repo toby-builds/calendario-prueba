@@ -81,7 +81,12 @@ object Escenas {
         if (limpio.isEmpty()) return 0
         val directo = context.resources.getIdentifier("escena_crest_$limpio", "drawable", context.packageName)
         if (directo != 0) return directo
-        val alias = ALIAS_EQUIPOS[limpio] ?: return 0
+        // "Sub 17", "Sub17" y "Sub-17" tienen que caer en el mismo archivo: sobra el guion bajo
+        // que queda entre la letra y el numero.
+        val compacto = limpio.replace(Regex("([a-z])_(\\d)"), "$1$2")
+        val sinSeparador = context.resources.getIdentifier("escena_crest_$compacto", "drawable", context.packageName)
+        if (sinSeparador != 0) return sinSeparador
+        val alias = ALIAS_EQUIPOS[limpio] ?: ALIAS_EQUIPOS[compacto] ?: return 0
         return context.resources.getIdentifier("escena_crest_$alias", "drawable", context.packageName)
     }
 
@@ -99,7 +104,8 @@ object Escenas {
         "paris_saint_germain_fc" to "paris_saint_germain",
         "manchester_city_fc" to "manchester_city",
         "manchester_united_fc" to "manchester_united",
-        "liverpool_fc" to "liverpool"
+        "liverpool_fc" to "liverpool",
+        "independiente_del_valle" to "ivc"
     )
 
     fun existe(context: Context, nombre: String): Boolean = idDe(context, nombre) != 0
