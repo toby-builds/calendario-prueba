@@ -443,8 +443,8 @@ class CapturaTest {
     private val descripcionReal = "🏆 Liga BetPlay DIMAYOR II-2026 · Partido de ida\n" +
         "⚽ 🟢⚪🐯 Atlético Nacional vs 🔴🔵 Deportivo Pasto\n" +
         "🟨 Árbitro: Carlos Andrés Márquez Ortega (Colombia)\n" +
-        "🕒 8:00 p. m. (hora oficial, Colombia UTC-5)\n" +
-        "🕒 9:00 p. m. (Caracas)"
+        "🕒 8:15 p. m. (hora de Colombia)\n" +
+        "🕒 9:15 p. m. (Caracas)"
 
     @Test
     fun fichaReal() {
@@ -539,6 +539,28 @@ class CapturaTest {
         )
         val a = abrirEvento(id, inicio)
         capturar(a, "01-ficha-descripcion")
+    }
+
+    /** La descripcion de su cita medica, tal cual la manda el servidor. */
+    private val descripcionCita = "🩺 Cita médica con el doctor\n" +
+        "🕒 7:00 AM a 8:00 AM (hora de Caracas)\n" +
+        "🧪 Ver resultados de laboratorio del 9 dic (glucosa 149, colesterol 394, triglicéridos 249)\n" +
+        "📄 Llevar el papel de los resultados\n" +
+        "💊 Preguntar qué pastilla de colesterol queda (la atorvastatina quedó suspendida)\n" +
+        "🔔 Después de la cita: reactivar la serie de recordatorios"
+
+    /** La ficha recogida con SU cita medica: la hora no puede quedar en "7:00 AM de". */
+    @Test
+    fun fichaCitaMedica() {
+        abrir()
+        val (id, inicio) = sembrar(
+            "🩺 Cita médica · 🧪 Resultados de laboratorio",
+            descripcionCita,
+            "",
+            "Salud"
+        )
+        val a = abrirEvento(id, inicio)
+        capturar(a, "01b-ficha-cita-medica")
     }
 
     /** La misma ficha con la ilustracion a otra fraccion: sirve para elegir la proporcion. */

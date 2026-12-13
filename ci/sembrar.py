@@ -11,7 +11,23 @@ def columnas(t):
     return [(r[1], r[2], r[3]) for r in cur.execute(f"pragma table_info({t})")]
 
 
-# La categoria del evento: el partido tiene que salir en Futbol, no en Personal,
+def categoria_de(pista, por_defecto):
+    """Busca en event_types el calendario que corresponda a la pista (salud, futbol...)."""
+    if not pista:
+        return por_defecto
+    try:
+        for ident, nombre in cur.execute("select id, title from event_types"):
+            limpio = (nombre or '').lower()
+            for a, b in (('á', 'a'), ('é', 'e'), ('í', 'i'), ('ó', 'o'), ('ú', 'u')):
+                limpio = limpio.replace(a, b)
+            if pista in limpio:
+                return ident
+    except Exception as error:
+        print("sin event_types utilizables:", error)
+    return por_defecto
+
+
+# El calendario por defecto: el partido tiene que salir en Futbol, no en Personal,
 # para que la captura no parezca un dato mal puesto.
 categoria = 1
 try:
@@ -26,45 +42,37 @@ except Exception as error:
     print("sin event_types utilizables:", error)
 print("categoria:", categoria)
 
-# Dos partidos de verdad, tal como estan en el calendario de Toby y como los deja
-# la tabla de equipos: titulo, descripcion y lugar con estadio y ciudad.
-PARTIDOS = [
+# Los eventos de Toby, copiados tal cual de su calendario (titulo, descripcion y lugar
+# sin tocar una letra). La prueba tiene que ser con sus datos: con un partido de ejemplo
+# las horas caben y el defecto de su cita medica no se reproduce.
+EVENTOS = [
     {
-        "titulo": "⚽ 🇪🇸 Fútbol · 👑 Real Madrid vs Alavés · 🏆 LaLiga J14",
-        "lugar": "🏟️ Santiago Bernabéu, Madrid",
-        "escena": "estadio_bernabeu",
+        "titulo": "⚽ 🇨🇴 Fútbol · Once Caldas vs Atlético Nacional · 🏆 Liga BetPlay Cuadrangulares F1",
+        "lugar": "🏟️ Palogrande, Manizales",
+        "escena": "estadio_palogrande",
+        "calendario": "futbol",
         "descripcion": (
-            "🏆 LaLiga EA Sports 2026/27 · Jornada 14\n"
-            "⚽ ⚪⚫👑 Real Madrid vs 🔵⚪ Alavés\n"
-            "🟨 Árbitro: César Soto Grado · VAR: Jorge Figueroa Vázquez\n"
-            "🕒 9:00 p. m. (hora oficial, España CET UTC+1)\n"
-            "🕒 4:00 p. m. (Caracas)"
-        ),
-    },
-    {
-        "titulo": "⚽ 🇪🇸 Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
-        "lugar": "🏟️ Santiago Bernabéu, Madrid",
-        "escena": "estadio_bernabeu",
-        "descripcion": (
-            "🏆 LaLiga EA Sports 2026/27 · Jornada 16\n"
-            "⚽ ⚪⚫👑 Real Madrid vs 🔴🔵 Osasuna\n"
-            "🟨 Árbitro: Alejandro Quintero · VAR: Alejandro Muñiz\n"
-            "🕒 9:00 p. m. (hora oficial, España CET UTC+1)\n"
-            "🕒 4:00 p. m. (Caracas)"
+            "🏆 Liga BetPlay Dimayor II-2026 · Cuadrangulares semifinales · Fecha 1\n"
+            "⚽ ⚪⚫🐻 Once Caldas vs 🟢⚪🐯 Atlético Nacional\n"
+            "🟨 Árbitro: Jhon Ospina (Quindío) · VAR: Never Manjarrez (Córdoba)\n"
+            "🕒 8:15 p. m. (hora de Colombia)\n"
+            "🕒 9:15 p. m. (Caracas)"
         ),
     },
     {
         # Este va de ultimo a proposito: el emulador abre el evento con el id mas alto,
-        # asi la captura sale con la foto del Hernan Ramirez Villegas arriba.
-        "titulo": "⚽ 🇨🇴 Fútbol · Deportivo Pereira vs Jaguares FC · 🏆 Liga BetPlay J5",
-        "lugar": "🏟️ Hernán Ramírez Villegas, Pereira",
-        "escena": "estadio_hernan_ramirez_villegas",
+        # asi la captura sale con la cita medica, que es donde a Toby se le cortaba la hora.
+        "titulo": "🩺 Cita médica · 🧪 Resultados de laboratorio",
+        "lugar": "",
+        "escena": "presion",
+        "calendario": "salud",
         "descripcion": (
-            "🏆 Liga BetPlay DIMAYOR II-2026 · Fecha 5 (partido aplazado)\n"
-            "⚽ 🟡🔴 Deportivo Pereira vs 🔵⚪🐆 Jaguares FC\n"
-            "🟨 Árbitro: Diego Alejandro Ruiz Casas (Colombia)\n"
-            "🕒 4:00 p. m. (hora oficial, Colombia UTC-5)\n"
-            "🕒 5:00 p. m. (Caracas)"
+            "🩺 Cita médica con el doctor\n"
+            "🕒 7:00 AM a 8:00 AM (hora de Caracas)\n"
+            "🧪 Ver resultados de laboratorio del 9 dic (glucosa 149, colesterol 394, triglicéridos 249)\n"
+            "📄 Llevar el papel de los resultados\n"
+            "💊 Preguntar qué pastilla de colesterol queda (la atorvastatina quedó suspendida)\n"
+            "🔔 Después de la cita: reactivar la serie de recordatorios"
         ),
     },
 ]
@@ -75,13 +83,15 @@ ahora = int(time.time())
 inicio = ahora
 fin = ahora + 2 * 3600 * 1000
 
-for numero, partido in enumerate(PARTIDOS, start=1):
+for numero, partido in enumerate(EVENTOS, start=1):
     valores = {
         'start_ts': inicio, 'end_ts': fin,
         'title': partido["titulo"],
         'description': partido["descripcion"], 'location': partido["lugar"],
         'color': 0xFFC2414F - 0x100000000, 'time_zone': 'America/Caracas',
-        'is_all_day': 0, 'flags': 0, 'event_type': categoria, 'type': 0, 'status': 0,
+        'is_all_day': 0, 'flags': 0,
+        'event_type': categoria_de(partido.get("calendario"), categoria),
+        'type': 0, 'status': 0,
         'availability': 0, 'access_level': 0, 'dirty': 0, 'server_id': 0,
         'last_updated': ahora, 'created_at': ahora, 'parent_id': 0,
         'repeat_interval': 0, 'repeat_limit': 0, 'repeat_rule': '',

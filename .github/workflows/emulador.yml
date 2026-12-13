@@ -84,6 +84,15 @@ jobs:
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" | tee evidencia/ficha.txt
           sleep 7
           adb exec-out screencap -p > evidencia/02-ficha-recogida.png
+          # La otra ficha, la del partido: dos horas, cada una con su pais.
+          id2=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/events.db').execute('select id from events order by id asc limit 1').fetchone()[0])")
+          echo "partido $id2" | tee -a evidencia/siembra.txt
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id2" > /dev/null 2>&1 || true
+          sleep 7
+          adb exec-out screencap -p > evidencia/02b-ficha-futbol.png
+          # De vuelta a la cita medica: el resto de la prueba se hace sobre ella.
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" > /dev/null 2>&1 || true
+          sleep 6
           adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee evidencia/actividad.txt || true
           adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
           adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true

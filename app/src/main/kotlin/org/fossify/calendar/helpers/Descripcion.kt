@@ -61,7 +61,7 @@ object Descripcion {
         }
 
         val agrupada = DescripcionAgrupada(
-            horas.map { acortarHora(it) }.joinToString(" · "),
+            componerHoras(horas),
             grupo, equipoA, equipoB, detalle
         )
         return if (agrupada.sePuedeMostrar) agrupada else null
@@ -76,6 +76,54 @@ object Descripcion {
     }
 
     /**
+     * Palabras que no son un pais: si el parentesis dice "(hora de Caracas)", la zona es
+     * Caracas y no "de". Ese "de" suelto es lo que dejaba la ficha en "7:00 AM de".
+     */
+    private val PALABRAS_SIN_PAIS = setOf(
+        "hora", "horas", "oficial", "local", "de", "del", "la", "el", "en", "a", "y",
+        "zona", "horaria", "utc", "gmt", "am", "pm", "a.m.", "p.m."
+    )
+
+    /** "hora de Caracas" da Caracas; "hora oficial, Colombia UTC-5" da Colombia. */
+    private fun zonaDe(dentro: String): String? =
+        dentro.split(",", " ").map { it.trim() }.firstOrNull { palabra ->
+            palabra.isNotEmpty() && palabra.any { c -> c.isLetter() } &&
+                palabra.lowercase() !in PALABRAS_SIN_PAIS &&
+                !palabra.startsWith("UTC", true) && !palabra.startsWith("GMT", true)
+        }
+
+    private val RE_HORA_SUELTA = Regex("""\d{1,2}:\d{2}\s*[ap]\.?\s*m\.?""", RegexOption.IGNORE_CASE)
+
+    /** Lo que va detras de la hora: el pais. Vacio si la linea solo trae la hora. */
+    private fun paisDe(horaCorta: String): String {
+        val m = RE_HORA_SUELTA.find(horaCorta) ?: return ""
+        return horaCorta.substring(m.range.last + 1).trim().trim('.', '·', '-', ',', ' ')
+    }
+
+    private fun llevaPais(horaCorta: String): Boolean {
+        val pais = paisDe(horaCorta)
+        return pais.isNotEmpty() && pais.lowercase() !in PALABRAS_SIN_PAIS
+    }
+
+    /**
+     * Dos horas solo se enseñan si cada una dice de que pais es: "9:00 p. m. España ·
+     * 4:00 p. m. Caracas". Si a alguna le falta el pais, se queda solo la de Caracas,
+     * que es la hora del dueno; dos horas sueltas parecen un error.
+     */
+    private fun componerHoras(horas: List<String>): String {
+        val cortas = horas.map { acortarHora(it) }
+        if (cortas.size <= 1) return cortas.joinToString(" · ")
+        if (cortas.all { llevaPais(it) }) return cortas.joinToString(" · ")
+        val conPais = cortas.filter { llevaPais(it) }
+        val caracas = conPais.filter { paisDe(it).contains("caracas", true) }
+        return when {
+            caracas.isNotEmpty() -> caracas.first()
+            conPais.isNotEmpty() -> conPais.first()
+            else -> cortas.first()
+        }
+    }
+
+    /**
      * "8:00 p. m. (hora oficial, Colombia UTC-5)" se queda en "8:00 p. m. Colombia": la hora y
      * la zona, nada mas. Asi las dos zonas caben en un renglon.
      */
@@ -83,10 +131,7 @@ object Descripcion {
         val hora = Regex("""\d{1,2}:\d{2}\s*[ap]\.?\s*m\.?""", RegexOption.IGNORE_CASE).find(linea)?.value ?: linea
         val dentro = Regex("""\(([^)]*)\)""").find(linea)?.groupValues?.get(1)
         if (dentro != null) {
-            val zona = dentro.split(",", " ").map { it.trim() }.firstOrNull {
-                it.isNotEmpty() && it.any { c -> c.isLetter() } &&
-                    !it.equals("hora", true) && !it.equals("oficial", true) && !it.startsWith("UTC", true)
-            }
+            val zona = zonaDe(dentro)
             return if (zona == null) hora else "$hora $zona"
         }
         // Sin parentesis la etiqueta va detras de la hora ("9:00 p. m. Espana"): se conserva,
