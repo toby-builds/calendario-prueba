@@ -414,4 +414,19 @@ class CapturaTest {
         capturar(a, "V70-fusion")
     }
 
+    /** El cajon "Mis calendarios": los emojis salen UNA vez, como icono de la fila. */
+    @Test
+    fun cajonCalendarios() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val hilo = Thread { org.fossify.calendar.helpers.Categorias.asegurar(ctx) }
+        hilo.start()
+        hilo.join()
+        val activity = abrir()
+        esperar()
+        val cajon = activity.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.cajon_raiz)
+        cajon?.post { cajon.openDrawer(androidx.core.view.GravityCompat.START) }
+        esperar()
+        capturar(activity, "V70-cajon")
+    }
+
 }

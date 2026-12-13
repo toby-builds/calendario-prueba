@@ -190,7 +190,7 @@ internal object SyncRunner {
                 title = local.title,
                 location = local.location,
                 description = local.description,
-                category = categoryName(context, local.calendarId),
+                category = Categorias.nombreParaServidor(categoryName(context, local.calendarId)),
                 reminderMinutes = local.reminder1Minutes,
                 flags = local.flags,
                 scene = local.scene,

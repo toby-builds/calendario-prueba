@@ -15,14 +15,29 @@ import org.fossify.calendar.models.CalendarEntity
 object Categorias {
     // Los nombres exactos que fijo Toby, con dos emojis cada uno, y en este orden:
     // Futbol primero y despues Eventos, Festivos, Salud, Personal y Finanzas.
+    // El nombre va LIMPIO, sin emojis: los emojis los pinta la app como icono de la fila.
     private val aprobadas = listOf(
-        "\uD83C\uDFDF\uFE0F\u26BD Fútbol" to 0xFFC2414F.toInt(),      // rojo cereza
-        "\uD83C\uDF89\uD83E\uDD73 Eventos" to 0xFF4CD964.toInt(),    // verde
-        "\uD83C\uDF8A\uD83C\uDF7E Festivos" to 0xFFF5D06B.toInt(),   // amarillo palido
-        "\uD83D\uDE91\uD83E\uDE7A Salud" to 0xFF7E57C2.toInt(),      // violeta
-        "\uD83D\uDE0E\uD83D\uDCAA Personal" to 0xFF4DA3FF.toInt(),   // azul
-        "\uD83D\uDCB3\uD83D\uDCB0 Finanzas" to 0xFFFF7F5C.toInt(),   // salmon
+        "Fútbol" to 0xFFC2414F.toInt(),      // rojo cereza
+        "Eventos" to 0xFF4CD964.toInt(),     // verde
+        "Festivos" to 0xFFF5D06B.toInt(),    // amarillo palido
+        "Salud" to 0xFF7E57C2.toInt(),       // violeta
+        "Personal" to 0xFF4DA3FF.toInt(),    // azul
+        "Finanzas" to 0xFFFF7F5C.toInt(),    // salmon
     )
+
+    // Asi se llaman esas categorias en el servidor: con sus dos emojis. Al subir un evento se
+    // manda este nombre, no el del telefono, para no ir borrando los emojis del servidor.
+    private val nombreEnServidor = mapOf(
+        "futbol" to "\uD83C\uDFDF\uFE0F\u26BD Fútbol",
+        "eventos" to "\uD83C\uDF89\uD83E\uDD73 Eventos",
+        "festivos" to "\uD83C\uDF8A\uD83C\uDF7E Festivos",
+        "salud" to "\uD83D\uDE91\uD83E\uDE7A Salud",
+        "personal" to "\uD83D\uDE0E\uD83D\uDCAA Personal",
+        "finanzas" to "\uD83D\uDCB3\uD83D\uDCB0 Finanzas",
+    )
+
+    fun nombreParaServidor(tituloLocal: String): String =
+        nombreEnServidor[clave(tituloLocal)] ?: tituloLocal
 
     /**
      * Nombre comparable: sin el selector de variacion del emoji, sin espacios de sobra y en
