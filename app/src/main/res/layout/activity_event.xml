@@ -89,6 +89,7 @@
 
             <org.fossify.commons.views.MyEditText
                 android:id="@+id/event_title"
+                android:fontFamily="@font/roboto_bold"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/franja_categoria"
@@ -106,6 +107,7 @@
 
             <org.fossify.commons.views.MyAutoCompleteTextView
                 android:id="@+id/event_location"
+                android:fontFamily="@font/roboto_regular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/event_title"
@@ -134,6 +136,7 @@
 
             <org.fossify.commons.views.MyEditText
                 android:id="@+id/event_description"
+                android:fontFamily="@font/roboto_regular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/event_location"

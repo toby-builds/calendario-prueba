@@ -35,14 +35,22 @@ class RejillaDia @JvmOverloads constructor(
     private var margenIzquierdo = (96 * densidad)
     private val margenDerecho = (12 * densidad)
 
+    // Roboto va empaquetada en la app: no dependemos de la letra que traiga el telefono.
+    private val fuenteNormal: Typeface =
+        androidx.core.content.res.ResourcesCompat.getFont(context, R.font.roboto_regular) ?: Typeface.DEFAULT
+    private val fuenteMedia: Typeface =
+        androidx.core.content.res.ResourcesCompat.getFont(context, R.font.roboto_medium) ?: Typeface.DEFAULT_BOLD
+
     private val pincelHora = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 11.5f * resources.displayMetrics.scaledDensity
         color = 0xFF6B6660.toInt()
         textAlign = Paint.Align.LEFT
+        typeface = fuenteMedia
     }
     private val pincelEtiqueta = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 11 * resources.displayMetrics.scaledDensity
         textAlign = Paint.Align.RIGHT
+        typeface = fuenteMedia
     }
     private val pincelEtiquetaFondo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -67,10 +75,11 @@ class RejillaDia @JvmOverloads constructor(
     }
     private val pincelTitulo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 15 * resources.displayMetrics.scaledDensity
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+        typeface = fuenteMedia
     }
     private val pincelDetalle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 12.5f * resources.displayMetrics.scaledDensity
+        typeface = fuenteNormal
     }
 
     var esHoy: Boolean = false

@@ -47,6 +47,7 @@
 
         <TextView
             android:id="@+id/event_item_title"
+            android:fontFamily="@font/roboto_medium"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -63,6 +64,7 @@
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/event_item_time"
+            android:fontFamily="@font/roboto_regular"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/medium_margin"
@@ -77,6 +79,7 @@
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/event_item_description"
+            android:fontFamily="@font/roboto_regular"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/medium_margin"
