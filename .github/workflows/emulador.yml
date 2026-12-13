@@ -85,43 +85,26 @@ jobs:
           sleep 7
           adb exec-out screencap -p > evidencia/02-ficha-recogida.png
           adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee evidencia/actividad.txt || true
-          adb logcat -d -v time > evidencia/logcat-1.txt || true
-          grep -iE 'calendario|AndroidRuntime|FATAL' evidencia/logcat-1.txt | tail -40 | tee evidencia/logcat-1-filtrado.txt || true
-          # Volcado justo en la ficha, para medir donde caen los dos iconos de la barra.
           adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
           adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true
           grep -o 'content-desc="[^"]*"' evidencia/00-ficha-volcado.xml | sort -u | head -20 | tee evidencia/descripciones.txt || true
-          # El menu de tres puntos: cerrado, abierto y el momento de guardar.
-          python3 ci/tocar.py "opciones" | tee -a evidencia/toque.txt || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/antes.db || true
+          python3 ci/estado.py /tmp/antes.db | tee evidencia/antes-de-guardar.txt || true
+          python3 ci/tocar_xy.py 946 1937 | tee evidencia/toque.txt || true
+          sleep 4
+          adb exec-out screencap -p > evidencia/03-ficha-desplegada.png
+          python3 ci/tocar_xy.py 1015 152 | tee -a evidencia/toque.txt || true
           sleep 3
           adb exec-out screencap -p > evidencia/05-menu-abierto.png
-          python3 ci/tocar.py "Guardar" | tee -a evidencia/toque.txt || true
-          sleep 4
+          python3 ci/tocar_xy.py 661 270 | tee -a evidencia/toque.txt || true
+          sleep 5
           adb exec-out screencap -p > evidencia/06-guardado.png
-          # Que paso al guardar: la base de la app y si vuelve a su pantalla principal.
+          adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee evidencia/actividad-despues.txt || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/despues.db || true
           python3 ci/estado.py /tmp/despues.db | tee evidencia/despues-de-guardar.txt || true
           adb shell am start -W -n "$launcher" > /dev/null 2>&1 || true
-          sleep 6
+          sleep 5
           adb exec-out screencap -p > evidencia/06b-vuelta-a-la-app.png
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" > /dev/null 2>&1 || true
-          sleep 6
-          adb exec-out screencap -p > evidencia/07-ficha-otra-vez.png
-          python3 ci/tocar.py "Editar texto" | tee evidencia/toque.txt || true
-          if grep -q "no encontre" evidencia/toque.txt; then
-            python3 ci/tocar.py "Fútbol ·" | tee -a evidencia/toque.txt || true
-            sleep 5
-            adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
-            adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true
-            adb exec-out screencap -p > evidencia/02b-ficha-por-titulo.png
-          fi
-          sleep 5
-          adb exec-out screencap -p > evidencia/03-ficha-desplegada.png
-          adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
-          adb exec-out cat /sdcard/ui.xml > evidencia/03b-volcado-desplegada.xml || true
-          python3 ci/tocar.py "Editar texto" | tee -a evidencia/toque.txt || true
-          sleep 5
-          adb exec-out screencap -p > evidencia/04-ficha-otra-vez-recogida.png
           adb logcat -d -b crash > evidencia/crash.txt || true
           adb logcat -d -v time > evidencia/logcat-final.txt || true
           grep -iE 'calendario|AndroidRuntime|FATAL|ANR' evidencia/logcat-final.txt | tail -60 | tee evidencia/logcat-final-filtrado.txt || true
