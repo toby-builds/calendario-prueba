@@ -14,7 +14,7 @@ def columnas(t):
 DESC = ("9:00 p. m. España\n4:00 p. m. Caracas\nLaLiga 2026/27 · Jornada 16\n"
         "Real Madrid vs Osasuna\nÁrbitro: Alejandro Quintero\nVAR: Alejandro Muñiz\n"
         "Santiago Bernabéu, Madrid")
-ahora = int(time.time() * 1000)
+ahora = int(time.time())
 inicio = ahora
 fin = ahora + 2 * 3600 * 1000
 
