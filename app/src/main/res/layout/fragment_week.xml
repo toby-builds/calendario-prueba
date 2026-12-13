@@ -7,6 +7,19 @@
 
     <include layout="@layout/top_navigation" />
 
+    <!-- Volver a hoy: el mismo recuadro que en Mes y en Dia, en el mismo sitio. -->
+    <TextView
+        android:id="@+id/cab_caja_dia"
+        android:layout_width="22dp"
+        android:layout_height="20dp"
+        android:layout_alignTop="@+id/top_value"
+        android:layout_marginTop="4dp"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="46dp"
+        android:background="@drawable/caja_dia_fondo"
+        android:gravity="center"
+        android:textSize="12sp" />
+
     <RelativeLayout
         android:id="@+id/week_top_holder"
         android:layout_width="match_parent"

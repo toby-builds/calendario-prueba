@@ -211,6 +211,14 @@ class WeekFragment : Fragment(), WeeklyCalendar {
             setOnClickListener { (activity as? MainActivity)?.showGoToDateDialog() }
         }
 
+        // El recuadro del dia de hoy, igual que en Mes: tocar y volver a hoy.
+        binding.cabCajaDia.text = Formatter.getDateTimeFromCode(Formatter.getTodayCode()).dayOfMonth.toString()
+        binding.cabCajaDia.setTextColor(paleta.texto)
+        binding.cabCajaDia.background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.caja_dia_fondo)?.mutate()?.apply {
+            (this as? android.graphics.drawable.GradientDrawable)?.setStroke((1.5f * resources.displayMetrics.density).toInt(), paleta.texto)
+        }
+        binding.cabCajaDia.setOnClickListener { (activity as? MainActivity)?.irAHoy() }
+
         addDayColumns()
         scrollView.setOnScrollviewListener(object : MyScrollView.ScrollViewListener {
             override fun onScrollChanged(

@@ -476,6 +476,8 @@ class CapturaTest {
     /** La descripcion de un partido agrupada en hora, grupo y detalle, con "Editar texto" cerrado. */
     @Test
     fun descripcionDePartido() {
+        // La app arranca primero: si no, la base no esta inicializada y el evento no llega a guardarse.
+        abrir()
         val (id, inicio) = sembrar(
             "⚽ Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
             descripcionPartido,
@@ -489,6 +491,8 @@ class CapturaTest {
     /** El mismo evento con el texto plano desplegado: se escribe como siempre, el dato no cambia. */
     @Test
     fun descripcionEditando() {
+        // La app arranca primero: si no, la base no esta inicializada y el evento no llega a guardarse.
+        abrir()
         val (id, inicio) = sembrar(
             "⚽ Fútbol · Real Madrid vs Osasuna · 🏆 LaLiga J16",
             descripcionPartido,
@@ -505,6 +509,8 @@ class CapturaTest {
     /** Un evento que no es partido: la descripcion tiene que verse como siempre, sin bloque. */
     @Test
     fun descripcionSencilla() {
+        // La app arranca primero: si no, la base no esta inicializada y el evento no llega a guardarse.
+        abrir()
         val (id, inicio) = sembrar(
             "Cita con el dentista",
             "Llevar la orden del seguro\n" +
