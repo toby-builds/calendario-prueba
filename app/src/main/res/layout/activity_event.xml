@@ -933,16 +933,9 @@
     <FrameLayout
         android:id="@+id/barra_flotante"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top">
-
-    <org.fossify.commons.views.MyAppBarLayout
-        android:id="@+id/event_appbar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="?attr/actionBarSize"
         android:layout_gravity="top"
-        android:background="@android:color/transparent"
-        app:elevation="0dp">
+        android:background="@android:color/transparent">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/event_toolbar"
@@ -951,8 +944,6 @@
             android:background="@android:color/transparent"
             app:menu="@menu/menu_event"
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
-
-    </org.fossify.commons.views.MyAppBarLayout>
 
     </FrameLayout>
 

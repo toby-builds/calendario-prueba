@@ -225,7 +225,6 @@ class EventActivity : SimpleActivity() {
         }
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.eventNestedScrollview))
-        setupMaterialScrollListener(binding.eventNestedScrollview, binding.eventAppbar)
 
         val intent = intent ?: return
         mWasContactsPermissionChecked = hasPermission(PERMISSION_READ_CONTACTS)
@@ -264,13 +263,11 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun setupTopAppBar() {
-        setupTopAppBar(binding.eventAppbar, NavigationIcon.Arrow)
-        // La barra va transparente encima de la foto: solo se ven la flecha y los tres puntos.
-        binding.eventAppbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        binding.eventAppbar.elevation = 0f
-        binding.eventAppbar.outlineProvider = null
+        // La barra flota encima de la foto: transparente, con la flecha y los tres puntos.
         binding.eventToolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         binding.eventToolbar.elevation = 0f
+        binding.eventToolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+        binding.eventToolbar.setNavigationContentDescription("Atrás")
 
         // La ventana va de borde a borde: el alto de la barra de estado se aparta a mano,
         // tanto en el contenido como en la barra flotante.
