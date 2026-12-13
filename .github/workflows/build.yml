@@ -94,7 +94,17 @@ jobs:
 
       - name: Capturas de las vistas
         continue-on-error: true
-        run: gradle testFossDebugUnitTest --tests org.fossify.calendar.SeisTest --tests org.fossify.calendar.CapturaTest -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+        # La primera pasada a veces falla al bajar la libreria de Robolectric; al reintentar ya
+        # esta en cache, asi que se intenta hasta tres veces antes de darlo por perdido.
+        run: |
+          for intento in 1 2 3; do
+            echo "Intento de capturas $intento"
+            if gradle testFossDebugUnitTest --tests org.fossify.calendar.SeisTest --tests org.fossify.calendar.CapturaTest -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
 
       - name: Subir capturas
         if: always()
