@@ -24,6 +24,9 @@ class App : FossifyApp() {
         } catch (t: Throwable) {
             // la sincronizacion periodica se reintenta en el siguiente arranque
         }
+        // Esta es nuestra app, con nuestra firma: el aviso de "version falsa" de la libreria base
+        // no tiene sentido aqui y asustaba. Se marca como revisada antes de que abra la primera pantalla.
+        config.appSideloadingStatus = org.fossify.commons.helpers.SIDELOADING_FALSE
         applyPaletteV2()
         sembrarAcento()
         limpiarCanalesViejos()
