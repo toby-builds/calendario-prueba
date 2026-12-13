@@ -156,6 +156,59 @@ class CapturaTest {
 
     @Test
     fun dia() {
+        // La rejilla abre en la hora actual: los eventos tienen que caer ahi para salir en la foto.
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val hilo = Thread {
+            val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+            if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
+            var calendarios = ctx.calendarsDB.getCalendars()
+            var futbol = calendarios.firstOrNull { it.title == "Fútbol" }
+            if (futbol == null) {
+                ctx.calendarsDB.insertOrUpdate(
+                    org.fossify.calendar.models.CalendarEntity(
+                        id = null,
+                        title = "Fútbol",
+                        color = 0xFFC2414F.toInt()
+                    )
+                )
+                calendarios = ctx.calendarsDB.getCalendars()
+                futbol = calendarios.firstOrNull { it.title == "Fútbol" }
+            }
+            ctx.config.displayCalendars = calendarios.mapNotNull { it.id?.toString() }.toSet()
+            val cal = futbol ?: return@Thread
+            val base = (System.currentTimeMillis() / 1000L / 1800L) * 1800L
+            // Uno de dos horas, que tiene que llenar la celda, y uno corto, para ver la proporcion.
+            ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null,
+                    startTS = base + 1800L,
+                    endTS = base + 1800L + 7200L,
+                    title = "⚽ Fútbol · Santa Fe vs Nacional",
+                    description = "Estadio El Campín, Bogotá",
+                    location = "Estadio El Campín, Bogotá",
+                    timeZone = "America/Caracas",
+                    color = cal.color,
+                    calendarId = cal.id ?: 1L,
+                    scene = "cat_arbitral"
+                )
+            )
+            ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null,
+                    startTS = base + 3 * 3600L,
+                    endTS = base + 3 * 3600L + 1800L,
+                    title = "⚽ Fútbol · Millonarios vs Deportivo Cali",
+                    description = "Estadio El Campín, Bogotá",
+                    location = "Estadio El Campín, Bogotá",
+                    timeZone = "America/Caracas",
+                    color = cal.color,
+                    calendarId = cal.id ?: 1L,
+                    scene = "cat_arbitral"
+                )
+            )
+        }
+        hilo.start()
+        hilo.join()
         val activity = abrir()
         irA(activity, "Día")
         preparar(activity)
