@@ -105,7 +105,18 @@ object Escenas {
         "manchester_city_fc" to "manchester_city",
         "manchester_united_fc" to "manchester_united",
         "liverpool_fc" to "liverpool",
-        "independiente_del_valle" to "ivc"
+        "independiente_del_valle" to "ivc",
+        // Los nombres que llegan en los eventos no siempre son la clave del archivo:
+        // estos nueve ya tienen su escudo dentro de la app, solo faltaba el emparejamiento.
+        "envigado_fc" to "envigado",
+        "sevilla_fc" to "sevilla",
+        "independiente_valle_del_cauca" to "ivc",
+        "los_medanos_fc" to "lip_los_medanos_fc",
+        "dep_concordia" to "lip_dep_concordia",
+        "las_6_e_fc" to "lip_las_6_e_fc",
+        "legendarios_fs" to "lip_legendarios_fs",
+        "las_casitas_fc" to "lip_las_casitas_fc",
+        "nueva_cabimas_fc" to "lip_nueva_cabimas_fc"
     )
 
     fun existe(context: Context, nombre: String): Boolean = idDe(context, nombre) != 0
