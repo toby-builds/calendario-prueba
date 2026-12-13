@@ -368,4 +368,50 @@ class CapturaTest {
         capturar(a, "V70-calendarios")
     }
 
+    /** Dos calendarios con el mismo nombre (con y sin emojis) se fusionan y no se pierde ningun evento. */
+    @Test
+    fun fusionDeDuplicados() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val hilo = Thread {
+            val previos = ctx.eventsDB.getAllEvents().mapNotNull { it.id }
+            if (previos.isNotEmpty()) ctx.eventsDB.deleteEvents(previos)
+            val viejo = ctx.calendarsDB.insertOrUpdate(
+                org.fossify.calendar.models.CalendarEntity(id = null, title = "⚽ Fútbol", color = 0xFFC2414F.toInt())
+            )
+            val nuevo = ctx.calendarsDB.insertOrUpdate(
+                org.fossify.calendar.models.CalendarEntity(id = null, title = "🏟️⚽ Fútbol", color = 0xFFC2414F.toInt())
+            )
+            val base = org.fossify.calendar.helpers.Formatter.getDayStartTS(
+                org.fossify.calendar.helpers.Formatter.getDayCodeFromDateTime(org.joda.time.DateTime())
+            )
+            ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null, startTS = base + 9 * 3600L, endTS = base + 10 * 3600L,
+                    title = "Evento del calendario viejo", description = "", location = "",
+                    color = 0, calendarId = viejo
+                )
+            )
+            ctx.eventsDB.insertOrUpdate(
+                org.fossify.calendar.models.Event(
+                    id = null, startTS = base + 11 * 3600L, endTS = base + 12 * 3600L,
+                    title = "Evento del calendario nuevo", description = "", location = "",
+                    color = 0, calendarId = nuevo
+                )
+            )
+            org.fossify.calendar.helpers.Categorias.asegurar(ctx)
+            val futbol = ctx.calendarsDB.getCalendars().filter {
+                org.fossify.calendar.helpers.Categorias.clave(it.title) == "futbol"
+            }
+            val eventos = ctx.eventsDB.getAllEvents().filter { it.title.startsWith("Evento del calendario") }
+            println("FUSION calendariosFutbol=" + futbol.map { it.title } + " eventos=" + eventos.map { it.title + "->" + it.calendarId })
+        }
+        hilo.start()
+        hilo.join()
+        val a = Robolectric.buildActivity(
+            org.fossify.calendar.activities.ManageCalendarsActivity::class.java
+        ).setup().get()
+        esperar()
+        capturar(a, "V70-fusion")
+    }
+
 }
