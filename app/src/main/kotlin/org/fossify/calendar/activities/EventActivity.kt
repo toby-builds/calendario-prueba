@@ -263,17 +263,17 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun setupTopAppBar() {
-        // La barra flota encima de la foto: transparente, con la flecha y los tres puntos.
+        // La ilustracion va de borde a borde y la barra entera vive dentro de los tres puntos:
+        // en pantalla solo queda el boton de los puntos, encima de la foto.
         binding.eventToolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         binding.eventToolbar.elevation = 0f
-        binding.eventToolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
-        binding.eventToolbar.setNavigationContentDescription("Atrás")
+        binding.eventToolbar.navigationIcon = null
 
-        // La ventana va de borde a borde: el alto de la barra de estado se aparta a mano,
-        // tanto en el contenido como en la barra flotante.
+        // Sin banda arriba: la ilustracion empieza en el borde de la pantalla. El alto de la
+        // barra de estado solo se aparta en el boton de los puntos, para que no choque con el reloj.
         val altoBarraEstado = resources.getIdentifier("status_bar_height", "dimen", "android")
             .let { if (it > 0) resources.getDimensionPixelSize(it) else 0 }
-        binding.eventCoordinator.setPadding(0, altoBarraEstado, 0, 0)
+        binding.eventCoordinator.setPadding(0, 0, 0, 0)
         binding.barraFlotante.setPadding(0, altoBarraEstado, 0, 0)
 
         // Iconos blancos con un circulo apenas oscurecido: se leen sobre foto clara u oscura.
@@ -2649,9 +2649,8 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun updateActionBarTitle() {
-        // La barra lleva la flecha y el titulo, y nada mas: ni chulo de guardar ni tres puntos.
-        val nuevo = !(::mEvent.isInitialized && mEvent.id != null)
-        binding.eventToolbar.title = getString(if (nuevo) R.string.new_event else R.string.edit_event)
-        binding.eventToolbar.setTitleTextColor(android.graphics.Color.WHITE)
+        // Sin titulo en pantalla: el titulo del evento ya se lee en la ficha, y la barra
+        // completa se despliega desde los tres puntos.
+        binding.eventToolbar.title = ""
     }
 }
