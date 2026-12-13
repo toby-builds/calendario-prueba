@@ -265,6 +265,12 @@ class EventActivity : SimpleActivity() {
 
     private fun setupTopAppBar() {
         setupTopAppBar(binding.eventAppbar, NavigationIcon.Arrow)
+        // La barra va transparente encima de la foto: solo se ven la flecha y los tres puntos.
+        binding.eventAppbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        binding.eventAppbar.elevation = 0f
+        binding.eventAppbar.outlineProvider = null
+        binding.eventToolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        binding.eventToolbar.elevation = 0f
         binding.eventToolbar.setNavigationOnClickListener {
             maybeShowUnsavedChangesDialog {
                 hideKeyboard()
