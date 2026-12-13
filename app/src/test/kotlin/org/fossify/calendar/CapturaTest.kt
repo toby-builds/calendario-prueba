@@ -350,7 +350,12 @@ class CapturaTest {
         hilo.join()
         val activity = abrir()
         irA(activity, "Agenda")
-        esperar()
+        // La lista carga los eventos en segundo plano: hay que darle tiempo e ir vaciando la cola.
+        repeat(10) {
+            idle()
+            Thread.sleep(150)
+        }
+        idle()
         capturar(activity, "V71-agenda")
     }
 
