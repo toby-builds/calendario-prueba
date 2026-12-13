@@ -45,10 +45,14 @@ object Categorias {
 
     fun asegurar(context: Context) {
         try {
+            // Primero se juntan los duplicados: si quedan dos calendarios con el mismo nombre
+            // (con o sin emojis), se pasan los eventos al bueno y el viejo se borra.
+            fusionarDuplicados(context)
             var cambiado = false
             for ((nombre, color) in aprobadas) {
                 val yaEsta = context.calendarsDB.getCalendars()
-                    .firstOrNull { it.caldavCalendarId == 0 && clave(it.title) == clave(nombre) }
+                    .firstOrNull { clave(it.title) == clave(nombre) && it.caldavCalendarId == 0 }
+                    ?: context.calendarsDB.getCalendars().firstOrNull { clave(it.title) == clave(nombre) }
                 if (yaEsta != null) {
                     // Si existe con otro nombre (Personal sin emojis, por ejemplo), se renombra
                     // al nombre aprobado: asi el telefono y el servidor hablan igual.
@@ -101,13 +105,17 @@ object Categorias {
     // solo se borra la fila del calendario: ningun evento se toca.
     private fun fusionarDuplicados(context: Context) {
         val todas = context.calendarsDB.getCalendars().filter { it.caldavCalendarId == 0 }
-        val grupos = todas.groupBy { it.title.trim().lowercase() }
+        val grupos = todas.groupBy { claveConAlias(it.title) }
+        val nombresAprobados = aprobadas.map { clave(it.first) to it.first }.toMap()
         var cambiado = false
-        for ((_, grupo) in grupos) {
+        for ((claveGrupo, grupo) in grupos) {
             if (grupo.size < 2) {
                 continue
             }
-            val bueno = grupo.minByOrNull { it.id ?: Long.MAX_VALUE } ?: continue
+            // Se queda el que ya tiene el nombre aprobado; si ninguno lo tiene, el de id mas bajo.
+            val aprobado = nombresAprobados[claveGrupo]
+            val bueno = grupo.firstOrNull { it.title == aprobado }
+                ?: grupo.minByOrNull { it.id ?: Long.MAX_VALUE } ?: continue
             val idBueno = bueno.id ?: continue
             val visibles = HashSet(context.config.displayCalendars)
             for (sobrante in grupo) {
