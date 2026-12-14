@@ -1,3 +1,4 @@
+import datetime
 import os
 import sqlite3, sys, time
 
@@ -159,8 +160,15 @@ EVENTOS = [
 cols = columnas('events')
 print("events:", [c[0] for c in cols])
 ahora = int(time.time())
-inicio = ahora
-fin = ahora + 2 * 3600
+
+# Horas fijas de la manana del lunes de esta semana, en hora de Caracas: 9:00 y 11:00.
+# No se usa "ahora" porque la captura de la Semana solo ensena de 1 a. m. a 3 p. m. y en el
+# runner "ahora" cae por la tarde, fuera del encuadre.
+TZ_CARACAS = datetime.timezone(datetime.timedelta(hours=-4))
+hoy = datetime.datetime.now(TZ_CARACAS)
+lunes = (hoy - datetime.timedelta(days=hoy.weekday())).replace(
+    hour=0, minute=0, second=0, microsecond=0)
+HORAS = [9, 11]
 
 # Para las capturas de la auditoria: con SEMBRAR_LIMITE=2 se siembran solo los dos primeros
 # eventos, que es lo que de verdad va a tener un dia normal.
@@ -173,6 +181,10 @@ if cuales:
 
 
 for numero, partido in enumerate(EVENTOS, start=1):
+    hora = HORAS[(numero - 1) % len(HORAS)]
+    inicio = int((lunes + datetime.timedelta(hours=hora)).timestamp())
+    fin = inicio + 2 * 3600
+    print(f"evento {numero} a las {hora}:00 del lunes")
     valores = {
         'start_ts': inicio, 'end_ts': fin,
         'title': partido["titulo"],
