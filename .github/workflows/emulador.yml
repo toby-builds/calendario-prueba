@@ -92,27 +92,19 @@ jobs:
           sleep 3
           adb exec-out screencap -p > evidencia/02d-panel-recogido.png
           # La otra ficha, la del partido: dos horas, cada una con su pais.
-          id2=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/events.db').execute('select id from events order by id desc limit 1 offset 1').fetchone()[0])")
-          echo "partido $id2" | tee -a evidencia/siembra.txt
-          # La app ignora el intent si la ficha ya esta abierta: se cierra antes de abrir la otra.
-          adb shell am force-stop "$PACKAGE" || true
-          sleep 2
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id2" > /dev/null 2>&1 || true
-          sleep 7
-          adb exec-out screencap -p > evidencia/02b-ficha-futbol.png
-          # La tercera ficha: el lugar no cuadra con el estadio de la tabla del club.
-          id3=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/events.db').execute('select id from events order by id desc limit 1 offset 2').fetchone()[0])")
-          echo "tercera $id3" | tee -a evidencia/siembra.txt
-          adb shell am force-stop "$PACKAGE" || true
-          sleep 2
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id3" > /dev/null 2>&1 || true
-          sleep 7
-          adb exec-out screencap -p > evidencia/02e-tercera-ficha.png
-          adb shell am force-stop "$PACKAGE" || true
-          sleep 2
-          # De vuelta a la cita medica: el resto de la prueba se hace sobre ella.
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$id" > /dev/null 2>&1 || true
-          sleep 6
+          # Las seis fichas sembradas, de la ultima a la primera: una captura de cada una.
+          ids=$(python3 -c "import sqlite3;print(' '.join(str(r[0]) for r in sqlite3.connect('/tmp/events.db').execute('select id from events order by id desc limit 6')))")
+          echo "fichas $ids" | tee -a evidencia/siembra.txt
+          n=1
+          for eid in $ids; do
+            adb shell am force-stop "$PACKAGE" || true
+            sleep 2
+            adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id "$eid" > /dev/null 2>&1 || true
+            sleep 7
+            adb exec-out screencap -p > "evidencia/ficha-$n.png"
+            adb shell dumpsys activity activities | grep -E 'topResumedActivity' | sed "s/^/ficha $n: /" | tee -a evidencia/actividad.txt
+            n=$((n+1))
+          done
           adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee evidencia/actividad.txt || true
           adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
           adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true

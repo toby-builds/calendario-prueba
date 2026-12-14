@@ -82,7 +82,11 @@ object Escenas {
         tituloEvento: String = "",
         lugar: String = ""
     ): String {
-        val pedida = ALIAS_ESCENAS[escena.trim().lowercase()] ?: escena
+        val cruda = ALIAS_ESCENAS[escena.trim().lowercase()] ?: escena
+        // Un ESCUDO nunca es la ilustracion de la ficha. Muchos partidos llegan con
+        // "crest_boca_juniors" y compania en la escena: eso pintaba el escudo gigante en vez
+        // del estadio. Se descarta aqui y decide el lugar.
+        val pedida = if (cruda.trim().lowercase().startsWith("crest_")) "" else cruda
         if (pedida.isNotBlank() && pedida != "estadio_neutro" && idDe(context, pedida) != 0) {
             return pedida
         }
@@ -98,7 +102,7 @@ object Escenas {
         }
         // Si la escena que pide el evento no tiene archivo, queda dicho en el registro:
         // antes caia al relleno sin avisar y no habia forma de enterarse.
-        if (escena.isNotBlank() && idDe(context, pedida) == 0) {
+        if (pedida.isNotBlank() && idDe(context, pedida) == 0) {
             android.util.Log.w("Escenas", "escena sin archivo: $escena")
         }
         val delEquipo = escenaDeEquipo(context, tituloEvento)

@@ -15,7 +15,7 @@ data class DescripcionAgrupada(
     val detalle: List<String>
 ) {
     val tienePartido: Boolean get() = equipoA.isNotEmpty() && equipoB.isNotEmpty()
-    val sePuedeMostrar: Boolean get() = tienePartido || (hora.isNotEmpty() && grupo.isNotEmpty())
+    val sePuedeMostrar: Boolean get() = tienePartido || grupo.isNotEmpty() || hora.isNotEmpty()
 }
 
 object Descripcion {
@@ -58,6 +58,12 @@ object Descripcion {
                 continue
             }
             detalle.add(renglon)
+        }
+
+        // Si ningun renglon sirvio de grupo (todos traian dos puntos), el primero hace de grupo:
+        // asi toda ficha con descripcion entra en el bloque compacto.
+        if (grupo.isEmpty() && detalle.isNotEmpty()) {
+            grupo = detalle.removeAt(0)
         }
 
         val agrupada = DescripcionAgrupada(

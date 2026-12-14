@@ -47,6 +47,30 @@ print("categoria:", categoria)
 # las horas caben y el defecto de su cita medica no se reproduce.
 EVENTOS = [
     {
+        "titulo": "🎉 Fiesta · 🇨🇴 🎄 Navidad · Festivo nacional",
+        "lugar": "",
+        "escena": "fiesta_dic_dia",
+        "calendario": "eventos",
+        "descripcion": "🎄 Navidad\n🇨🇴 Festivo nacional\n📅 25 de diciembre",
+    },
+    {
+        "titulo": "💵 Pago · 🔔 Deuda de Álvaro Plata · Cuota 2/12",
+        "lugar": "",
+        "escena": "dinero",
+        "calendario": "finanzas",
+        "descripcion": (
+            "🧾 DEUDA PERSONAL · CUOTA 2/12\n"
+            "📅 15/12/2026 · 9:00–10:00 a. m. (America/Caracas, UTC−4)\n"
+            "🔔 Aviso anticipado; fecha pactada: 20/12/2026.\n"
+            "💰 Cuota: $50.000 COP.\n"
+            "✅ ESTADO: recibida el 7/12/2026. Abono de $55.200 COP ($50.000 de cuota + $5.200 de propina).\n"
+            "📊 Saldo antes de la cuota: $550.000 COP.\n"
+            "📉 Saldo después del pago: $500.000 COP.\n"
+            "🎁 Propina a favor de Toby: $5.200 COP.\n"
+            "📍 Gestión personal"
+        ),
+    },
+    {
         "titulo": "⚽ 🇨🇴 Fútbol · Colombia vs 🇨🇱 Chile · 🏆 Amistoso internacional",
         "lugar": "🏟️ Olímpico Pascual Guerrero, Cali",
         "escena": "estadio_neutro",
@@ -70,6 +94,20 @@ EVENTOS = [
             "🟨 Árbitro: José Bautista (Colombia)\n"
             "🕒 8:00 p. m. (hora oficial, Colombia UTC-5)\n"
             "🕒 9:00 p. m. (Caracas)"
+        ),
+    },
+    {
+        # La ficha que Toby encontro mal: trae el escudo del CABJ como escena.
+        "titulo": "⚽ 🇦🇷 Fútbol · Boca Juniors vs River Plate · 🏆 Torneo Clausura J15",
+        "lugar": "🏟️ Alberto J. Armando (La Bombonera), Buenos Aires",
+        "escena": "crest_boca_juniors",
+        "calendario": "futbol",
+        "descripcion": (
+            "🏆 Torneo Clausura Mercado Libre 2026 · Fecha 15\n"
+            "⚽ 🔵🟡 Boca Juniors vs ⚪🔴 River Plate\n"
+            "🟨 Árbitro: Nicolás Ramírez (Argentina)\n"
+            "🕒 3:00 p. m. (hora oficial, Argentina UTC-3)\n"
+            "🕒 2:00 p. m. (Caracas)"
         ),
     },
     {
