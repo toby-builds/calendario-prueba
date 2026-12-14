@@ -113,30 +113,92 @@ object Escenas {
     }
 
     /**
+     * Palabras que no distinguen un estadio de otro: cambian de un evento a otro sin querer
+     * decir nada. "Centenario, Armenia" y "Centenario de Armenia" son el mismo sitio.
+     */
+    private val RELLENO_ESTADIO = setOf(
+        "de", "del", "la", "el", "los", "las", "y", "e",
+        "estadio", "stadium", "stadion", "arena", "park", "field", "ground"
+    )
+
+    /**
+     * Nombres con los que el mismo estadio aparece escrito en los eventos y no se parece al de
+     * la tabla: el nombre comercial, el viejo o el apodo. Se comparan ya normalizados.
+     */
+    private val ALIAS_ESTADIOS = mapOf(
+        "bvb dortmund" to "estadio_signaliduna",
+        "signal iduna" to "estadio_signaliduna",
+        "westfalenstadion" to "estadio_signaliduna",
+        "palmaseca" to "estadio_deportivo_cali",
+        "alberto j armando" to "estadio_bombonera",
+        "bombonera" to "estadio_bombonera",
+        "giuseppe meazza" to "estadio_san_siro",
+        "san siro" to "estadio_san_siro",
+        "anoeta" to "estadio_reale_arena"
+    )
+
+    /** Nombre de estadio comparable: sin tildes, sin mayusculas y sin palabras de relleno. */
+    private fun nombreDeEstadio(texto: String): String =
+        sinTildes(texto)
+            .replace(Regex("""[^a-z0-9]+"""), " ")
+            .split(" ")
+            .filter { it.isNotEmpty() && it !in RELLENO_ESTADIO }
+            .joinToString(" ")
+
+    /**
      * Foto del estadio segun el LUGAR del evento: manda el estadio donde se juega, no el club
      * del titulo. "Alberto J. Armando (La Bombonera), Buenos Aires" da la Bombonera. Gana el
-     * nombre de estadio mas largo que coincida y solo si esa foto esta empaquetada.
+     * nombre de estadio mas largo que coincida y solo si esa foto esta empaquetada. El nombre
+     * se compara ya normalizado, porque el mismo estadio llega escrito de varias formas.
      */
     private fun escenaDeLugar(context: Context, lugar: String): String {
         if (lugar.isBlank()) {
             return ""
         }
-        val limpio = sinTildes(lugar)
+        val limpio = nombreDeEstadio(lugar)
+        if (limpio.length < 4) {
+            return ""
+        }
+        ALIAS_ESTADIOS[limpio]?.let { alias ->
+            if (idDe(context, alias) != 0) {
+                return alias
+            }
+        }
+        val palabrasLugar = limpio.split(" ").toSet()
         var elegida = ""
         var largo = 0
         for (equipo in Equipos.todos) {
             if (equipo.escena.isBlank() || equipo.escena == "estadio_neutro") {
                 continue
             }
-            val estadio = sinTildes(equipo.estadio.substringBefore(","))
-            if (estadio.length >= 6 && estadio.length > largo && limpio.contains(estadio) &&
-                idDe(context, equipo.escena) != 0
-            ) {
+            val estadio = nombreDeEstadio(equipo.estadio.substringBefore(","))
+            if (estadio.length < 6 || estadio.length <= largo || idDe(context, equipo.escena) == 0) {
+                continue
+            }
+            val palabrasEstadio = estadio.split(" ")
+            val coincide = limpio.contains(estadio) ||
+                (limpio.length >= 8 && estadio.contains(limpio)) ||
+                (palabrasEstadio.size >= 2 && palabrasEstadio.all { it in palabrasLugar })
+            if (coincide) {
                 elegida = equipo.escena
                 largo = estadio.length
             }
         }
-        return elegida
+        if (elegida.isNotBlank()) {
+            return elegida
+        }
+        // Ultimo intento por alias sueltos dentro del lugar: "Estadio BVB, Dortmund" o
+        // "Palmaseca, Palmira" no coinciden palabra por palabra con el nombre de la tabla.
+        for ((alias, escena) in ALIAS_ESTADIOS) {
+            if (alias.length < 6) {
+                continue
+            }
+            val coincide = limpio.contains(alias) || (limpio.length >= 8 && alias.contains(limpio))
+            if (coincide && idDe(context, escena) != 0) {
+                return escena
+            }
+        }
+        return ""
     }
 
     private fun sinTildes(texto: String): String =

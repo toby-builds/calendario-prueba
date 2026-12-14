@@ -94,7 +94,7 @@ legendarios_fs|Legendarios FS||estadio_neutro|Venezuela
 levante_ud|Levante UD|Ciudad de Valencia, Valencia|estadio_neutro|España
 liverpool|Liverpool|Anfield, Liverpool|estadio_anfield|Inglaterra
 liverpool_fc|Liverpool FC|Anfield, Liverpool|estadio_anfield|Inglaterra
-llaneros_fc|Llaneros FC||estadio_bello_horizonte|Colombia
+llaneros_fc|Llaneros FC|Bello Horizonte, Villavicencio|estadio_bello_horizonte|Colombia
 los_medanos_fc|Los Médanos FC||estadio_neutro|Venezuela
 lyon|Lyon|Groupama Stadium, Décines-Charpieu (Lyon)|estadio_groupama|Francia
 malaga_cf|Malaga CF|La Rosaleda, Málaga|estadio_neutro|España
