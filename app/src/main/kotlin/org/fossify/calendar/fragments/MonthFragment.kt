@@ -87,6 +87,19 @@ class MonthFragment : Fragment(), MonthlyCalendar {
         setupButtons()
         mCalendar = MonthlyCalendarImpl(this, requireContext())
 
+        // La cuadricula baja hasta donde empieza la barra del sistema: se reserva su alto exacto
+        // (en el XML quedan 48dp por si no llega el aviso) para que la sexta fila no quede debajo
+        // de los botones y tampoco quede franja muerta. Proton tambien deja ~45dp ahi.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { vista, insets ->
+            val abajo = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom
+            val params = binding.monthViewWrapper.layoutParams as? android.widget.RelativeLayout.LayoutParams
+            if (params != null && params.bottomMargin != abajo) {
+                params.bottomMargin = abajo
+                binding.monthViewWrapper.layoutParams = params
+            }
+            insets
+        }
+
         return binding.root
     }
 

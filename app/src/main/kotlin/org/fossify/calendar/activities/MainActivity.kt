@@ -245,6 +245,11 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         if (config.startWeekWithCurrentDay) {
             config.startWeekWithCurrentDay = false
         }
+        // La hora vuelve siempre a los 60dp de Proton (values/dimens.xml:145 de su codigo).
+        // El zoom se guardaba entre arranques y con un valor viejo la hora salia a 155dp.
+        if (config.weeklyViewItemHeightMultiplier != 1f) {
+            config.weeklyViewItemHeightMultiplier = 1f
+        }
 
         if (!hasPermission(PERMISSION_WRITE_CALENDAR) || !hasPermission(PERMISSION_READ_CALENDAR)) {
             config.caldavSync = false
@@ -1370,6 +1375,9 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
     private val filasVistas = ArrayList<Pair<Int, org.fossify.calendar.databinding.CajonItemVistaBinding>>()
 
+    // Una fila del cajon: la vista, su icono y, si el icono lleva numero (el del widget), el numero.
+    private data class FilaVistaCajon(val vista: Int, val icono: Int, val etiqueta: String, val numero: String?)
+
     // La vista activa se pinta como una barra llena, con el icono y el texto en blanco.
     private fun resaltarVistaDelCajon() {
         val actual = config.storedView
@@ -1379,7 +1387,10 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             fila.root.setBackgroundColor(if (activa) acento else android.graphics.Color.TRANSPARENT)
             val color = if (activa) android.graphics.Color.WHITE else getProperTextColor()
             fila.cajonItemTexto.setTextColor(color)
-            fila.cajonItemIcono.setColorFilter(color)
+            // El icono del widget (Dia, Semana, Mes) conserva el vino y el blanco; los de linea se tinen.
+            if (fila.cajonItemNumero.visibility != android.view.View.VISIBLE) {
+                fila.cajonItemIcono.setColorFilter(color)
+            }
         }
     }
 
@@ -1394,22 +1405,32 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         binding.cajonTituloMas.setTextColor(gris)
         listOf(binding.itemBuscar, binding.itemCompartir, binding.itemAjustes).forEach { it.setTextColor(tinta) }
 
+        // Dia, Semana y Mes llevan el icono del widget (marco vino, cuerpo blanco y el numero),
+        // que es el que el usuario aprobo; Agenda y Año siguen con el icono de linea.
+        val hoy = DateTime()
         val vistas = listOf(
-            Triple(EVENTS_LIST_VIEW, R.drawable.ic_vista_agenda, "Agenda"),
-            Triple(DAILY_VIEW, R.drawable.ic_vista_dia, "Día"),
-            Triple(WEEKLY_VIEW, R.drawable.ic_vista_semana, "Semana"),
-            Triple(MONTHLY_VIEW, R.drawable.ic_vista_mes, "Mes"),
-            Triple(YEARLY_VIEW, R.drawable.ic_vista_anio, "Año"),
+            FilaVistaCajon(EVENTS_LIST_VIEW, R.drawable.ic_vista_agenda, "Agenda", null),
+            FilaVistaCajon(DAILY_VIEW, R.drawable.ic_vista_widget, "Día", hoy.dayOfMonth.toString()),
+            FilaVistaCajon(WEEKLY_VIEW, R.drawable.ic_vista_widget, "Semana", "7"),
+            FilaVistaCajon(MONTHLY_VIEW, R.drawable.ic_vista_widget, "Mes", "30"),
+            FilaVistaCajon(YEARLY_VIEW, R.drawable.ic_vista_anio, "Año", null),
         )
         binding.cajonVistas.removeAllViews()
         filasVistas.clear()
-        vistas.forEach { (vista, icono, etiqueta) ->
+        vistas.forEach { filaVista ->
             val fila = org.fossify.calendar.databinding.CajonItemVistaBinding.inflate(layoutInflater, binding.cajonVistas, false)
-            fila.cajonItemIcono.setImageResource(icono)
-            fila.cajonItemTexto.text = etiqueta
-            fila.root.setOnClickListener { cambiarVista(vista) }
+            fila.cajonItemIcono.setImageResource(filaVista.icono)
+            val numero = filaVista.numero
+            if (numero == null) {
+                fila.cajonItemNumero.visibility = android.view.View.GONE
+            } else {
+                fila.cajonItemNumero.text = numero
+                fila.cajonItemNumero.visibility = android.view.View.VISIBLE
+            }
+            fila.cajonItemTexto.text = filaVista.etiqueta
+            fila.root.setOnClickListener { cambiarVista(filaVista.vista) }
             binding.cajonVistas.addView(fila.root)
-            filasVistas.add(vista to fila)
+            filasVistas.add(filaVista.vista to fila)
         }
         resaltarVistaDelCajon()
         binding.itemBuscar.setOnClickListener {

@@ -133,6 +133,8 @@ class WeekFragment : Fragment(), WeeklyCalendar {
     private var allDayRows = ArrayList<HashSet<Int>>()
     private var allDayEventToRow = LinkedHashMap<Event, Int>()
     private var currEvents = ArrayList<Event>()
+    // La rejilla se coloca en su hora una sola vez por fragmento, para no saltar cuando se recargan eventos.
+    private var posicionadoEnHora = false
     private var dayColumns = ArrayList<RelativeLayout>()
     private var calendarColors = LongSparseArray<Int>()
     private var eventTimeRanges = LinkedHashMap<String, LinkedHashMap<Long, EventWeeklyView>>()
@@ -243,10 +245,9 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                     fullHeight - res.getDimension(org.fossify.commons.R.dimen.one_dp).toInt()
             }
 
-            // Abre en la medianoche: la ventana visible es de la 1 a. m. a las 12 p.m.
-            // La tarde y la noche siguen ahi, bajando con scroll.
-            val initialScrollY = 0
-            updateScrollY(max(listener?.getCurrScrollY() ?: 0, initialScrollY))
+            // Abre en la hora del primer evento del dia visible; si ese dia no tiene eventos,
+            // en la hora actual. Antes abria siempre en la medianoche y se veia la 1 a. m. arriba.
+            updateScrollY(max(listener?.getCurrScrollY() ?: 0, alturaInicial()))
         }
 
         wasFragmentInit = true
@@ -290,9 +291,14 @@ class WeekFragment : Fragment(), WeeklyCalendar {
             val fullFragmentHeight =
                 (listener?.getFullFragmentHeight() ?: 0) - binding.weekTopHolder.height
             if (scrollView.height < fullFragmentHeight) {
-                config.weeklyViewItemHeightMultiplier = fullFragmentHeight / 24 / defaultRowHeight
-                updateViewScale()
-                listener?.updateRowHeight(rowHeight.toInt())
+                // El alto de la hora de Proton son 60dp y no baja de ahi: el ajuste a la pantalla
+                // solo puede agrandar. Antes guardaba 0,41 y dejaba la hora en 24dp.
+                val factor = max(1f, fullFragmentHeight / 24f / defaultRowHeight)
+                if (Math.abs(config.weeklyViewItemHeightMultiplier - factor) > 0.01f) {
+                    config.weeklyViewItemHeightMultiplier = factor
+                    updateViewScale()
+                    listener?.updateRowHeight(rowHeight.toInt())
+                }
             }
         }
     }
@@ -662,6 +668,13 @@ class WeekFragment : Fragment(), WeeklyCalendar {
 
                 currEvents = sorted
                 addEvents(sorted)
+
+                // Ya estan los eventos: si la rejilla abrio antes de tenerlos, se coloca ahora
+                // en la hora del primer evento. Solo una vez por fragmento.
+                if (!posicionadoEnHora && scrollView.height > 0) {
+                    posicionadoEnHora = true
+                    updateScrollY(alturaInicial())
+                }
             }
         }
     }
@@ -1158,6 +1171,22 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                 }
             }
         }
+    }
+
+    /**
+     * Hora a la que abre la rejilla: la del primer evento con hora del dia visible, o la hora
+     * actual si ese dia no tiene ninguno. Los eventos de todo el dia no cuentan para esto.
+     */
+    private fun alturaInicial(): Int {
+        val primerEvento = currEvents
+            .filter { !it.getIsAllDay() }
+            .minByOrNull { it.startTS }
+        val hora = if (primerEvento != null) {
+            Formatter.getDateTimeFromTS(primerEvento.startTS).hourOfDay
+        } else {
+            DateTime().hourOfDay
+        }
+        return (hora * rowHeight).toInt()
     }
 
     fun updateScrollY(y: Int) {
