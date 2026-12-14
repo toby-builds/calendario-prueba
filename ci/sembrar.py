@@ -160,7 +160,7 @@ cols = columnas('events')
 print("events:", [c[0] for c in cols])
 ahora = int(time.time())
 inicio = ahora
-fin = ahora + 2 * 3600 * 1000
+fin = ahora + 2 * 3600
 
 # Para las capturas de la auditoria: con SEMBRAR_LIMITE=2 se siembran solo los dos primeros
 # eventos, que es lo que de verdad va a tener un dia normal.
@@ -180,7 +180,7 @@ for numero, partido in enumerate(EVENTOS, start=1):
         'is_all_day': 0, 'flags': 0,
         'event_type': categoria_de(partido.get("calendario"), categoria),
         'type': 0, 'status': 0,
-        'availability': 0, 'access_level': 0, 'dirty': 0, 'server_id': 0,
+        'availability': 0, 'access_level': 0, 'dirty': 0, 'server_id': '',
         'last_updated': ahora, 'created_at': ahora, 'parent_id': 0,
         'repeat_interval': 0, 'repeat_limit': 0, 'repeat_rule': '',
         'repetition_exceptions': '', 'attendees': '', 'import_id': '',
