@@ -1608,6 +1608,9 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                 .addToBackStack(null)
                 .commit()
             supportFragmentManager.executePendingTransactions()
+            // En la vista del dia el boton de abajo se queda: ahi no crea, lleva a hoy.
+            // Esta era la unica de las tres puertas que no lo volvia a mostrar.
+            binding.calendarFab.beVisible()
             showBackNavigationArrow()
         } catch (e: Exception) {
         }
