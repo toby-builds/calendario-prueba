@@ -838,12 +838,9 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                         if (chip != null) {
                             // Un solo contador por grupo, en el primer carril: si los dos eventos
                             // ya se ven lado a lado, no hace falta repetir el numero en cada uno.
-                            val otros = currentEventWeeklyView.solapados
-                            chip.beVisibleIf(otros > 0 && currentEventWeeklyView.slot == 1)
-                            if (otros > 0) {
-                                chip.text = "+$otros"
-                                chip.setTextColor(backgroundColor)
-                            }
+                            // El contador de solapes no se pinta en la Semana: con dos carriles
+                            // el bloque es tan estrecho que el "+1" solo estorba.
+                            chip.beGone()
                         }
                         if (event.isTask()) {
                             weekEventTaskImage.applyColorFilter(textColor)
@@ -886,6 +883,14 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                             if (root.x + width > anchoColumna) {
                                 root.x = (anchoColumna.toFloat() - width).coerceAtLeast(0f)
                             }
+
+                            // Si en el ancho del bloque no caben cinco letras utiles, no se pinta
+                            // texto: un "Fie..." no informa de nada. Se queda solo el color.
+                            val anchoTexto = width - (3 * density) // 2 dp de relleno izquierdo y 1 de derecho
+                            val cincoLetras = weekEventLabel.paint.measureText(
+                                event.title.take(5).ifBlank { "MMMMM" }
+                            )
+                            weekEventLabel.beVisibleIf(anchoTexto >= cincoLetras)
                         }
 
                         root.setOnClickListener {
