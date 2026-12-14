@@ -200,13 +200,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
         config.initializeHolidayManagementNotice(org.fossify.calendar.BuildConfig.VERSION_CODE)
         checkWhatsNewDialog()
-        // Defecto 2: en la agenda del mes sobra uno de los dos "+". Se queda el de la barra.
-        // Defecto 2: en la agenda del mes sobra uno de los dos "+". Se queda el de la barra.
-        // Ojo: la agenda del mes es MONTHLY_VIEW (1); MONTHLY_DAILY_VIEW (7) es mes + lista.
-        binding.calendarFab.beVisibleIf(
-            config.storedView != YEARLY_VIEW && config.storedView != WEEKLY_VIEW &&
-                config.storedView != MONTHLY_VIEW && config.storedView != MONTHLY_DAILY_VIEW
-        )
+        mostrarFlotante(config.storedView)
         binding.calendarFab.setOnClickListener {
             if (config.allowCreatingTasks) {
                 if (binding.fabExtendedOverlay.isVisible()) {
@@ -449,6 +443,18 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         aplicarBarraDia()
     }
 
+    /**
+     * Defecto 2: en la agenda del mes sobra uno de los dos "+". Se queda el de la barra.
+     * Se esconde en las dos vistas de mes (MONTHLY_VIEW y MONTHLY_DAILY_VIEW), en el ano y
+     * en la semana. En la vista del dia NO: ahi el boton de abajo lleva a hoy.
+     */
+    private fun mostrarFlotante(vista: Int) {
+        binding.calendarFab.beVisibleIf(
+            vista != YEARLY_VIEW && vista != WEEKLY_VIEW &&
+                vista != MONTHLY_VIEW && vista != MONTHLY_DAILY_VIEW
+        )
+    }
+
     // En la vista del día la caja grande de buscar sobra: se deja solo la fila de iconos,
     // y la búsqueda se abre con la lupa de esa fila.
     private fun aplicarBarraDia() {
@@ -456,7 +462,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         val esDia = config.storedView == DAILY_VIEW
         // En la agenda del mes el "+" de la barra ya crea un evento: el flotante sobra y
         // duplica el boton. En la vista del dia se queda, porque ahi no crea: lleva a hoy.
-        binding.calendarFab.beVisibleIf(config.storedView != MONTHLY_DAILY_VIEW)
+        mostrarFlotante(config.storedView)
         val ocultarCaja = esDia && !binding.mainMenu.isSearchOpen
         // En la vista del día la barra toma el mismo color que el cuerpo, sin cambio de tono.
         // El boton de crear de abajo va en el rojo de acento de la app cuando es la vista del dia.
@@ -1227,9 +1233,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     }
 
     private fun updateView(view: Int) {
-        binding.calendarFab.beVisibleIf(
-            view != YEARLY_VIEW && view != WEEKLY_VIEW && view != MONTHLY_VIEW && view != MONTHLY_DAILY_VIEW
-        )
+        mostrarFlotante(view)
         val dateCode = getDateCodeToDisplay(view)
         config.storedView = view
         checkSwipeRefreshAvailability()
