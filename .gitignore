@@ -16,3 +16,5 @@ keystore.properties
 
 # Estado local de wrangler (cuenta de Cloudflare)
 .wrangler/
+__pycache__/
+*.pyc
