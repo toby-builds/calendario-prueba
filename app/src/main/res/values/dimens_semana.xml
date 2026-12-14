@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Medidas de la vista Semana, calcadas del codigo de Proton Calendar 2.29.0 (versionCode 332,
+  commit 61f983b del 24-09-2025, github.com/ProtonMail/android-calendar). Cada valor lleva al lado
+  el archivo:linea del que sale. Los nombres son en espanol para que se lean con el resto de la app.
+  Las que dependen de un texto (ancho de la columna de horas) van calculadas con el comentario.
+-->
+<resources>
+
+    <!-- app/src/main/res/layout/fragment_base.xml:40 -> ?attr/actionBarSize (56 dp por defecto de Material) -->
+    <dimen name="semana_barra_alto">56dp</dimen>
+
+    <!-- Tira del mini calendario, colapsada a la fila de iniciales.
+         Alto = 8 (calendar_item_day_vertical_spacing, values/dimens.xml:18)
+              + 24 (calendar_item_header_height, values/dimens.xml:20)
+              + 1 (calendar_slider_height, values/dimens.xml:28) = 33 dp -->
+    <dimen name="semana_tira_margen_sup">8dp</dimen>
+    <dimen name="semana_tira_alto">24dp</dimen>
+    <!-- Alineada a las columnas de la semana: la fila empieza donde acaba la columna de horas
+         y no lleva margen derecho. (En Proton la fila lleva 46/16 dp porque es la cabecera del
+         mini calendario: MonthFragment.kt:621-629. Aqui va alineada, decision de Toby.) -->
+    <dimen name="semana_tira_margen_izq">62.98dp</dimen>
+    <dimen name="semana_tira_margen_der">0dp</dimen>
+
+    <!-- Columna de horas: 42,98 dp del texto "12 a. m." a 12 sp + 2 x 10 dp de padding
+         (ViewState.kt:566-568, TimeColumnRenderer.kt:95-112, fragment_month.xml:138) -->
+    <dimen name="semana_columna_hora_ancho">62.98dp</dimen>
+    <!-- app:timeColumnPadding, fragment_month.xml:138 -->
+    <dimen name="semana_columna_hora_padding">10dp</dimen>
+    <!-- app:timeColumnTextSize, fragment_month.xml:141 -->
+    <dimen name="semana_hora_texto">12sp</dimen>
+
+    <!-- app:hourHeight por defecto, R.dimen.default_week_view_hour_height (values/dimens.xml:145) -->
+    <dimen name="semana_fila_alto">60dp</dimen>
+    <!-- Cabecera: 12 + alto(12sp)=14 + 2 + alto(16sp)=19 + 6 + 6 + linea 1 = 60 dp
+         (fragment_month.xml:104,111,115,118,119; ViewState.kt:529-550; HeaderRenderer.kt:96-106) -->
+    <dimen name="semana_cabecera_alto">60dp</dimen>
+    <!-- app:headerPadding, fragment_month.xml:104 -->
+    <dimen name="semana_cabecera_padding">12dp</dimen>
+    <!-- app:headerTextSize, fragment_month.xml:111 (la letra del dia, en sans-serif-medium) -->
+    <dimen name="semana_dia_letra">12sp</dimen>
+    <!-- app:dateHeaderTextSize, fragment_month.xml:115 -->
+    <dimen name="semana_dia_numero">16sp</dimen>
+    <!-- app:headerTodaySquare*, fragment_month.xml:116-119 -->
+    <dimen name="semana_cuadro_hoy">24dp</dimen>
+    <dimen name="semana_cuadro_hoy_trazo">1.5dp</dimen>
+    <dimen name="semana_cuadro_hoy_radio">5dp</dimen>
+    <dimen name="semana_cuadro_hoy_margen">2dp</dimen>
+
+    <!-- app:timeColumnSeparatorStrokeWidth, fragment_month.xml:139 -->
+    <dimen name="semana_linea">1dp</dimen>
+    <!-- app:columnGap, fragment_month.xml:96 -->
+    <dimen name="semana_gap_columna">2dp</dimen>
+
+    <!-- Tarjeta de evento: fragment_month.xml:97-101 y :145 -->
+    <dimen name="semana_evento_radio">4dp</dimen>
+    <dimen name="semana_evento_franja">3dp</dimen>
+    <dimen name="semana_evento_margen_v">2dp</dimen>
+    <dimen name="semana_evento_pad_h">4dp</dimen>
+    <dimen name="semana_evento_pad_v">5dp</dimen>
+    <dimen name="semana_evento_texto">12sp</dimen>
+    <!-- app:overlappingEventGap, fragment_month.xml:132 -->
+    <dimen name="semana_evento_gap">1dp</dimen>
+
+    <!-- Linea del ahora: fragment_month.xml:129-130 -->
+    <dimen name="semana_ahora_grosor">2dp</dimen>
+    <dimen name="semana_ahora_punto">5dp</dimen>
+
+    <!-- Cuadro del numero de semana: fragment_month.xml:150,155,156 -->
+    <dimen name="semana_numero_semana">24dp</dimen>
+    <dimen name="semana_numero_semana_radio">3dp</dimen>
+    <dimen name="semana_numero_semana_texto">10sp</dimen>
+
+</resources>
