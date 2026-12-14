@@ -23,7 +23,10 @@ class WeeklyViewGrid(context: Context, attrs: AttributeSet, defStyle: Int) : Vie
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val rowHeight = context.getWeeklyViewItemHeight()
-        for (i in 0 until ROWS_CNT) {
+        // La raya de arriba no se pinta: esa la pone la cabecera. Proton dibuja UNA sola linea
+        // bajo los numeros de dia (HeaderRenderer.kt:610-611 de su codigo); aqui salian tres
+        // (la cabecera, la fila de letras y esta).
+        for (i in 1 until ROWS_CNT) {
             val y = rowHeight * i.toFloat() - i / 2
             canvas.drawLine(0f, y, width.toFloat(), y, paint)
         }

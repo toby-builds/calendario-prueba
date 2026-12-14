@@ -107,14 +107,32 @@ class RejillaDia @JvmOverloads constructor(
         invalidate()
     }
 
-    /** Deja exactamente [horas] horas visibles en el alto disponible. */
+    /**
+     * Deja exactamente [horas] horas visibles en el alto disponible.
+     *
+     * El alto se fija tambien en los layoutParams, no solo con requestLayout(): cuando el ajuste
+     * se pide dentro de un pase de medida, el requestLayout se pierde y la rejilla se quedaba con
+     * el alto de una medida anterior (523dp medidos frente a 1323dp dibujados). El lienzo se
+     * recortaba a la hora 10, dejaba el hueco de abajo y el ScrollView no tenia nada que desplazar,
+     * por eso el dia abria siempre en la 1. Con el alto explicito, lienzo y dibujo miden lo mismo.
+     */
     fun ajustarA(horas: Int, alturaDisponiblePx: Int) {
         if (alturaDisponiblePx > 0 && horas > 0) {
             filaHora = alturaDisponiblePx.toFloat() / horas
+            val alto = altoDeLaRejilla()
+            val params = layoutParams
+            if (params != null && params.height != alto) {
+                params.height = alto
+                layoutParams = params
+            }
             requestLayout()
             invalidate()
         }
     }
+
+    /** Alto del lienzo: el margen de arriba mas las 23 horas dibujadas (la medianoche no va). */
+    private fun altoDeLaRejilla(): Int =
+        (margenSuperior + filaHora * 23).roundToInt() + (6 * densidad).roundToInt()
 
     fun altoDeUnaHora(): Float = filaHora
 
@@ -174,8 +192,7 @@ class RejillaDia @JvmOverloads constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val ancho = MeasureSpec.getSize(widthMeasureSpec)
         margenIzquierdo = ancho * 0.17f
-        val alto = (margenSuperior + filaHora * 23).roundToInt() + (6 * densidad).roundToInt()
-        setMeasuredDimension(ancho, alto)
+        setMeasuredDimension(ancho, altoDeLaRejilla())
     }
 
     override fun onDraw(canvas: Canvas) {
