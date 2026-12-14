@@ -8,7 +8,8 @@
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/event_coordinator"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/event_nested_scrollview"
@@ -264,7 +265,7 @@
                     android:paddingBottom="6dp"
                     android:text="@string/editar_texto_cerrado"
                     android:textColor="@color/texto_apagado"
-                    android:textSize="13sp"
+                    android:textSize="14.5sp"
                     android:visibility="gone" />
 
                 <org.fossify.commons.views.MyEditText

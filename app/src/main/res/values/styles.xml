@@ -3,6 +3,12 @@
 
     <style name="AppTheme" parent="AppTheme.Base" />
 
+    <!-- Solo para el dialogo del selector de hora: el "a. m." y el "p. m." se pintaban en
+         rojo oscuro sobre la caja roja y no se leian. No se aplica a ninguna otra pantalla. -->
+    <style name="RelojConContraste" parent="ThemeOverlay.Material3.MaterialTimePicker">
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+
     <style name="DayView">
         <item name="android:gravity">center</item>
         <item name="android:textSize">@dimen/day_text_size</item>
