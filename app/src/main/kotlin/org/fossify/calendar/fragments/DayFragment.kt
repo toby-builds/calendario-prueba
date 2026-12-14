@@ -19,6 +19,7 @@ import org.fossify.calendar.extensions.eventsHelper
 import org.fossify.calendar.extensions.getViewBitmap
 import org.fossify.calendar.extensions.paletaDia
 import org.fossify.calendar.extensions.printBitmap
+import androidx.core.view.doOnLayout
 import org.fossify.calendar.helpers.*
 import org.fossify.calendar.interfaces.NavigationListener
 import org.fossify.calendar.models.Event
@@ -208,16 +209,21 @@ class DayFragment : Fragment() {
                     putExtra(org.fossify.calendar.helpers.NEW_EVENT_SET_HOUR_DURATION, 1)
                 })
             }
-            // Nueve horas en la primera pantalla y, al abrir, en la hora actual.
+            // Once horas en la primera pantalla y, al abrir, en la hora del primer evento del dia;
+            // si el dia no tiene eventos, en la hora actual.
             val irAlAhora = {
                 val alto = binding.dayGridScroll.height
                 if (alto > 0) {
                     // Diez horas por pantalla: medido en el Google de su telefono, la fila de hora ocupa 7,8% del alto.
                     binding.dayGrid.ajustarA(11, alto)
-                    val ahora = org.joda.time.DateTime()
                     // Hora entera, no fraccionada: con los minutos dentro la primera fila
                     // salia partida y arriba se veia "p. m." sin el numero.
-                    val horaActual = ahora.hourOfDay.toFloat()
+                    val primerEvento = events.filter { !it.getIsAllDay() }.minByOrNull { it.startTS }
+                    val horaActual = if (primerEvento != null) {
+                        org.fossify.calendar.helpers.Formatter.getDateTimeFromTS(primerEvento.startTS).hourOfDay.toFloat()
+                    } else {
+                        org.joda.time.DateTime().hourOfDay.toFloat()
+                    }
                     // La etiqueta de la hora va centrada sobre su linea: sin este medio
                     // renglon la primera fila queda partida y arriba se ve "p. m." suelto.
                     val medioRenglon = 9f * resources.displayMetrics.density
@@ -239,6 +245,9 @@ class DayFragment : Fragment() {
                 }
             }
             binding.dayGridScroll.post(reintento)
+            // Los reintentos se pueden quedar cortos si el fragmento aun no esta medido (ViewPager):
+            // en cuanto la vista tenga alto de verdad, se coloca otra vez.
+            binding.dayGridScroll.doOnLayout { irAlAhora() }
             return
         }
 

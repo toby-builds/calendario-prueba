@@ -68,6 +68,9 @@ jobs:
 
   # Las capturas salen del APK ya compilado, instalado en un emulador acelerado por KVM
   # con Android 14. No es dibujo sin telefono: es la app de verdad, abierta y recorrida.
+  # Se capturan cuatro pantallas por tema: el cajon (los iconos de las vistas), Mes, Semana
+  # y Dia. Antes de cada captura, ci/vista.py demuestra con el volcado de UI que la pantalla
+  # es la pedida; si no lo consigue, no se captura esa vista y queda FALLO-... en su lugar.
   capturas:
     needs: build
     runs-on: ubuntu-latest
@@ -138,36 +141,46 @@ jobs:
           adb shell run-as "$PACKAGE" rm -f databases/events.db-wal databases/events.db-shm
           adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
 
-          # Dejar la app en Semana y DEMOSTRARLO con el volcado antes de capturar.
-          # ci/semana.py busca el boton del cajon por id, la opcion por texto anclado y
-          # solo sale con 0 si el volcado tiene las siete etiquetas de dia. Si no, no se captura.
-          abrir_semana() {
+          # Una pantalla: se abre la app, ci/vista.py la deja en la vista pedida y lo demuestra
+          # con el volcado, y solo entonces se captura. Si no lo consigue, queda FALLO-... y se
+          # apunta en fallos.txt; el resto de las vistas se capturan igual.
+          capturar() {  # $1 = mes|semana|dia|cajon, $2 = claro|oscuro
+            local modo="$1" tema="$2"
+            local nombre
+            nombre="$(echo "$modo" | tr 'a-z' 'A-Z')-$tema.png"
             adb shell am start -W -n "$LAUNCHER" >/dev/null 2>&1 || true
-            sleep 8
-            python3 ci/semana.py evidencia
-            cp evidencia/semana-intento1.xml "evidencia/ui-$1.xml" 2>/dev/null || true
+            sleep 6
+            if python3 ci/vista.py "$modo" evidencia "$tema"; then
+              adb exec-out screencap -p > "evidencia/$nombre"
+              echo "capturada $nombre" | tee -a evidencia/capturas.txt
+            else
+              echo "SIN CONFIRMAR: $modo $tema" | tee -a evidencia/fallos.txt
+              adb exec-out screencap -p > "evidencia/FALLO-$modo-$tema.png"
+            fi
           }
 
-          # Claro
-          adb shell cmd uimode night no || true
-          abrir_semana claro
-          adb exec-out screencap -p > evidencia/SEMANA-claro.png
-
-          # Oscuro: mismo APK, mismo telefono, solo cambia el tema del sistema.
-          adb shell cmd uimode night yes || true
-          adb shell am force-stop "$PACKAGE"
-          sleep 2
-          abrir_semana oscuro
-          adb exec-out screencap -p > evidencia/SEMANA-oscuro.png
+          for tema in claro oscuro; do
+            if [ "$tema" = claro ]; then
+              adb shell cmd uimode night no || true
+            else
+              adb shell cmd uimode night yes || true
+            fi
+            adb shell am force-stop "$PACKAGE"
+            sleep 2
+            capturar cajon  "$tema"
+            capturar mes    "$tema"
+            capturar semana "$tema"
+            capturar dia    "$tema"
+          done
 
           # Medidas reales de la pantalla, para comparar con el calco sin adivinar.
           adb shell wm size | tee evidencia/pantalla.txt
           adb shell wm density | tee -a evidencia/pantalla.txt
           adb logcat -d -b crash > evidencia/crash.txt || true
-          echo 'Capturas de la Semana listas'
+          echo 'Capturas de cajon, Mes, Semana y Dia listas'
           CI_CHECK
 
-      - name: Capturar la Semana en el emulador
+      - name: Capturar cajon, Mes, Semana y Dia en el emulador
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 34
@@ -184,6 +197,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: capturas-semana
+          name: capturas-vistas
           path: evidencia/
           if-no-files-found: warn
