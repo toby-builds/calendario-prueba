@@ -74,38 +74,30 @@ jobs:
           adb push /tmp/events.db /data/local/tmp/events.db >/dev/null
           adb shell run-as "$PACKAGE" rm -f databases/events.db-wal databases/events.db-shm
           adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
-          adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque2.txt || true
-          sleep 12
-          adb shell dumpsys activity activities | grep -E 'topResumedActivity' | tee evidencia/actividad.txt || true
-          adb exec-out screencap -p > evidencia/a1-agenda-mes.png
-          # Vista del dia: la casilla del 13 (hoy) y el boton de la barra.
-          python3 ci/tocar_xy.py 1000 700 || true
-          sleep 4
-          adb exec-out screencap -p > evidencia/a2-dia-casilla.png
-          python3 ci/tocar_xy.py 1003 170 || true
-          sleep 4
-          adb exec-out screencap -p > evidencia/a3-dia-boton.png
-          # La ficha: tocar el chip del evento.
-          python3 ci/tocar_xy.py 1000 700 || true
-          sleep 5
-          adb exec-out screencap -p > evidencia/a4-ficha.png
-          python3 ci/tocar_xy.py 1015 152 || true
-          sleep 3
-          adb exec-out screencap -p > evidencia/a5-ficha-panel.png
-          adb shell input keyevent 4 || true
-          sleep 2
-          adb shell input keyevent 4 || true
-          sleep 3
-          adb exec-out screencap -p > evidencia/a6-vuelta.png
-          # Una ficha mas, la del pago, por si la primera no abrio.
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id 333 2>&1 | tee evidencia/arranque3.txt || true
-          sleep 7
-          adb exec-out screencap -p > evidencia/a7-ficha-pago.png
-          adb shell input keyevent 4 || true
-          sleep 2
-          adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
+          # La ficha de arriba abajo: es lo que falta por auditar.
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id 333 2>&1 | tee evidencia/ficha.txt || true
           sleep 8
-          adb exec-out screencap -p > evidencia/a8-agenda-final.png
+          adb exec-out screencap -p > evidencia/f1-ficha-arriba.png
+          adb shell input swipe 540 1900 540 900 400
+          sleep 3
+          adb exec-out screencap -p > evidencia/f2-ficha-medio.png
+          adb shell input swipe 540 1900 540 900 400
+          sleep 3
+          adb exec-out screencap -p > evidencia/f3-ficha-abajo.png
+          adb shell input swipe 540 1900 540 900 400
+          sleep 3
+          adb exec-out screencap -p > evidencia/f4-ficha-fondo.png
+          # El selector de color.
+          python3 ci/tocar_xy.py 989 2082 || true
+          sleep 4
+          adb exec-out screencap -p > evidencia/f5-color.png
+          adb shell input keyevent 4 || true
+          sleep 2
+          # "Editar texto" desplegado.
+          python3 ci/tocar_xy.py 900 2020 || true
+          sleep 4
+          adb exec-out screencap -p > evidencia/f6-editar-texto.png
+          adb logcat -d -b crash > evidencia/crash.txt || true
           adb logcat -d -b crash > evidencia/crash.txt || true
           echo 'Capturas listas'
           CI_CHECK
