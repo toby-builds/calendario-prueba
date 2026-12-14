@@ -167,6 +167,9 @@ fin = ahora + 2 * 3600 * 1000
 limite = int(os.environ.get("SEMBRAR_LIMITE", "0") or 0)
 if limite > 0:
     EVENTOS = EVENTOS[:limite]
+cuales = os.environ.get("SEMBRAR_CUALES", "").strip()
+if cuales:
+    EVENTOS = [EVENTOS[int(i) - 1] for i in cuales.split(",") if i.strip().isdigit()]
 
 for numero, partido in enumerate(EVENTOS, start=1):
     valores = {
