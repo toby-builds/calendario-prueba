@@ -69,8 +69,9 @@ object Escenas {
     }
 
     /**
-     * Escena que se debe pintar, en este orden: la propia del evento (si es una foto de verdad),
-     * el estadio donde se juega segun el lugar, el del club de la tabla, y si no la categoria.
+     * Escena que se debe pintar, en este orden: el estadio donde se juega segun el LUGAR,
+     * la escena propia del evento, y si no la ilustracion de la categoria. Ya no se elige por
+     * club: adivinar el estadio del equipo cuando el partido es en otra cancha daba fichas falsas.
      *
      * "estadio_neutro" no cuenta como escena propia: es el relleno con el que vienen muchos
      * partidos, y si se acepta se queda la foto generica aunque el lugar diga La Bombonera.
@@ -107,10 +108,6 @@ object Escenas {
         if (pedida.isNotBlank() && idDe(context, pedida) == 0) {
             android.util.Log.w("Escenas", "escena sin archivo: $escena")
         }
-        val delEquipo = escenaDeEquipo(context, tituloEvento)
-        if (delEquipo.isNotBlank()) {
-            return delEquipo
-        }
         val base = porTituloDeCalendario(tituloCalendario)
         return if (base == "estadio_neutro") estadioPara(tituloEvento) else base
     }
@@ -137,31 +134,6 @@ object Escenas {
             ) {
                 elegida = equipo.escena
                 largo = estadio.length
-            }
-        }
-        return elegida
-    }
-
-    /**
-     * Foto del estadio segun el club que va en el titulo del evento, buscando en la tabla de
-     * equipos. Gana el nombre mas largo que coincida ("Real Madrid" antes que "Madrid") y solo
-     * si esa foto esta empaquetada; si no, se sigue con la regla de la categoria.
-     */
-    private fun escenaDeEquipo(context: Context, titulo: String): String {
-        if (titulo.isBlank()) {
-            return ""
-        }
-        val limpio = sinTildes(titulo)
-        var elegida = ""
-        var largo = 0
-        for (equipo in Equipos.todos) {
-            if (equipo.escena.isBlank() || equipo.escena == "estadio_neutro") {
-                continue
-            }
-            val nombre = sinTildes(equipo.nombre)
-            if (nombre.length > largo && limpio.contains(nombre) && idDe(context, equipo.escena) != 0) {
-                elegida = equipo.escena
-                largo = nombre.length
             }
         }
         return elegida
