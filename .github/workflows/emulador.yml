@@ -79,36 +79,34 @@ jobs:
           # Verificacion de los once arreglos, uno por uno.
           adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque2.txt || true
           sleep 14
-          # 1 y 2: agenda del mes (el chip con nombre y un solo "+").
+          # 1 y 2: agenda del mes (chip con nombre y un solo "+").
           adb exec-out screencap -p > evidencia/v1-mes.png
-          # Vista del dia, con la rejilla limpia: dos eventos de dos horas.
+          # 4, 5 y 6: vista del dia, rejilla limpia con dos eventos de dos horas.
           python3 ci/tocar_xy.py 1000 700 || true
           sleep 7
           adb exec-out screencap -p > evidencia/v2-dia.png
           # 9, 11 y 12: ficha del evento, tocando la tarjeta.
-          python3 ci/tocar_xy.py 400 1900 || true
+          python3 ci/tocar_xy.py 350 1655 || true
           sleep 7
           adb exec-out screencap -p > evidencia/v3-ficha.png
-          adb shell input swipe 540 1800 540 1100 400 || true
+          adb shell input swipe 540 1800 540 1100 600 || true
           sleep 4
           adb exec-out screencap -p > evidencia/v3b-ficha-abajo.png
           adb shell input keyevent 4 || true
           sleep 4
-          # 3, 5 y 6: la vista del dia otra vez, ahora bajando hasta el final.
-          adb shell input swipe 540 1800 540 900 400 || true
+          # 3: la vista del dia bajando hasta el final de la rejilla.
+          adb shell input swipe 100 1900 100 700 600 || true
           sleep 4
           adb exec-out screencap -p > evidencia/v2b-dia-abajo.png
-          adb shell input keyevent 4 || true
-          sleep 4
-          # 7: formulario de evento nuevo, el que abre el "+" flotante.
-          python3 ci/tocar_id.py calendar_fab || python3 ci/tocar_xy.py 962 2158
-          sleep 8
+          # 7: formulario de evento nuevo, tocando un hueco vacio de la rejilla.
+          python3 ci/tocar_xy.py 800 1000 || true
+          sleep 9
           adb exec-out screencap -p > evidencia/v4-formulario.png
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-formulario.xml || true
           # 8: selector de hora, tocando la hora de inicio del formulario.
-          python3 ci/tocar_id.py event_start_time || python3 ci/tocar_xy.py 300 1450
-          sleep 8
+          python3 ci/tocar_id.py event_start_time || python3 ci/tocar_xy.py 906 665
+          sleep 9
           adb exec-out screencap -p > evidencia/v5-reloj.png
           adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui5.xml > evidencia/ui5-reloj.xml || true

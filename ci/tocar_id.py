@@ -1,4 +1,4 @@
-import re, subprocess, sys
+import re, subprocess, sys, time
 
 # Toca una vista por su id, buscando su recuadro en el volcado del activity de arriba.
 # Si no encuentra el recuadro, lo intenta con el volcado de uiautomator. Si tampoco,
@@ -25,8 +25,14 @@ def buscar_en_dumpsys():
 
 
 def buscar_en_uiautomator():
-    correr("adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml")
-    volcado = correr("adb", "shell", "cat", "/sdcard/ui.xml")
+    volcado = ""
+    for _ in range(4):
+        correr("adb", "shell", "rm", "-f", "/sdcard/ui.xml")
+        correr("adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        volcado = correr("adb", "shell", "cat", "/sdcard/ui.xml")
+        if "bounds" in volcado:
+            break
+        time.sleep(2)
     for m in re.finditer(r'resource-id="[^"]*:id/' + re.escape(objetivo) + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', volcado):
         l, t, r, b = (int(v) for v in m.groups())
         if r > l and b > t:
@@ -38,14 +44,14 @@ def buscar_en_uiautomator():
     return None
 
 
-punto = buscar_en_dumpsys()
+punto = buscar_en_uiautomator()
 if punto:
-    print(f"{objetivo}: recuadro del volcado del activity -> {punto}")
+    print(f"{objetivo}: recuadro de uiautomator -> {punto}")
 else:
-    print(f"{objetivo}: no salio en el volcado del activity, pruebo uiautomator")
-    punto = buscar_en_uiautomator()
+    print(f"{objetivo}: no salio en uiautomator, pruebo el volcado del activity")
+    punto = buscar_en_dumpsys()
     if punto:
-        print(f"{objetivo}: recuadro de uiautomator -> {punto}")
+        print(f"{objetivo}: recuadro del volcado del activity -> {punto}")
 
 if not punto:
     print(f"{objetivo}: sin recuadro, no toco")
