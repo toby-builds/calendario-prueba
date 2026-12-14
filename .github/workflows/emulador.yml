@@ -92,8 +92,8 @@ jobs:
           sleep 3
           adb exec-out screencap -p > evidencia/02d-panel-recogido.png
           # La otra ficha, la del partido: dos horas, cada una con su pais.
-          # Las siete fichas sembradas, de la ultima a la primera: una captura de cada una.
-          ids=$(python3 -c "import sqlite3;print(' '.join(str(r[0]) for r in sqlite3.connect('/tmp/events.db').execute('select id from events order by id desc limit 7')))")
+          # Las ocho fichas sembradas, de la ultima a la primera: una captura de cada una.
+          ids=$(python3 -c "import sqlite3;print(' '.join(str(r[0]) for r in sqlite3.connect('/tmp/events.db').execute('select id from events order by id desc limit 8')))")
           echo "fichas $ids" | tee -a evidencia/siembra.txt
           n=1
           for eid in $ids; do

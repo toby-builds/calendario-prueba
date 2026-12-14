@@ -137,7 +137,24 @@ EVENTOS = [
             "🕒 5:00 p. m. (Caracas)"
         ),
     },
+    {
+        # La prueba del arreglo de estadios: el lugar viene escrito distinto que en la tabla
+        # ("Centenario, Armenia" frente a "Centenario de Armenia") y la escena del evento es la
+        # neutra, asi que la unica forma de que salga el estadio es reconocer el lugar.
+        "titulo": "⚽ 🇨🇴 Fútbol · Deportes Quindío vs Tigres · 🏆 Torneo BetPlay F5",
+        "lugar": "🏟️ Centenario, Armenia",
+        "escena": "estadio_neutro",
+        "calendario": "futbol",
+        "descripcion": (
+            "🏆 Torneo BetPlay DIMAYOR II-2026 · Fecha 5\n"
+            "⚽ 🟢⚪ Deportes Quindío vs 🟡⚫ Tigres\n"
+            "🟨 Árbitro: José Bautista (Colombia)\n"
+            "🕒 8:00 p. m. (hora oficial, Colombia UTC-5)\n"
+            "🕒 9:00 p. m. (Caracas)"
+        ),
+    },
 ]
+
 cols = columnas('events')
 print("events:", [c[0] for c in cols])
 ahora = int(time.time())
