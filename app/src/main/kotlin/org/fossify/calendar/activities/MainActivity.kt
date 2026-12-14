@@ -462,7 +462,9 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         val esDia = config.storedView == DAILY_VIEW
         // En la agenda del mes el "+" de la barra ya crea un evento: el flotante sobra y
         // duplica el boton. En la vista del dia se queda, porque ahi no crea: lleva a hoy.
-        mostrarFlotante(config.storedView)
+        // Ojo: al abrir el dia desde el mes, storedView sigue siendo el del mes.
+        // Manda la pantalla que se esta viendo, no la vista guardada.
+        mostrarFlotante(getCurrentFragment()?.viewType ?: config.storedView)
         val ocultarCaja = esDia && !binding.mainMenu.isSearchOpen
         // En la vista del día la barra toma el mismo color que el cuerpo, sin cambio de tono.
         // El boton de crear de abajo va en el rojo de acento de la app cuando es la vista del dia.
