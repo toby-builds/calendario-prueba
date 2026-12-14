@@ -123,8 +123,21 @@ EVENTOS = [
             "🕒 7:00 p. m. (Caracas)"
         ),
     },
+    {
+        # El caso que Toby vio cortado en su telefono: los dos nombres son largos.
+        "titulo": "⚽ 🇨🇴 Fútbol · Boca Juniors de Cali vs Independiente Valle del Cauca · 🏆 Liga BetPlay F19",
+        "lugar": "🏟️ Estadio Olímpico Pascual Guerrero, Cali",
+        "escena": "crest_boca_juniors_de_cali",
+        "calendario": "futbol",
+        "descripcion": (
+            "🏆 Liga BetPlay DIMAYOR II-2026 · Fecha 19\n"
+            "⚽ 🔵⚪ Boca Juniors de Cali vs 🟢⚪ Independiente Valle del Cauca\n"
+            "🟨 Árbitro: Wilmar Roldán (Colombia)\n"
+            "🕒 4:00 p. m. (hora oficial, Colombia UTC-5)\n"
+            "🕒 5:00 p. m. (Caracas)"
+        ),
+    },
 ]
-
 cols = columnas('events')
 print("events:", [c[0] for c in cols])
 ahora = int(time.time())
