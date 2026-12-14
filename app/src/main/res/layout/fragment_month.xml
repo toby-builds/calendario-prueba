@@ -9,8 +9,8 @@
 
     <TextView
         android:id="@+id/cab_caja_dia"
-        android:layout_width="22dp"
-        android:layout_height="20dp"
+        android:layout_width="@dimen/cab_cuadro"
+        android:layout_height="@dimen/cab_cuadro"
         android:layout_alignTop="@+id/top_value"
         android:layout_marginTop="4dp"
         android:layout_alignParentEnd="true"
@@ -21,17 +21,17 @@
 
     <TextView
         android:id="@+id/cab_mas"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
+        android:layout_width="@dimen/cab_accion_tocable"
+        android:layout_height="@dimen/cab_accion_tocable"
         android:layout_alignTop="@+id/cab_caja_dia"
         android:layout_alignParentEnd="true"
-        android:layout_marginTop="-7dp"
+        android:layout_marginTop="-12dp"
         android:layout_marginEnd="8dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/new_event"
         android:gravity="center"
         android:text="+"
-        android:textSize="22sp" />
+        android:textSize="24sp" />
 
     <org.fossify.calendar.views.MonthViewWrapper
         android:id="@+id/month_view_wrapper"

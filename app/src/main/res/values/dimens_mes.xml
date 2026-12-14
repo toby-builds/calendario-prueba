@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="mes_alto_fila">96dp</dimen>
-    <dimen name="mes_numero_texto">17sp</dimen>
+    <dimen name="mes_numero_texto">@dimen/mes_numero</dimen>
 </resources>

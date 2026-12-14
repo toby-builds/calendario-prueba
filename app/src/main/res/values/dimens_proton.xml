@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Escala de Proton Calendar 2.29.0 (versionCode 332, commit 61f983b del 24-09-2025,
+  github.com/ProtonMail/android-calendar) para el cajon, la cabecera, el mes y el dia.
+  Cada valor lleva al lado el archivo:linea del que sale. Las de la semana estan en
+  dimens_semana.xml, con la misma regla.
+  Rutas de Proton: res/ = app/src/main/res/, nav = res/layout/nav_view_main.xml,
+  frag_month = res/layout/fragment_month.xml, styles = res/values/styles.xml.
+-->
+<resources>
+
+    <!-- ===== CAJON ===== -->
+    <!-- nav:76 (14dp arriba del texto) + nav:86 (14dp abajo) -->
+    <dimen name="cajon_fila_alto">47dp</dimen>
+    <!-- styles:127-131 + values/dimens.xml:45 (icono normal) -->
+    <dimen name="cajon_icono">24dp</dimen>
+    <!-- nav:63 -->
+    <dimen name="cajon_margen_izq">16dp</dimen>
+    <!-- nav:75 -->
+    <dimen name="cajon_gap_icono_texto">12dp</dimen>
+    <!-- styles:62-63 (Text.DefaultSmall) -->
+    <dimen name="cajon_texto">14sp</dimen>
+    <!-- item_drawer_calendar.xml:42 (margen derecho del texto) -->
+    <dimen name="cajon_margen_der">12dp</dimen>
+    <!-- nav:331 + styles:71-73 (Text.DefaultSmall.Weak) -->
+    <dimen name="cajon_grupo_texto">14sp</dimen>
+    <!-- nav:333 -->
+    <dimen name="cajon_grupo_aire">30dp</dimen>
+    <!-- nav:334 -->
+    <dimen name="cajon_grupo_margen">16dp</dimen>
+    <!-- item_drawer_calendar.xml:21-32 (casilla del calendario) -->
+    <dimen name="cajon_casilla">24dp</dimen>
+    <!-- nav:341 (boton de crear calendario) -->
+    <dimen name="cajon_accion">40dp</dimen>
+    <!-- values/dimens.xml:31 (caja de iniciales) y :30 (aire encima) -->
+    <dimen name="cajon_avatar">28dp</dimen>
+    <dimen name="cajon_avatar_aire">48dp</dimen>
+
+    <!-- ===== CABECERA ===== -->
+    <!-- res/layout/fragment_base.xml:40 -> ?attr/actionBarSize (56 dp de Material) -->
+    <dimen name="cab_barra_alto">56dp</dimen>
+    <!-- styles:18-19 (Text.Headline.Small, el titulo del mes) -->
+    <dimen name="cab_titulo">16sp</dimen>
+    <!-- frag_month:116-119 (caja de hoy: 24dp, trazo 1.5dp, radio 5dp, 2dp arriba) -->
+    <dimen name="cab_cuadro">24dp</dimen>
+    <dimen name="cab_cuadro_trazo">1.5dp</dimen>
+    <dimen name="cab_cuadro_radio">5dp</dimen>
+    <dimen name="cab_cuadro_margen">2dp</dimen>
+    <!-- res/layout/toolbar_action_button.xml:5-20 + values/dimens.xml:9-11 -->
+    <dimen name="cab_accion_tocable">48dp</dimen>
+    <dimen name="cab_accion_fondo">40dp</dimen>
+    <dimen name="cab_accion_icono">24dp</dimen>
+
+    <!-- ===== MES ===== -->
+    <!-- values/dimens.xml:20 (fila de letras de los dias) -->
+    <dimen name="mes_letras_alto">24dp</dimen>
+    <!-- values/dimens.xml:108 (numero del dia) -->
+    <dimen name="mes_numero">12sp</dimen>
+    <!-- values/dimens.xml:110 (cabecera de la celda) -->
+    <dimen name="mes_celda_cabecera">26dp</dimen>
+    <!-- values/dimens.xml:118,121,122,127 (chip de evento) -->
+    <dimen name="mes_chip_texto">10sp</dimen>
+    <dimen name="mes_chip_radio">4dp</dimen>
+    <dimen name="mes_chip_alto">16dp</dimen>
+    <dimen name="mes_chip_franja">3dp</dimen>
+    <!-- values/dimens.xml:123-125 (margenes del chip) -->
+    <dimen name="mes_chip_margen_v">1dp</dimen>
+    <dimen name="mes_chip_margen_izq">1dp</dimen>
+    <dimen name="mes_chip_margen_der">2dp</dimen>
+    <!-- values/dimens.xml:103 (separador de la cuadricula) -->
+    <dimen name="mes_separador">1dp</dimen>
+
+    <!-- ===== DIA ===== -->
+    <!-- values/dimens.xml:85-87 (fila de todo el dia) -->
+    <dimen name="dia_todoeldia_alto">28dp</dimen>
+    <dimen name="dia_todoeldia_margen">2dp</dimen>
+    <dimen name="dia_todoeldia_margen_der">11dp</dimen>
+
+</resources>

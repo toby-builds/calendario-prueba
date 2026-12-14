@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Fila de vista del cajon, con las medidas de Proton: 14dp arriba + texto de 14sp + 14dp abajo
+    = 47dp (nav_view_main.xml:76 y :86), icono de 24dp a 16dp del borde (styles.xml:127-131 y
+    nav_view_main.xml:63), 12dp entre icono y texto (nav_view_main.xml:75) y 12dp al final
+    (item_drawer_calendar.xml:42).
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="44dp"
+    android:layout_height="@dimen/cajon_fila_alto"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="20dp"
-    android:paddingEnd="16dp">
+    android:paddingStart="@dimen/cajon_margen_izq"
+    android:paddingEnd="@dimen/cajon_margen_der">
 
-    <!-- Caja del icono: 22dp, el mismo hueco para las cinco vistas. -->
+    <!-- Caja del icono: 24dp, el mismo hueco para las cinco vistas. -->
     <FrameLayout
-        android:layout_width="22dp"
-        android:layout_height="22dp"
-        android:layout_marginEnd="14dp">
+        android:layout_width="@dimen/cajon_icono"
+        android:layout_height="@dimen/cajon_icono"
+        android:layout_marginEnd="@dimen/cajon_gap_icono_texto">
 
         <ImageView
             android:id="@+id/cajon_item_icono"
@@ -36,5 +42,5 @@
         android:id="@+id/cajon_item_texto"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="15sp" />
+        android:textSize="@dimen/cajon_texto" />
 </LinearLayout>

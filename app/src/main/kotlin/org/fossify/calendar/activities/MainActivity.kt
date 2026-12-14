@@ -1474,14 +1474,16 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                     val fila = android.widget.LinearLayout(this)
                     fila.orientation = android.widget.LinearLayout.HORIZONTAL
                     fila.gravity = android.view.Gravity.CENTER_VERTICAL
-                    fila.setPadding((20 * densidad).toInt(), (7 * densidad).toInt(), (16 * densidad).toInt(), (7 * densidad).toInt())
+                    // Proton: 14dp arriba y abajo del texto y 16/12dp a los lados
+                    // (nav_view_main.xml:76 y :86, item_drawer_calendar.xml:42).
+                    fila.setPadding((16 * densidad).toInt(), (14 * densidad).toInt(), (12 * densidad).toInt(), (14 * densidad).toInt())
 
                     // Caja de ancho fijo: los nombres quedan alineados aunque la fila lleve uno o dos emojis.
                     val cajaEmoji = android.widget.LinearLayout(this)
                     cajaEmoji.orientation = android.widget.LinearLayout.HORIZONTAL
                     cajaEmoji.gravity = android.view.Gravity.CENTER_VERTICAL
                     fila.addView(cajaEmoji, android.widget.LinearLayout.LayoutParams(
-                        (50 * densidad).toInt(),
+                        (34 * densidad).toInt(),
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply {
                         marginEnd = (6 * densidad).toInt()
@@ -1490,7 +1492,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                     emojis.forEachIndexed { indice, simbolo ->
                         val vistaEmoji = android.widget.TextView(this)
                         vistaEmoji.text = simbolo
-                        vistaEmoji.textSize = 17f
+                        vistaEmoji.textSize = 14f
                         vistaEmoji.includeFontPadding = false
                         cajaEmoji.addView(vistaEmoji, android.widget.LinearLayout.LayoutParams(
                             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,

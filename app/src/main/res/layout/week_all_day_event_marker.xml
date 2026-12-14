@@ -4,7 +4,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/week_event_holder"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/dia_todoeldia_alto"
+    android:layout_marginBottom="@dimen/dia_todoeldia_margen"
+    android:layout_marginEnd="@dimen/dia_todoeldia_margen_der">
 
     <ImageView
         android:id="@+id/week_event_task_image"

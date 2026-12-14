@@ -144,18 +144,35 @@ jobs:
           # Una pantalla: se abre la app, ci/vista.py la deja en la vista pedida y lo demuestra
           # con el volcado, y solo entonces se captura. Si no lo consigue, queda FALLO-... y se
           # apunta en fallos.txt; el resto de las vistas se capturan igual.
+          # Ademas, dos pantallas distintas no pueden salir identicas: si el sha256 de la captura
+          # ya existe en otra, se marca FALLO-duplicado (en el run 78 el Mes salio igual que el
+          # cajon y se colo con nombre bueno).
           capturar() {  # $1 = mes|semana|dia|cajon, $2 = claro|oscuro
-            local modo="$1" tema="$2"
-            local nombre
+            local modo="$1" tema="$2" nombre hash previo otro
             nombre="$(echo "$modo" | tr 'a-z' 'A-Z')-$tema.png"
             adb shell am start -W -n "$LAUNCHER" >/dev/null 2>&1 || true
             sleep 6
-            if python3 ci/vista.py "$modo" evidencia "$tema"; then
-              adb exec-out screencap -p > "evidencia/$nombre"
-              echo "capturada $nombre" | tee -a evidencia/capturas.txt
-            else
+            if ! python3 ci/vista.py "$modo" evidencia "$tema"; then
               echo "SIN CONFIRMAR: $modo $tema" | tee -a evidencia/fallos.txt
               adb exec-out screencap -p > "evidencia/FALLO-$modo-$tema.png"
+              return 0
+            fi
+            adb exec-out screencap -p > "evidencia/$nombre"
+            hash="$(sha256sum "evidencia/$nombre" | cut -d' ' -f1)"
+            otro=""
+            for previo in evidencia/*.png; do
+              [ -e "$previo" ] || continue
+              [ "$previo" = "evidencia/$nombre" ] && continue
+              if [ "$(sha256sum "$previo" | cut -d' ' -f1)" = "$hash" ]; then
+                otro="$previo"
+                break
+              fi
+            done
+            if [ -n "$otro" ]; then
+              mv "evidencia/$nombre" "evidencia/FALLO-duplicado-$modo-$tema.png"
+              echo "DUPLICADA: $modo $tema es identica a $(basename "$otro")" | tee -a evidencia/fallos.txt
+            else
+              echo "capturada $nombre $hash" | tee -a evidencia/capturas.txt
             fi
           }
 

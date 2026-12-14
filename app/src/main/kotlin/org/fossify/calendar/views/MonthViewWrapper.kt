@@ -44,7 +44,9 @@ class MonthViewWrapper(
     init {
         val normalTextSize =
             resources.getDimensionPixelSize(org.fossify.commons.R.dimen.normal_text_size).toFloat()
-        weekDaysLetterHeight = 2 * normalTextSize.toInt()
+        // Proton: la fila de letras de los dias mide 24dp (values/dimens.xml:20). Antes eran
+        // dos veces el texto normal, que en esta app son 32dp.
+        weekDaysLetterHeight = resources.getDimensionPixelSize(R.dimen.mes_letras_alto)
 
         inflater = LayoutInflater.from(context)
         binding = MonthViewBinding.inflate(inflater, this, true)

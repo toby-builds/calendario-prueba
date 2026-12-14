@@ -5,12 +5,15 @@ del boton (cab_menu), toca la opcion por su texto anclado y despues comprueba en
 que la pantalla es la que se pidio. Si no lo es, reintenta; si sigue sin serlo sale con
 codigo 1 y el workflow no captura (escribe FALLO-... en su lugar).
 
-Como se reconoce cada vista en el volcado:
-  Mes     sin etiqueta de hora (weekly_view_hour_textview), sin etiqueta de dia (week_day_label)
-          y sin la banda del dia (banda_numero)
-  Semana  siete etiquetas de dia
-  Dia     la banda del dia (banda_numero), que solo existe en la vista Dia
+Cada vista se reconoce por una senal POSITIVA, no por lo que falta:
+  Mes     las 42 celdas del mes (month_view_background)
+  Semana  siete etiquetas de dia (week_day_label)
+  Dia     la banda del dia (banda_numero), que solo existe en Dia
   Cajon   el cajon abierto, con la seccion "Mis calendarios"
+
+Y en las tres vistas el cajon tiene que estar CERRADO: con el cajon abierto encima del mes
+el volcado sigue teniendo las 42 celdas, y asi se colo una captura del cajon con nombre de
+Mes en el run 78. Por eso la comprobacion mira el cajon primero.
 
 Uso: python3 ci/vista.py <mes|semana|dia|cajon> [carpeta_evidencia] [etiqueta]
 """
@@ -24,12 +27,14 @@ PAQUETE = "com.calendario.propio.clon.debug"
 MODO = (sys.argv[1] if len(sys.argv) > 1 else "semana").lower()
 EVIDENCIA = sys.argv[2] if len(sys.argv) > 2 else "evidencia"
 ETIQUETA = sys.argv[3] if len(sys.argv) > 3 else MODO
-INTENTOS = 4
+INTENTOS = 5
 
 OPCIONES = {"mes": "Mes", "semana": "Semana", "dia": "Día", "cajon": None}
 ID_HORA = "/weekly_view_hour_textview"
 ID_DIA = "/week_day_label"
 ID_BANDA = "/banda_numero"
+ID_MES = "/month_view_background"
+CELDAS_MES = 42
 
 
 def adb(*args):
@@ -72,23 +77,30 @@ def textos(nodos):
 
 
 def cajon_abierto(nodos):
-    return any(t == "Mis calendarios" or t in OPCIONES.values() for t in textos(nodos))
+    """El cajon abierto se reconoce por su titulo; las vistas no lo tienen."""
+    return any(t == "Mis calendarios" for t in textos(nodos))
 
 
 def cumple(nodos):
-    """Devuelve (si_cumple, descripcion) para el modo pedido."""
+    """Devuelve (si_cumple, descripcion). Cada vista por una senal positiva."""
+    if MODO == "cajon":
+        return cajon_abierto(nodos), f"textos={len(textos(nodos))}"
+
+    # Con el cajon abierto encima, el volcado sigue viendo la vista de abajo: no vale.
+    if cajon_abierto(nodos):
+        return False, "el cajon esta abierto"
+
     horas = con_id(nodos, ID_HORA)
     dias = con_id(nodos, ID_DIA)
     banda = con_id(nodos, ID_BANDA)
+    celdas = con_id(nodos, ID_MES)
     if MODO == "mes":
-        return (len(horas) == 0 and len(dias) == 0 and len(banda) == 0), \
-            f"horas={len(horas)} dias={len(dias)} banda={len(banda)}"
+        return (len(celdas) >= CELDAS_MES - 1), \
+            f"celdas_mes={len(celdas)} horas={len(horas)} dias={len(dias)}"
     if MODO == "semana":
         return (len(dias) == 7), f"dias={len(dias)}"
     if MODO == "dia":
         return (len(banda) == 1), f"banda={len(banda)} horas={len(horas)}"
-    if MODO == "cajon":
-        return cajon_abierto(nodos), f"textos={len(textos(nodos))}"
     return False, "modo desconocido"
 
 
@@ -123,30 +135,34 @@ for intento in range(1, INTENTOS + 1):
         time.sleep(8)
         continue
 
-    if MODO == "cajon":
-        if cajon_abierto(nodos):
-            print("CAJON CONFIRMADO")
-            sys.exit(0)
-        menu = next((n for n in nodos if (n.get("resource-id") or "").endswith("/cab_menu")), None)
-        if menu is not None:
-            tocar(menu, "cab_menu")
-        time.sleep(3)
-        continue
-
     ok, detalle = cumple(nodos)
     if ok:
         print(f"{MODO.upper()} CONFIRMADA ({detalle})")
         if MODO == "semana":
             bloques(nodos)
         sys.exit(0)
+    print(f"todavia no: {detalle}")
 
-    # Abrir el cajon por su boton (id cab_menu). Si ya esta abierto, se va directo a la opcion.
-    if not cajon_abierto(nodos):
+    # Si el cajon se quedo abierto (por ejemplo de la captura anterior), se cierra y se
+    # vuelve a empezar: nunca se valida ni se captura con el cajon por delante.
+    if cajon_abierto(nodos) and MODO != "cajon":
+        print("cierro el cajon antes de seguir")
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+        continue
+
+    if MODO == "cajon":
         menu = next((n for n in nodos if (n.get("resource-id") or "").endswith("/cab_menu")), None)
         if menu is not None:
             tocar(menu, "cab_menu")
-            time.sleep(3)
-            xml, nodos = volcar(f"{MODO}-cajon{intento}")
+        time.sleep(3)
+        continue
+
+    menu = next((n for n in nodos if (n.get("resource-id") or "").endswith("/cab_menu")), None)
+    if menu is not None:
+        tocar(menu, "cab_menu")
+        time.sleep(3)
+        xml, nodos = volcar(f"{MODO}-cajon{intento}")
 
     opcion = next((n for n in nodos if (n.get("text") or "").strip() == OPCIONES[MODO]), None)
     if opcion is None:

@@ -240,12 +240,19 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                     // Etiquetas de evento dentro de la celda, con su color, como en Proton.
                     if (day.isThisMonth && !isPrintVersion && day.dayEvents.isNotEmpty()) {
                         val densidad = resources.displayMetrics.density
-                        val chipAlto = min(textPaint.textSize * 0.78f, dayHeight * 0.18f)
-                        val chipIzq = xPos + 3 * densidad
-                        val chipDer = min(xPos + dayWidth - 3 * densidad, width - 3 * densidad)
+                        // Proton: chip de 16dp de alto y radio de 4dp (values/dimens.xml:121-122),
+                        // 1dp de margen arriba y 1/2dp a los lados (:123-125).
+                        val chipAlto = min(resources.getDimension(R.dimen.mes_chip_alto), dayHeight * 0.18f)
+                        val chipRadio = resources.getDimension(R.dimen.mes_chip_radio)
+                        val chipGap = resources.getDimension(R.dimen.mes_chip_margen_v)
+                        val chipIzq = xPos + resources.getDimension(R.dimen.mes_chip_margen_izq)
+                        val chipDer = min(
+                            xPos + dayWidth - resources.getDimension(R.dimen.mes_chip_margen_der),
+                            width - 3 * densidad
+                        )
                         // Solo los que caben de verdad en la fila: si no, se salian a la de abajo.
                         val altoDisponible = dayHeight - (textY - yPos) - 6 * densidad
-                        val caben = (altoDisponible / (chipAlto + 1.5f * densidad)).toInt().coerceAtLeast(1)
+                        val caben = (altoDisponible / (chipAlto + chipGap)).toInt().coerceAtLeast(1)
                         val ordenados = day.dayEvents.sortedWith(compareBy({ it.startTS }, { it.endTS }, { it.title }))
                         // Si no caben las tres etiquetas, van dos y el "+N", como en Apple.
                         val visibles = if (ordenados.size <= caben) {
@@ -256,14 +263,14 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                         var yChip = textY + textPaint.textSize * 0.85f
                         val chipPaint = Paint(Paint.ANTI_ALIAS_FLAG)
                         val textoChip = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                            textSize = textPaint.textSize * 0.6f
+                            textSize = resources.getDimension(R.dimen.mes_chip_texto)
                             typeface = android.graphics.Typeface.DEFAULT
                         }
                         for (evento in visibles) {
                             chipPaint.color = (evento.color and 0x00FFFFFF) or 0x33000000
                             canvas.drawRoundRect(
                                 chipIzq, yChip, chipDer, yChip + chipAlto,
-                                chipAlto / 2, chipAlto / 2, chipPaint
+                                chipRadio, chipRadio, chipPaint
                             )
                             textoChip.color = evento.color
                             canvas.save()
@@ -279,7 +286,7 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                             ).toString()
                             canvas.drawText(recortado, chipIzq + 4 * densidad, yChip + chipAlto * 0.78f, textoChip)
                             canvas.restore()
-                            yChip += chipAlto + 1.5f * densidad
+                            yChip += chipAlto + chipGap
                         }
                         if (visibles.size < ordenados.size) {
                             textoChip.color = primaryColor

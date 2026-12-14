@@ -360,7 +360,17 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                 binding.weekLettersHolder,
                 false
             ).root
-            label.text = "$dayLetter\n${curDay.dayOfMonth}"
+            // Proton: la letra del dia a 12sp y el numero a 16sp
+            // (fragment_month.xml:111 headerTextSize y :115 dateHeaderTextSize).
+            val numeroDia = curDay.dayOfMonth.toString()
+            val etiquetaDia = android.text.SpannableString("$dayLetter\n$numeroDia")
+            etiquetaDia.setSpan(
+                android.text.style.RelativeSizeSpan(16f / 12f),
+                dayLetter.length + 1,
+                etiquetaDia.length,
+                android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            label.text = etiquetaDia
             label.setTextColor(textColor)
             if (todayCode == dayCode) {
                 todayColumnIndex = i

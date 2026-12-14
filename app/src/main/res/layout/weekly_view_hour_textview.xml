@@ -9,4 +9,4 @@
     android:fontFamily="@font/roboto_regular"
     android:textColor="#8A8A8A"
     android:textStyle="normal"
-    android:textSize="11sp" />
+    android:textSize="@dimen/semana_hora_texto" />

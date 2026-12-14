@@ -194,12 +194,12 @@
 
             <TextView
                 android:id="@+id/cajon_inicial"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="@dimen/cajon_avatar"
+                android:layout_height="@dimen/cajon_avatar"
                 android:background="@drawable/circulo_vino"
                 android:gravity="center"
                 android:textColor="#FFFFFFFF"
-                android:textSize="18sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -246,11 +246,11 @@
             android:id="@+id/cajon_titulo_calendarios"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
+            android:paddingStart="@dimen/cajon_grupo_margen"
+            android:paddingTop="@dimen/cajon_grupo_aire"
             android:paddingBottom="2dp"
             android:text="Mis calendarios"
-            android:textSize="12sp" />
+            android:textSize="@dimen/cajon_grupo_texto" />
 
         <LinearLayout
             android:id="@+id/cajon_calendarios"

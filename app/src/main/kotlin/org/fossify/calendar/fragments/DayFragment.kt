@@ -111,7 +111,7 @@ class DayFragment : Fragment() {
             setTextColor(context.getProperTextColor())
             if (org.fossify.calendar.activities.REJILLA_ACTIVA) {
                 gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
-                textSize = 25f
+                textSize = 16f
                 setPadding((44 * resources.displayMetrics.density).toInt(), (5 * resources.displayMetrics.density).toInt(), paddingRight, (5 * resources.displayMetrics.density).toInt())
                 setTextColor(requireContext().paletaDia().texto)
                 // Cabecera estilo Proton: mes en negrita con su flecha para abrir el selector.
