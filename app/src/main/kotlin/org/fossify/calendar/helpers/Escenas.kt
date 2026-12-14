@@ -87,12 +87,14 @@ object Escenas {
         // "crest_boca_juniors" y compania en la escena: eso pintaba el escudo gigante en vez
         // del estadio. Se descarta aqui y decide el lugar.
         val pedida = if (cruda.trim().lowercase().startsWith("crest_")) "" else cruda
-        if (pedida.isNotBlank() && pedida != "estadio_neutro" && idDe(context, pedida) != 0) {
-            return pedida
-        }
+        // Manda el estadio donde se juega. Si el lugar dice un estadio de la tabla, esa es la
+        // ilustracion aunque el evento traiga otra cosa en su escena.
         val delLugar = escenaDeLugar(context, lugar)
         if (delLugar.isNotBlank()) {
             return delLugar
+        }
+        if (pedida.isNotBlank() && pedida != "estadio_neutro" && idDe(context, pedida) != 0) {
+            return pedida
         }
         // El lugar manda, pero solo si se reconoce el estadio. Si no, se respeta lo que traia
         // el evento tal cual (normalmente el neutro): poner el estadio del club cuando el
