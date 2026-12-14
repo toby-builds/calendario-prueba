@@ -1,4 +1,3 @@
-import datetime
 import os
 import sqlite3, sys, time
 
@@ -160,16 +159,8 @@ EVENTOS = [
 cols = columnas('events')
 print("events:", [c[0] for c in cols])
 ahora = int(time.time())
-
-# Horas fijas de la manana del lunes de esta semana, en hora de Caracas: 9:00 y 11:00.
-# No se usa "ahora" porque la captura de la Semana solo ensena de 1 a. m. a 3 p. m. y en el
-# runner "ahora" cae por la tarde, fuera del encuadre.
-TZ_CARACAS = datetime.timezone(datetime.timedelta(hours=-4))
-hoy = datetime.datetime.now(TZ_CARACAS)
-lunes = (hoy - datetime.timedelta(days=hoy.weekday())).replace(
-    hour=0, minute=0, second=0, microsecond=0)
-HORAS = [9, 11]
-
+inicio = ahora
+fin = ahora + 2 * 3600
 # Para las capturas de la auditoria: con SEMBRAR_LIMITE=2 se siembran solo los dos primeros
 # eventos, que es lo que de verdad va a tener un dia normal.
 limite = int(os.environ.get("SEMBRAR_LIMITE", "0") or 0)
@@ -179,15 +170,36 @@ cuales = os.environ.get("SEMBRAR_CUALES", "").strip()
 if cuales:
     EVENTOS = [EVENTOS[int(i) - 1] for i in cuales.split(",") if i.strip().isdigit()]
 
+# Titulos cortos y horas fijas para la captura de la Semana: el primer evento de 9 a 12 y el
+# segundo de 11 a 12, o sea que se pisan a proposito para poder ver el reparto en carriles.
+TITULOS_CORTOS = ["Fiesta", "Fútbol Colombia vs Chile"]
+HORAS_CAPTURA = [(9, 12), (11, 12)]
 
-for numero, partido in enumerate(EVENTOS, start=1):
-    hora = HORAS[(numero - 1) % len(HORAS)]
-    inicio = int((lunes + datetime.timedelta(hours=hora)).timestamp())
-    fin = inicio + 2 * 3600
-    print(f"evento {numero} a las {hora}:00 del lunes")
+
+def medianoche_local():
+    # Medianoche en Caracas (UTC-4, sin horario de verano), sin depender de la zona del que corre
+    # el script: 04:00 UTC del dia en curso es la medianoche del dia en Caracas.
+    import calendar
+    dia = time.gmtime(ahora - 4 * 3600)
+    return calendar.timegm((dia.tm_year, dia.tm_mon, dia.tm_mday, 4, 0, 0))
+
+
+# La base del emulador se reutiliza entre corridas: si no se limpia, se acumulan los eventos
+# de siembras anteriores y la captura sale con horas que no son las de este script.
+cur.execute("delete from events")
+db.commit()
+print("eventos borrados antes de sembrar")
+
+for numero, partido in enumerate(EVENTOS):
+    titulo = TITULOS_CORTOS[numero] if numero < len(TITULOS_CORTOS) else partido["titulo"]
+    if numero < len(HORAS_CAPTURA):
+        desde, hasta = HORAS_CAPTURA[numero]
+        base = medianoche_local()
+        inicio = base + desde * 3600
+        fin = base + hasta * 3600
     valores = {
         'start_ts': inicio, 'end_ts': fin,
-        'title': partido["titulo"],
+        'title': titulo,
         'description': partido["descripcion"], 'location': partido["lugar"],
         'color': 0xFFC2414F - 0x100000000, 'time_zone': 'America/Caracas',
         'is_all_day': 0, 'flags': 0,

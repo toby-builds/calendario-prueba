@@ -52,6 +52,18 @@ def tocar(nodo, etiqueta):
     return True
 
 
+def volcar_bloques(nodos):
+    """Deja escrito donde cae cada bloque de evento: sirve para comprobar los carriles."""
+    filas = []
+    for n in nodos:
+        rid = n.get("resource-id") or ""
+        if rid.endswith("/week_event_label") or rid.endswith("/week_event_holder"):
+            filas.append(f"{rid.split('/')[-1]} text={n.get('text') or ''!r} bounds={n.get('bounds')}")
+    with open(f"{EVIDENCIA}/bloques.txt", "w") as f:
+        f.write("\n".join(filas) + "\n")
+    print(f"bloques de evento en pantalla: {len(filas)}")
+
+
 def dias_visibles(nodos):
     return [n for n in nodos if ETIQUETA_DIA.match((n.get("text") or "").strip())]
 
@@ -74,6 +86,7 @@ for intento in range(1, INTENTOS + 1):
     dias = dias_visibles(nodos)
     if len(dias) == DIAS_SEMANA:
         print(f"SEMANA CONFIRMADA: {len(dias)} etiquetas de dia en el volcado")
+        volcar_bloques(nodos)
         sys.exit(0)
 
     # Abrir el cajon por su boton (id cab_menu), no por coordenadas ni por texto:

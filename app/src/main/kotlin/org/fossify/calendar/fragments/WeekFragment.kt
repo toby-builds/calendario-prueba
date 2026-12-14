@@ -830,23 +830,9 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                         root.y -= (currentEventWeeklyView.range.lower / 60) / 2
 
                         weekEventTaskImage.beVisibleIf(event.isTask())
-                        // Hora dentro del bloque, si el bloque tiene alto para una linea mas.
-                        val horaBloque = root.findViewById<android.widget.TextView>(R.id.week_event_time)
-                        if (horaBloque != null) {
-                            val minutosBloque = currentEventWeeklyView.range.upper - currentEventWeeklyView.range.lower
-                            // En un carril partido (dos eventos a la misma hora) no cabe la hora:
-                            // mejor no mostrarla que mostrarla recortada como "10:...".
-                            if (minutosBloque >= 30 && currentEventWeeklyView.solapados == 0) {
-                                // Solo la hora de inicio: en una columna de semana no cabe "9:00 - 9:30"
-                                // sin recortarlo con puntos suspensivos.
-                                val inicioTexto = Formatter.getTimeFromTS(requireContext(), event.startTS)
-                                horaBloque.text = inicioTexto
-                                horaBloque.setTextColor(textColor)
-                                horaBloque.beVisible()
-                            } else {
-                                horaBloque.beGone()
-                            }
-                        }
+                        // El bloque va a una sola linea con el titulo: la hora dentro del bloque
+                        // no se pinta, asi no hay dos renglones ni restos de la linea anterior.
+                        root.findViewById<android.widget.TextView>(R.id.week_event_time)?.beGone()
                         // Contador de eventos que se pisan a esa misma hora: solo si hay mas de uno.
                         val chip = root.findViewById<android.widget.TextView>(R.id.week_event_chip)
                         if (chip != null) {
@@ -865,9 +851,9 @@ class WeekFragment : Fragment(), WeeklyCalendar {
 
                         weekEventLabel.apply {
                             setTextColor(textColor)
-                            // Dos lineas si el bloque da de alto para ellas; si no, una.
-                            val altoBloque = (currentEventWeeklyView.range.upper - currentEventWeeklyView.range.lower) * minuteHeight
-                            maxLines = if (altoBloque >= 52 * density) 2 else 1
+                            // Una sola linea, siempre, con puntos suspensivos al final: el bloque
+                            // nunca parte el titulo ni deja restos de la linea anterior.
+                            maxLines = 1
                             ellipsize = android.text.TextUtils.TruncateAt.END
 
                             text = event.title
