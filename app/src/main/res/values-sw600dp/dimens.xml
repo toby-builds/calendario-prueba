@@ -5,7 +5,6 @@
 
     <dimen name="monthly_day_height">60dp</dimen>
 
-    <dimen name="weekly_view_row_height">90dp</dimen>
     <dimen name="weekly_view_minimal_event_height">15dp</dimen>
 
     <dimen name="meta_text_size">20sp</dimen>

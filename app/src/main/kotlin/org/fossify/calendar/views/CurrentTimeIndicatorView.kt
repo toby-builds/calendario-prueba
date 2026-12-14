@@ -6,7 +6,7 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import org.fossify.calendar.R
-import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.getProperPrimaryColor
 
 class CurrentTimeIndicatorView(context: Context, attrs: AttributeSet, defStyle: Int) : View(context, attrs, defStyle) {
     companion object {
@@ -16,7 +16,7 @@ class CurrentTimeIndicatorView(context: Context, attrs: AttributeSet, defStyle: 
 
     private val density = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getProperTextColor()
+        color = context.getProperPrimaryColor()
         strokeCap = Paint.Cap.ROUND
         strokeWidth = LINE_WIDTH_DP * density
     }

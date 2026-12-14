@@ -33,7 +33,7 @@ object NewEventBanner {
 
             val title = if (event.title.isBlank()) context.getString(R.string.banner_sin_titulo) else event.title
             val whenText = try {
-                SimpleDateFormat("EEE d MMM · HH:mm", Locale.getDefault()).format(Date(event.startTS * 1000L))
+                Formatter.sinPuntosAmPm(SimpleDateFormat("EEE d MMM · h:mm a", Locale.getDefault()).format(Date(event.startTS * 1000L)))
             } catch (t: Throwable) {
                 ""
             }

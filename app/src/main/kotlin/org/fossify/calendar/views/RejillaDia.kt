@@ -309,14 +309,14 @@ class RejillaDia @JvmOverloads constructor(
         }
     }
 
-    private val formatoHora = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
+    private val formatoHora = java.text.SimpleDateFormat("h:mm", java.util.Locale.getDefault())
 
     private fun hora12(fecha: org.joda.time.DateTime): String =
-        formatoHora.format(java.util.Date(fecha.millis))
+        "${formatoHora.format(java.util.Date(fecha.millis))} ${if (fecha.hourOfDay < 12) "AM" else "PM"}"
 
     private fun etiquetaHora(hora: Int): String {
         val h = if (hora % 12 == 0) 12 else hora % 12
-        val sufijo = if (hora < 12) "a. m." else "p. m."
+        val sufijo = if (hora < 12) "AM" else "PM"
         return "$h $sufijo"
     }
 

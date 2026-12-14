@@ -85,7 +85,18 @@ object Formatter {
 
     fun getCurrentMonthShort() = getDateTimeFromTS(getNowSeconds()).toString(MONTH_PATTERN)
 
-    fun getTime(context: Context, dateTime: DateTime) = dateTime.toString(getTimePattern(context))
+    fun getTime(context: Context, dateTime: DateTime) = sinPuntosAmPm(dateTime.toString(getTimePattern(context)))
+
+    /**
+     * El marcador de AM/PM va en mayusculas y sin puntos: "1 AM", "12 PM", "1:30 PM".
+     * Android lo saca del idioma del sistema ("a. m.", "p. m."), asi que se fuerza aqui
+     * en vez de heredarlo: la regla de Toby es AM/PM siempre.
+     */
+    fun sinPuntosAmPm(texto: String): String = texto
+        .replace(Regex("(?i)(?<![\\p{L}])[ ]*a\\.?[ ]*m\\.?(?![\\p{L}])"), " AM")
+        .replace(Regex("(?i)(?<![\\p{L}])[ ]*p\\.?[ ]*m\\.?(?![\\p{L}])"), " PM")
+        .replace(Regex(" {2,}"), " ")
+        .trim()
 
     fun getDateTimeFromCode(dayCode: String) = DateTimeFormat.forPattern(DAYCODE_PATTERN).withZone(DateTimeZone.UTC).parseDateTime(dayCode)
 

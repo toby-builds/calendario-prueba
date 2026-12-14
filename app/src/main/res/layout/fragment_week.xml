@@ -20,6 +20,21 @@
         android:gravity="center"
         android:textSize="12sp" />
 
+    <!-- Evento nuevo: el mismo "+" que en Mes, en el mismo sitio y del mismo tamaño. -->
+    <TextView
+        android:id="@+id/cab_mas"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_alignTop="@+id/cab_caja_dia"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-7dp"
+        android:layout_marginEnd="8dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/new_event"
+        android:gravity="center"
+        android:text="+"
+        android:textSize="22sp" />
+
     <RelativeLayout
         android:id="@+id/week_top_holder"
         android:layout_width="match_parent"

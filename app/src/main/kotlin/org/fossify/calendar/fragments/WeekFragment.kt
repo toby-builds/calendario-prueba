@@ -191,7 +191,8 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                 .getAsText(java.util.Locale.getDefault())
                 .replaceFirstChar { it.uppercase() }
             text = mes
-            setTextColor(paleta.texto)
+            // El mes va en el acento de la app (vino), no en la tinta: pedido de Toby.
+            setTextColor(primaryColor)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
             setPadding(
@@ -201,7 +202,7 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                 (5 * resources.displayMetrics.density).toInt()
             )
             val flecha = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.ic_flecha_abajo)?.mutate()
-            flecha?.setTint(paleta.texto)
+            flecha?.setTint(primaryColor)
             setCompoundDrawablesWithIntrinsicBounds(null, null, flecha, null)
             compoundDrawablePadding = (6 * resources.displayMetrics.density).toInt()
             (layoutParams as? android.widget.RelativeLayout.LayoutParams)?.let {
@@ -213,11 +214,15 @@ class WeekFragment : Fragment(), WeeklyCalendar {
 
         // El recuadro del dia de hoy, igual que en Mes: tocar y volver a hoy.
         binding.cabCajaDia.text = Formatter.getDateTimeFromCode(Formatter.getTodayCode()).dayOfMonth.toString()
-        binding.cabCajaDia.setTextColor(paleta.texto)
+        binding.cabCajaDia.setTextColor(primaryColor)
         binding.cabCajaDia.background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.caja_dia_fondo)?.mutate()?.apply {
-            (this as? android.graphics.drawable.GradientDrawable)?.setStroke((1.5f * resources.displayMetrics.density).toInt(), paleta.texto)
+            (this as? android.graphics.drawable.GradientDrawable)?.setStroke((1.5f * resources.displayMetrics.density).toInt(), primaryColor)
         }
         binding.cabCajaDia.setOnClickListener { (activity as? MainActivity)?.irAHoy() }
+
+        // El "+" de evento nuevo: mismo tamaño y mismo destino que el de la vista de Mes.
+        binding.cabMas.setTextColor(primaryColor)
+        binding.cabMas.setOnClickListener { (activity as? MainActivity)?.openNewEventPublico() }
 
         addDayColumns()
         scrollView.setOnScrollviewListener(object : MyScrollView.ScrollViewListener {
@@ -586,8 +591,16 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                     val wantedFactor =
                         gestureScaleFactor - (SCALE_RANGE * percent)
                     var newFactor = max(min(wantedFactor, MAX_SCALE_FACTOR), MIN_SCALE_FACTOR)
+                    // Suelo: no se puede alejar mas alla de que el dia entero quepa en pantalla.
                     if (scrollView.height > defaultRowHeight * newFactor * 24) {
                         newFactor = scrollView.height / 24f / defaultRowHeight
+                    }
+                    // Techo de Proton: su maxHourHeight por defecto son 400 px (ViewStateFactory.kt:241
+                    // del codigo de Proton) y el limite se aplica en pixeles, no en factor. Si el suelo
+                    // queda por encima del techo, manda el suelo, igual que en Proton (ViewState.kt:443-450).
+                    val techoPx = 400f
+                    if (defaultRowHeight * newFactor > techoPx) {
+                        newFactor = max(techoPx / defaultRowHeight, scrollView.height / 24f / defaultRowHeight)
                     }
 
                     gestureScaleFactor = newFactor

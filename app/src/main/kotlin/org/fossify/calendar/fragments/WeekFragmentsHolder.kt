@@ -163,9 +163,9 @@ class WeekFragmentsHolder : MyFragmentHolder(), WeekFragmentListener {
         // etiqueta visible es la 1 a. m., alineada con su linea.
         binding.weekViewHoursHolder.setPadding(0, itemHeight, 0, 0)
         for (i in 1..23) {
-            // Etiqueta corta, como la referencia de Fossify: "7 a. m.", no "07:00".
+            // Etiqueta corta en AM/PM, sin puntos y en mayusculas: "7 AM", no "07:00" ni "7 a. m.".
             val h = if (i % 12 == 0) 12 else i % 12
-            val formattedHours = if (i < 12) "$h a. m." else "$h p. m."
+            val formattedHours = if (i < 12) "$h AM" else "$h PM"
             WeeklyViewHourTextviewBinding.inflate(layoutInflater).root.apply {
                 text = formattedHours
                 setTextColor(textColor)
