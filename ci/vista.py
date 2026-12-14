@@ -104,6 +104,20 @@ def cumple(nodos):
     return False, "modo desconocido"
 
 
+def cajas(nodos):
+    """Deja escritas las cajas reales de las rejillas y las horas: sirve para medir sin adivinar."""
+    filas = []
+    for sufijo in ("/day_grid_scroll", "/day_grid", "/week_events_scrollview",
+                   "/week_horizontal_grid_holder", "/month_view_wrapper"):
+        for n in con_id(nodos, sufijo):
+            filas.append(f"{sufijo} bounds={n.get('bounds')}")
+    horas = [(n.get("text") or "").strip() for n in con_id(nodos, ID_HORA)]
+    filas.append(f"etiquetas de hora ({len(horas)}): {horas}")
+    with open(f"{EVIDENCIA}/cajas-{ETIQUETA}.txt", "w") as f:
+        f.write("\n".join(filas) + "\n")
+    print(f"cajas escritas en cajas-{ETIQUETA}.txt")
+
+
 def bloques(nodos):
     """Donde cae cada bloque de evento: sirve para comprobar los carriles de la Semana."""
     filas = [
@@ -138,6 +152,7 @@ for intento in range(1, INTENTOS + 1):
     ok, detalle = cumple(nodos)
     if ok:
         print(f"{MODO.upper()} CONFIRMADA ({detalle})")
+        cajas(nodos)
         if MODO == "semana":
             bloques(nodos)
         sys.exit(0)
@@ -178,6 +193,7 @@ for intento in range(1, INTENTOS + 1):
     print(f"tras tocar {OPCIONES[MODO]}: {detalle}")
     if ok:
         print(f"{MODO.upper()} CONFIRMADA ({detalle})")
+        cajas(nodos)
         if MODO == "semana":
             bloques(nodos)
         sys.exit(0)

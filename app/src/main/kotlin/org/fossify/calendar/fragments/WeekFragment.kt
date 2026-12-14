@@ -911,16 +911,23 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                                 root.x = (anchoColumna.toFloat() - width).coerceAtLeast(0f)
                             }
 
-                            // Si en el ancho del bloque no caben cinco letras utiles, se deja el
-                            // rotulo sin texto: el bloque de color se pinta siempre y mantiene su
-                            // alto, porque el alto lo da el minHeight del rotulo. Nunca se oculta
-                            // el rotulo entero: con el oculto el bloque se queda sin alto y desaparece.
-                            val anchoTexto = width - (3 * density) // 2 dp de relleno izquierdo y 1 de derecho
-                            val cincoLetras = weekEventLabel.paint.measureText(
-                                event.title.take(5).ifBlank { "MMMMM" }
-                            )
-                            if (anchoTexto < cincoLetras) {
-                                weekEventLabel.text = ""
+                            // Proton no deja el bloque sin texto: baja el tamano de la letra
+                            // hasta que cabe (TextFitter.kt:52-57, con adaptiveEventTextSize en
+                            // su fragment_month.xml:94). Aqui igual: de 12sp hacia abajo, de uno
+                            // en uno, hasta 8sp. Si ni asi cabe una letra, queda la inicial, que
+                            // es mejor que un bloque de color mudo.
+                            val relleno = resources.getDimension(R.dimen.semana_evento_pad_h) * 2
+                            val anchoTexto = width - relleno
+                            var tamano = resources.getDimension(R.dimen.semana_evento_texto) / density
+                            weekEventLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, tamano)
+                            while (tamano > 8f &&
+                                weekEventLabel.paint.measureText(event.title.take(5).ifBlank { "MMMMM" }) > anchoTexto
+                            ) {
+                                tamano -= 1f
+                                weekEventLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, tamano)
+                            }
+                            if (weekEventLabel.paint.measureText(event.title.take(1).ifBlank { "M" }) > anchoTexto) {
+                                weekEventLabel.text = event.title.take(1)
                             }
                         }
 
