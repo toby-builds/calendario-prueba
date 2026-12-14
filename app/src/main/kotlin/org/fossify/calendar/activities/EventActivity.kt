@@ -2125,6 +2125,31 @@ class EventActivity : SimpleActivity() {
         datePicker.show()
     }
 
+    /**
+     * Defecto 8: el "p. m." marcado sale con letra oscura sobre la caja roja.
+     * El tema del dialogo no basta (la letra no viene de colorOnPrimary), asi que
+     * se pinta aqui: blanco el que esta marcado, como estaba el que no.
+     */
+    private fun aclararPeriodoDelReloj(timePicker: MaterialTimePicker) {
+        try {
+            supportFragmentManager.executePendingTransactions()
+            val dialogo = timePicker.dialog ?: return
+            val ids = intArrayOf(
+                com.google.android.material.R.id.material_clock_period_am_button,
+                com.google.android.material.R.id.material_clock_period_pm_button
+            )
+            for (id in ids) {
+                val boton = dialogo.findViewById<android.widget.TextView>(id) ?: continue
+                val apagado = boton.currentTextColor
+                boton.setTextColor(android.content.res.ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                    intArrayOf(android.graphics.Color.WHITE, apagado)
+                ))
+            }
+        } catch (e: Exception) {
+        }
+    }
+
     private fun setupStartTime() {
         hideKeyboard()
         if (isDynamicTheme()) {
@@ -2148,6 +2173,7 @@ class EventActivity : SimpleActivity() {
             }
 
             timePicker.show(supportFragmentManager, "")
+            aclararPeriodoDelReloj(timePicker)
         } else {
             TimePickerDialog(
                 this,
@@ -2198,6 +2224,7 @@ class EventActivity : SimpleActivity() {
             }
 
             timePicker.show(supportFragmentManager, "")
+            aclararPeriodoDelReloj(timePicker)
         } else {
             TimePickerDialog(
                 this,
