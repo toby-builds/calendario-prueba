@@ -873,6 +873,10 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                                 (binding.weekEventsHolder.width / dias.coerceAtLeast(1)).coerceAtLeast(60)
                             }
                             width = (anchoColumna - 2) / currentEventWeeklyView.slotMax
+                            // El alto se fija aqui, no depende de los hijos: el bloque de color
+                            // se pinta siempre, aunque el rotulo se quede sin texto.
+                            height = (((currentEventWeeklyView.range.upper - currentEventWeeklyView.range.lower)
+                                    * minuteHeight).toInt()).coerceAtLeast(1)
                             root.x = (width * (currentEventWeeklyView.slot - 1)).toFloat()
                             if (currentEventWeeklyView.slot > 1) {
                                 root.x += density
@@ -884,13 +888,17 @@ class WeekFragment : Fragment(), WeeklyCalendar {
                                 root.x = (anchoColumna.toFloat() - width).coerceAtLeast(0f)
                             }
 
-                            // Si en el ancho del bloque no caben cinco letras utiles, no se pinta
-                            // texto: un "Fie..." no informa de nada. Se queda solo el color.
+                            // Si en el ancho del bloque no caben cinco letras utiles, se deja el
+                            // rotulo sin texto: el bloque de color se pinta siempre y mantiene su
+                            // alto, porque el alto lo da el minHeight del rotulo. Nunca se oculta
+                            // el rotulo entero: con el oculto el bloque se queda sin alto y desaparece.
                             val anchoTexto = width - (3 * density) // 2 dp de relleno izquierdo y 1 de derecho
                             val cincoLetras = weekEventLabel.paint.measureText(
                                 event.title.take(5).ifBlank { "MMMMM" }
                             )
-                            weekEventLabel.beVisibleIf(anchoTexto >= cincoLetras)
+                            if (anchoTexto < cincoLetras) {
+                                weekEventLabel.text = ""
+                            }
                         }
 
                         root.setOnClickListener {
