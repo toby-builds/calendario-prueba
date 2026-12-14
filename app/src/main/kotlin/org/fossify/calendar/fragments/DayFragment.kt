@@ -156,6 +156,32 @@ class DayFragment : Fragment() {
         }
     }
 
+    /**
+     * Deja el scroll en [y] y lo vuelve a pedir hasta que quede ahi.
+     *
+     * El alto de la hora se fija con ajustarA(), que pide otra medida de la rejilla. Si el
+     * ScrollView mide justo entre esos dos pasos, su scrollTo se recorta al alto que tenia el
+     * hijo en ese instante y el dia se quedaba arriba, en la 1 a. m.: el alto de hora si se
+     * aplicaba (57dp) pero el desplazamiento volvia a cero. En el emulador la medida caia
+     * despues y por eso ahi si abria bien. Reintentar deja el mismo resultado en los dos casos.
+     */
+    private fun colocarScroll(y: Int) {
+        var intentos = 0
+        val asegurar = object : Runnable {
+            override fun run() {
+                binding.dayGridScroll.scrollTo(0, y)
+                val quedo = binding.dayGridScroll.scrollY
+                if (quedo != y && intentos < 15) {
+                    intentos++
+                    binding.dayGridScroll.postDelayed(this, 100)
+                } else {
+                    android.util.Log.d("CalcoDia", "scroll final=$quedo objetivo=$y alto=${binding.dayGridScroll.height} intentos=$intentos")
+                }
+            }
+        }
+        binding.dayGridScroll.post(asegurar)
+    }
+
     private fun updateEvents(events: ArrayList<Event>) {
         if (activity == null)
             return
@@ -228,7 +254,7 @@ class DayFragment : Fragment() {
                     // renglon la primera fila queda partida y arriba se ve "p. m." suelto.
                     val medioRenglon = 9f * resources.displayMetrics.density
                     val y = ((horaActual - 1f) * binding.dayGrid.altoDeUnaHora() + medioRenglon).toInt().coerceAtLeast(0)
-                    binding.dayGridScroll.scrollTo(0, y)
+                    colocarScroll(y)
                 }
             }
             // Reintenta hasta que la lista tenga altura de verdad: si no, se queda en medianoche.
