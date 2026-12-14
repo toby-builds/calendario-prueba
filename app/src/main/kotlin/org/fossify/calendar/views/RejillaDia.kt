@@ -9,6 +9,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import org.fossify.calendar.R
+import org.fossify.calendar.helpers.Descripcion
 import org.fossify.calendar.helpers.Formatter
 import org.fossify.calendar.models.Event
 import org.fossify.calendar.extensions.config
@@ -252,27 +253,43 @@ class RejillaDia @JvmOverloads constructor(
                 "$horaInicio - $horaFin"
             }
 
-            // Hasta tres lineas de titulo si el bloque da de alto para ellas.
-            val maxLineas = when {
-                caja.height() > 78 * densidad -> 3
-                caja.height() > 46 * densidad -> 2
-                else -> 1
-            }
+            // Defecto 6: solo se pinta lo que cabe entero. Se cuentan los renglones
+            // con el alto real del bloque, no con umbrales fijos, y la ultima linea
+            // que entra termina en puntos suspensivos en vez de partirse en el canto.
+            val altoRenglon = 15 * densidad
+            val primerRenglon = caja.top + 17 * densidad
+            val renglonesQueCaben = ((caja.bottom - 3 * densidad - primerRenglon) / altoRenglon)
+                .toInt().coerceAtLeast(1)
+            val maxLineas = minOf(
+                when {
+                    caja.height() > 78 * densidad -> 3
+                    caja.height() > 46 * densidad -> 2
+                    else -> 1
+                },
+                renglonesQueCaben
+            )
             val lineas = partirEn(evento.title, pincelTitulo, anchoTexto, maxLineas)
-            var y = caja.top + 17 * densidad
+            var y = primerRenglon
             for (linea in lineas) {
+                if (y > caja.bottom - 3 * densidad) break
                 canvas.drawText(linea, textoX, y, pincelTitulo)
-                y += 15 * densidad
+                y += altoRenglon
             }
 
             if (caja.bottom - y > 4 * densidad) {
                 canvas.drawText(recortar(detalle, pincelDetalle, anchoTexto), textoX, y, pincelDetalle)
-                y += 15 * densidad
+                y += altoRenglon
             }
 
-            // Primera linea de la descripcion, solo si le cabe.
+            // Defecto 5: la primera linea de la descripcion solo si no repite lo que
+            // ya dice el titulo (el torneo y la Navidad salian dos veces en la tarjeta).
             val primeraLinea = evento.description.lineSequence().firstOrNull { it.isNotBlank() }
-            if (!primeraLinea.isNullOrBlank() && caja.bottom - y > 4 * densidad) {
+            val descripcionLimpia = primeraLinea
+                ?.let { Descripcion.normal(Descripcion.sinEmojis(it)) }
+                ?.takeIf { it.length >= 4 }
+            val repiteElTitulo = descripcionLimpia != null &&
+                Descripcion.normal(Descripcion.sinEmojis(evento.title)).contains(descripcionLimpia)
+            if (!primeraLinea.isNullOrBlank() && !repiteElTitulo && caja.bottom - y > 4 * densidad) {
                 canvas.drawText(recortar(primeraLinea, pincelDetalle, anchoTexto), textoX, y, pincelDetalle)
             }
 

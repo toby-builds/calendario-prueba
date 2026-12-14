@@ -218,7 +218,10 @@ class DayFragment : Fragment() {
                     // Hora entera, no fraccionada: con los minutos dentro la primera fila
                     // salia partida y arriba se veia "p. m." sin el numero.
                     val horaActual = ahora.hourOfDay.toFloat()
-                    val y = ((horaActual - 1f) * binding.dayGrid.altoDeUnaHora()).toInt().coerceAtLeast(0)
+                    // La etiqueta de la hora va centrada sobre su linea: sin este medio
+                    // renglon la primera fila queda partida y arriba se ve "p. m." suelto.
+                    val medioRenglon = 9f * resources.displayMetrics.density
+                    val y = ((horaActual - 1f) * binding.dayGrid.altoDeUnaHora() + medioRenglon).toInt().coerceAtLeast(0)
                     binding.dayGridScroll.scrollTo(0, y)
                 }
             }
