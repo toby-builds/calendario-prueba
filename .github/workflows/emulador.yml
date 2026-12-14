@@ -86,7 +86,7 @@ jobs:
           sleep 7
           adb exec-out screencap -p > evidencia/v2-dia.png
           # 9, 11 y 12: ficha del evento, tocando la tarjeta.
-          python3 ci/tocar_xy.py 350 1655 || true
+          python3 ci/tocar_xy.py 400 1755 || true
           sleep 7
           adb exec-out screencap -p > evidencia/v3-ficha.png
           adb shell input swipe 540 1800 540 1100 600 || true
@@ -95,7 +95,13 @@ jobs:
           adb shell input keyevent 4 || true
           sleep 4
           # 3: la vista del dia bajando hasta el final de la rejilla.
-          adb shell input swipe 100 1900 100 700 600 || true
+          adb shell input motionevent DOWN 950 1900 || true
+          adb shell input motionevent MOVE 950 1700 || true
+          adb shell input motionevent MOVE 950 1500 || true
+          adb shell input motionevent MOVE 950 1250 || true
+          adb shell input motionevent MOVE 950 1000 || true
+          adb shell input motionevent MOVE 950 800 || true
+          adb shell input motionevent UP 950 800 || true
           sleep 4
           adb exec-out screencap -p > evidencia/v2b-dia-abajo.png
           # 7: formulario de evento nuevo, tocando un hueco vacio de la rejilla.
