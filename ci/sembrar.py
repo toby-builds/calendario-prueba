@@ -1,3 +1,4 @@
+import os
 import sqlite3, sys, time
 
 ruta = sys.argv[1]
@@ -160,6 +161,12 @@ print("events:", [c[0] for c in cols])
 ahora = int(time.time())
 inicio = ahora
 fin = ahora + 2 * 3600 * 1000
+
+# Para las capturas de la auditoria: con SEMBRAR_LIMITE=2 se siembran solo los dos primeros
+# eventos, que es lo que de verdad va a tener un dia normal.
+limite = int(os.environ.get("SEMBRAR_LIMITE", "0") or 0)
+if limite > 0:
+    EVENTOS = EVENTOS[:limite]
 
 for numero, partido in enumerate(EVENTOS, start=1):
     valores = {
