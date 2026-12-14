@@ -851,12 +851,17 @@ class EventActivity : SimpleActivity() {
         if (agrupada.tienePartido) {
             binding.equipoA.text = agrupada.equipoA
             binding.equipoB.text = agrupada.equipoB
+            // O los dos equipos con escudo o ninguno: media linea con escudo y media sin el
+            // se ve como un fallo, no como una eleccion.
             val escudoA = Escenas.cresta(this, agrupada.equipoA)
-            binding.escudoA.beVisibleIf(escudoA != 0)
-            if (escudoA != 0) binding.escudoA.setImageResource(escudoA)
             val escudoB = Escenas.cresta(this, agrupada.equipoB)
-            binding.escudoB.beVisibleIf(escudoB != 0)
-            if (escudoB != 0) binding.escudoB.setImageResource(escudoB)
+            val conEscudos = escudoA != 0 && escudoB != 0
+            binding.escudoA.beVisibleIf(conEscudos)
+            binding.escudoB.beVisibleIf(conEscudos)
+            if (conEscudos) {
+                binding.escudoA.setImageResource(escudoA)
+                binding.escudoB.setImageResource(escudoB)
+            }
         }
         binding.detalleDescripcion.beVisibleIf(agrupada.detalle.isNotEmpty())
         binding.detalleDescripcion.text = agrupada.detalle.joinToString("\n")

@@ -110,6 +110,8 @@ jobs:
           adb exec-out cat /sdcard/ui.xml > evidencia/00-ficha-volcado.xml || true
           grep -o 'content-desc="[^"]*"' evidencia/00-ficha-volcado.xml | sort -u | head -20 | tee evidencia/descripciones.txt || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/antes.db || true
+          # De donde salen las tildes: se guarda la descripcion tal cual esta en la base.
+          python3 -c "import sqlite3;c=sqlite3.connect('/tmp/antes.db');f=c.execute(\"select id, description from events where description like '%rbitro%' limit 1\").fetchone();print('id',f[0]);print(f[1][:200].encode('unicode_escape').decode());print(f[1][:200].encode('utf-8').hex()[:400])" | tee evidencia/descripcion-hex.txt || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/antes.db-wal || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db-shm > /tmp/antes.db-shm || true
           python3 ci/estado.py /tmp/antes.db | tee evidencia/antes-de-guardar.txt || true
