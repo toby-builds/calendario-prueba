@@ -268,7 +268,16 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
                             textoChip.color = evento.color
                             canvas.save()
                             canvas.clipRect(chipIzq + 3 * densidad, yChip, chipDer - 3 * densidad, yChip + chipAlto)
-                            canvas.drawText(evento.title, chipIzq + 4 * densidad, yChip + chipAlto * 0.78f, textoChip)
+                            // El chip del mes lleva el nombre, no los emojis: con los emojis dentro
+                            // solo cabian tres letras. Y si aun no cabe, puntos suspensivos.
+                            val anchoChip = chipDer - chipIzq - 7 * densidad
+                            val recortado = TextUtils.ellipsize(
+                                sinEmojis(evento.title),
+                                TextPaint(textoChip),
+                                anchoChip,
+                                TextUtils.TruncateAt.END
+                            ).toString()
+                            canvas.drawText(recortado, chipIzq + 4 * densidad, yChip + chipAlto * 0.78f, textoChip)
                             canvas.restore()
                             yChip += chipAlto + 1.5f * densidad
                         }
@@ -319,6 +328,12 @@ class MonthView(context: Context, attrs: AttributeSet, defStyle: Int) : View(con
 
         // Las barras largas del mes se sustituyen por etiquetas dentro de la celda.
     }
+
+    /** Fuera los emojis del texto del chip: ocupan el ancho y dejan el nombre en tres letras. */
+    private fun sinEmojis(texto: String): String =
+        texto.replace(Regex("""[\p{So}\p{Sk}\p{Cn}\uFE0F\u200D\u20E3]+"""), " ")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
 
     private fun drawGrid(canvas: Canvas) {
         // Sin verticales: Apple no las tiene en el mes, solo la rayita entre semana y semana.

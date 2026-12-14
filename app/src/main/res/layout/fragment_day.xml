@@ -103,6 +103,7 @@
         android:layout_height="match_parent"
         android:layout_below="@+id/top_value"
         android:clipToPadding="false"
+        android:paddingBottom="96dp"
         android:layoutAnimation="@anim/layout_animation"
         app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
 

@@ -898,7 +898,17 @@ class EventActivity : SimpleActivity() {
             binding.franjaCategoria.visibility = View.GONE
             return
         }
-        val emojis = org.fossify.calendar.helpers.EmojiCalendario.para(nombre)
+        // Si el titulo ya empieza por la categoria, la franja la repite: no se pinta.
+        val tituloSinEmojis = binding.eventTitle.text.toString()
+            .replace(Regex("""[\p{So}\p{Sk}\p{Cn}\uFE0F\u200D\u20E3]+"""), " ")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+        if (tituloSinEmojis.startsWith(nombre, ignoreCase = true)) {
+            binding.franjaCategoria.visibility = View.GONE
+            return
+        }
+        // El 🏟️ de la categoria es el mismo que lleva la linea del lugar: se quita de aqui.
+        val emojis = org.fossify.calendar.helpers.EmojiCalendario.para(nombre).filterNot { it.contains("\uD83C\uDFDF") }
         val tinta = if (color == 0) getProperPrimaryColor() else color
         binding.franjaEmojis.text = emojis.joinToString(" ")
         binding.franjaEmojis.beVisibleIf(emojis.isNotEmpty())
@@ -2125,6 +2135,8 @@ class EventActivity : SimpleActivity() {
             }
 
             val timePicker = MaterialTimePicker.Builder()
+                // Tema propio solo para este dialogo: el "a. m." / "p. m." del medio dia.
+                .setTheme(R.style.RelojConContraste)
                 .setTimeFormat(timeFormat)
                 .setHour(mEventStartDateTime.hourOfDay)
                 .setMinute(mEventStartDateTime.minuteOfHour)
@@ -2173,6 +2185,8 @@ class EventActivity : SimpleActivity() {
             }
 
             val timePicker = MaterialTimePicker.Builder()
+                // Tema propio solo para este dialogo: el "a. m." / "p. m." del medio dia.
+                .setTheme(R.style.RelojConContraste)
                 .setTimeFormat(timeFormat)
                 .setHour(mEventEndDateTime.hourOfDay)
                 .setMinute(mEventEndDateTime.minuteOfHour)

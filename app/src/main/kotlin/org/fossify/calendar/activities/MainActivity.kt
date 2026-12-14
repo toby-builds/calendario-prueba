@@ -448,6 +448,9 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     private fun aplicarBarraDia() {
         binding.mainMenu.beVisibleIf(binding.mainMenu.isSearchOpen)
         val esDia = config.storedView == DAILY_VIEW
+        // En la agenda del mes el "+" de la barra ya crea un evento: el flotante sobra y
+        // duplica el boton. En la vista del dia se queda, porque ahi no crea: lleva a hoy.
+        binding.calendarFab.beVisibleIf(config.storedView != MONTHLY_DAILY_VIEW)
         val ocultarCaja = esDia && !binding.mainMenu.isSearchOpen
         // En la vista del día la barra toma el mismo color que el cuerpo, sin cambio de tono.
         // El boton de crear de abajo va en el rojo de acento de la app cuando es la vista del dia.

@@ -44,10 +44,24 @@ jobs:
           adb wait-for-device
           adb root >/dev/null 2>&1 || true
           adb remount >/dev/null 2>&1 || true
+<<<<<<< HEAD
           # Sin red: la app no puede traer ni subir nada del calendario de verdad.
           adb shell svc wifi disable || true
           adb shell svc data disable || true
           adb shell settings put global airplane_mode_on 1 || true
+=======
+          # El servidor de verdad queda inalcanzable: la app no puede traer ni tocar
+          # los eventos de Toby desde el emulador.
+          # El bloqueo por /system/etc/hosts no sirve en este runner: el sistema de archivos
+          # sale de solo lectura y la app alcanza el servidor de verdad. Se corta la red del
+          # emulador entera, que es lo unico que impide que una prueba escriba en el calendario.
+          adb shell svc wifi disable || true
+          adb shell svc data disable || true
+          adb shell settings put global airplane_mode_on 1 || true
+          adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true || true
+          adb shell "ping -c 1 -W 2 calendario-api.cesarronier.workers.dev" 2>&1 | tee evidencia/red.txt || true
+          adb shell 'cat /system/etc/hosts' | tee evidencia/hosts.txt
+>>>>>>> main
           adb install apk/*.apk
           adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true

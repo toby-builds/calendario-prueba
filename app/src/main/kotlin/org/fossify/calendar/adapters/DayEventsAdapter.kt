@@ -115,7 +115,18 @@ class DayEventsAdapter(activity: SimpleActivity, val events: ArrayList<Event>, r
                 }
             }
 
-            eventItemDescription.text = if (replaceDescriptionWithLocation) event.location else event.description.replace("\n", " ")
+            // La primera linea de la nota suele ser el mismo dato que ya dice el titulo
+            // (el torneo, el festivo): si lo repite, no se pinta.
+            val primeraLinea = event.description.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+            val repetida = primeraLinea.isNotEmpty() &&
+                sinEmojis(event.title).contains(sinEmojis(primeraLinea), ignoreCase = true)
+            eventItemDescription.text = when {
+                replaceDescriptionWithLocation -> event.location
+                repetida -> ""
+                else -> primeraLinea
+            }
+            eventItemDescription.maxLines = 1
+            eventItemDescription.ellipsize = android.text.TextUtils.TruncateAt.END
             eventItemDescription.beVisibleIf(displayDescription && eventItemDescription.text.isNotEmpty())
             eventItemColorBar.background.applyColorFilter(event.color)
 
@@ -171,4 +182,10 @@ class DayEventsAdapter(activity: SimpleActivity, val events: ArrayList<Event>, r
             }
         }
     }
+
+    /** Texto sin emojis, para comparar dos lineas que dicen lo mismo con adornos distintos. */
+    private fun sinEmojis(texto: String): String =
+        texto.replace(Regex("""[\p{So}\p{Sk}\p{Cn}\uFE0F\u200D\u20E3]+"""), " ")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
 }

@@ -161,6 +161,7 @@ print("events:", [c[0] for c in cols])
 ahora = int(time.time())
 inicio = ahora
 fin = ahora + 2 * 3600
+<<<<<<< HEAD
 
 # Para las capturas de la auditoria: con SEMBRAR_LIMITE=2 se siembran solo los dos primeros
 # eventos, que es lo que de verdad va a tener un dia normal.
@@ -170,6 +171,8 @@ if limite > 0:
 cuales = os.environ.get("SEMBRAR_CUALES", "").strip()
 if cuales:
     EVENTOS = [EVENTOS[int(i) - 1] for i in cuales.split(",") if i.strip().isdigit()]
+=======
+>>>>>>> main
 
 for numero, partido in enumerate(EVENTOS, start=1):
     valores = {
