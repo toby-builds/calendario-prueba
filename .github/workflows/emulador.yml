@@ -116,6 +116,8 @@ jobs:
           adb exec-out screencap -p > evidencia/v4b-titulo-tocado.png
           adb shell uiautomator dump /sdcard/ui4b.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4b.xml > evidencia/ui4b-titulo.xml || true
+          # El aplazo: cuanto se aplazo y a que hora vuelve.
+          python3 ci/aplazo.py | tee evidencia/aplazo.txt
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-formulario.xml || true
           # 8: selector de hora, tocando la hora de inicio del formulario.

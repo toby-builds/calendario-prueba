@@ -123,6 +123,13 @@ else
   echo "FALLO: el titulo del formulario no se deja tocar" | tee -a evidencia/formulario.txt evidencia/fallos.txt
 fi
 
+# El aplazo: tiene que quedar en la cortina cuanto se aplazo y a que hora vuelve a sonar.
+if python3 ci/aplazo.py; then
+  echo "aplazo: OK" | tee -a evidencia/aplazo.txt
+else
+  echo "FALLO: el aplazo no muestra el tiempo ni la hora" | tee -a evidencia/aplazo.txt evidencia/fallos.txt
+fi
+
 # Avisos de Google: el paquete instalado tiene que llevar el servicio de Firebase y la app
 # tiene que haber pedido su token al arrancar. Sin eso el aviso no llega al telefono.
 {
