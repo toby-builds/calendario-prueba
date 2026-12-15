@@ -63,6 +63,21 @@ El mensaje va **sin bloque `notification`**: es un aviso de datos con prioridad 
 despierte la app y sea ella la que pinte el aviso con su alarma. Si se añadiera el bloque, Android
 pintaría además una segunda notificación por su cuenta.
 
+## Cómo se pone la llave del servidor
+
+- Cuenta de servicio: `firebase-adminsdk-fbsvc@calendario-toby.iam.gserviceaccount.com`
+  (proyecto `calendario-toby`, número 873968048743, API de FCM v1 habilitada).
+- El JSON completo está en la bóveda de Toby como
+  **"Firebase Cloud Messaging - cuenta de servicio (calendario-toby)"**. Ojo: son ~2.4 KB y la
+  bóveda topa en 512 bytes el campo de contraseña, así que no se saca a un archivo con las
+  herramientas normales.
+- En el worker se guarda como secreto con el nombre **`FCM_SERVICE_ACCOUNT`** (el JSON entero,
+  tal cual). Nunca va en el código ni en el repositorio.
+- Después hay que volver a publicar el worker para que tome `worker/fcm.js` y la ruta nueva.
+
+El tema es **`calendario`**, igual en la suscripción de la app y en el envío. Si cambia en un
+lado y no en el otro, el aviso no llega.
+
 ## Cómo se prueba
 
 1. Compilar el clon en Actions (`APK` → *Run workflow*, o un push a `main`) y bajar el `apk-debug`.
