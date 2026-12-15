@@ -7,6 +7,7 @@ import org.fossify.calendar.helpers.DayIcon
 import org.fossify.calendar.extensions.config
 import org.fossify.calendar.extensions.hasDummyAlarm
 import org.fossify.calendar.jobs.AppStartupWorker
+import org.fossify.calendar.push.AvisosFcm
 import org.fossify.calendar.sync.SyncScheduler
 import org.fossify.commons.FossifyApp
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -16,6 +17,9 @@ class App : FossifyApp() {
         super.onCreate()
         // Red de seguridad: si la app se cae, avisa al servidor y deja la vista del dia en lista.
         org.fossify.calendar.sync.CrashReporter.instalar(this)
+        // Avisos de Google: pide el token y se apunta al tema. Si la compilacion no lleva
+        // Firebase (o el telefono no tiene los servicios de Google), no hace nada.
+        AvisosFcm.registrar(this)
         // Sin temporizador: la app no consulta sola. Baja al abrir y sube cuando él toca algo.
         // Si WorkManager no esta listo (arranque raro del sistema), no se puede tumbar la app entera.
         try {

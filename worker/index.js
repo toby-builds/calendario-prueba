@@ -1,6 +1,8 @@
 // API del calendario: eventos de una sola persona, sin cifrado.
 // Auth: Authorization: Bearer <API_TOKEN> (secreto del worker).
 
+import { enviarAviso } from './fcm.js';
+
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
 
 function json(data, status = 200) {
@@ -180,6 +182,27 @@ export default {
       return json({ ok: true });
     }
 
+    // Aviso suelto a los telefonos por Firebase (el despertador de Google).
+    // Se puede llamar sin evento: sirve para probar que el aviso llega al telefono.
+    if (request.method === 'POST' && path === '/api/aviso') {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: 'bad_json' }, 400);
+      }
+      const resultado = await enviarAviso(env, {
+        tema: body?.tema,
+        titulo: body?.titulo,
+        cuerpo: body?.cuerpo,
+        datos: body?.datos,
+      });
+      if (!resultado.ok) {
+        return json({ ok: false, error: resultado.error }, 502);
+      }
+      return json({ ok: true, id: resultado.id, tema: resultado.tema });
+    }
+
     if (request.method === 'GET' && path === '/api/events') {
       const since = Number(url.searchParams.get('since') || 0);
       const events = await listSince(env, Number.isFinite(since) ? since : 0);
@@ -212,6 +235,13 @@ export default {
       await upsert(env, rows, now);
       const wire = rows.map((r) => toWire({ ...r, created_at: now }));
       await notify(env, wire);
+      // Despierta los telefonos por Firebase. Sin la llave puesta el aviso no sale y el
+      // evento se ve igual al abrir la app (o en la bajada de los 15 minutos).
+      try {
+        await enviarAviso(env, { datos: { eventos: JSON.stringify(wire) } });
+      } catch (e) {
+        // sin llave o sin red: el guardado ya quedo hecho
+      }
       return json({ now, events: wire });
     }
 
@@ -227,7 +257,14 @@ export default {
         return json({ error: 'no_ids', now }, 400);
       }
       await tombstone(env, ids, now);
-      await notify(env, ids.map((id) => ({ id, deleted: true, updatedAt: now })));
+      const lapidas = ids.map((id) => ({ id, deleted: true, updatedAt: now }));
+      await notify(env, lapidas);
+      // El telefono se entera del borrado por Firebase, igual que de un evento nuevo.
+      try {
+        await enviarAviso(env, { datos: { eventos: JSON.stringify(lapidas) } });
+      } catch (e) {
+        // sin llave o sin red: el borrado ya quedo hecho en la base
+      }
       return json({ now, deleted: ids.length });
     }
 

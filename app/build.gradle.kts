@@ -9,6 +9,16 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+// Avisos de Google (Firebase Cloud Messaging).
+// app/google-services.json solo tiene registradas las dos apps del clon
+// (com.calendario.propio.clon y com.calendario.propio.clon.debug). En una compilacion
+// sin -PCLON el plugin no encontraria su cliente y tumbaria el build, asi que se aplica
+// solo cuando se compila el clon. Cuando la app oficial tenga su entrada en ese archivo,
+// se quita esta condicion y el plugin va para todas.
+if (project.hasProperty("CLON")) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
@@ -165,6 +175,8 @@ dependencies {
     implementation(libs.bundles.room)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.okhttp)
+    // Avisos de Google: el despertador que sustituye a la conexion permanente.
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")

@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import org.fossify.calendar.helpers.DayIcon
-import org.fossify.calendar.services.LiveService
 import org.fossify.commons.helpers.ensureBackgroundThread
 
 /**
@@ -24,7 +23,6 @@ class DayIconReceiver : BroadcastReceiver() {
             DayIcon.sync(context.applicationContext)
             DayIcon.scheduleMidnight(context.applicationContext)
         }
-        LiveService.start(context.applicationContext)
     }
 }
 

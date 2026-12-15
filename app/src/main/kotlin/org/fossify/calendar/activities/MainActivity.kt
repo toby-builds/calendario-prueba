@@ -62,7 +62,7 @@ import org.fossify.calendar.helpers.FLAG_ALL_DAY
 import org.fossify.calendar.helpers.FLAG_MISSING_YEAR
 import org.fossify.calendar.helpers.Formatter
 import org.fossify.calendar.helpers.DayIcon
-import org.fossify.calendar.services.LiveService
+import org.fossify.calendar.sync.LiveSync
 import org.fossify.calendar.sync.SyncScheduler
 import org.fossify.calendar.helpers.Formatter.DAYCODE_PATTERN
 import org.fossify.calendar.helpers.HolidayHelper
@@ -336,7 +336,9 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         super.onResume()
         empezarAEscucharEventos()
         SyncScheduler.pullOnOpen(this)
-        LiveService.start(this)
+        // La conexion viva queda solo mientras la app esta abierta: con la app cerrada el
+        // aviso llega por Firebase y ya no hace falta la notificacion permanente.
+        LiveSync.start(this)
         ensureBackgroundThread { DayIcon.sync(this) }
         maybeAskBatteryExemption()
         if (mStoredTextColor != getProperTextColor() || mStoredBackgroundColor != getProperBackgroundColor() || mStoredPrimaryColor != getProperPrimaryColor()
@@ -413,6 +415,8 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     override fun onPause() {
         super.onPause()
         dejarDeEscucharEventos()
+        // Al salir se suelta la conexion: ya no hay servicio que la mantenga despierta.
+        LiveSync.stop()
         storeStateVariables()
     }
 

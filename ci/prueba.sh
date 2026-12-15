@@ -114,3 +114,18 @@ adb shell wm size | tee evidencia/pantalla.txt
 adb shell wm density | tee -a evidencia/pantalla.txt
 adb logcat -d -b crash > evidencia/crash.txt || true
 echo 'Capturas de cajon, Mes, Semana y Dia listas'
+
+# Avisos de Google: el paquete instalado tiene que llevar el servicio de Firebase y la app
+# tiene que haber pedido su token al arrancar. Sin eso el aviso no llega al telefono.
+{
+  echo "=== servicio de avisos en el paquete instalado ==="
+  adb shell dumpsys package "$PACKAGE" | grep -i "AvisosFcm" | head -5
+  echo "=== Firebase en el registro del arranque ==="
+  adb logcat -d | grep -iE "firebase|FirebaseMessaging|FCM" | tail -25
+} | tee evidencia/firebase.txt
+if ! grep -qi "AvisosFcm" evidencia/firebase.txt; then
+  echo "FALLO: el paquete instalado no lleva el servicio de avisos de Firebase" | tee -a evidencia/fallos.txt
+fi
+if ! grep -qiE "Firebase|token" evidencia/firebase.txt; then
+  echo "SIN CONFIRMAR: la app no dejo rastro de Firebase en el registro" | tee -a evidencia/fallos.txt
+fi

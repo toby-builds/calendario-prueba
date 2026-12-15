@@ -23,6 +23,11 @@ object LiveSync {
     @Volatile
     private var connected = false
 
+    // Cierto entre stop() y el siguiente start(): el cierre del socket dispara onClosed, y sin
+    // esta bandera el reintento automatico volveria a conectar justo cuando la app se cerro.
+    @Volatile
+    private var parado = false
+
     private val handler = Handler(Looper.getMainLooper())
     private var intentos = 0
     private var appCtx: Context? = null
@@ -49,6 +54,7 @@ object LiveSync {
     private var socketDesde = 0L
 
     fun start(context: Context) {
+        parado = false
         if (!SyncApi.isConfigured() || connected) {
             return
         }
@@ -125,6 +131,9 @@ object LiveSync {
 
     /** Reintenta con espera creciente: 2 s, 4 s, 8 s... hasta 2 minutos. Asi el aviso no se pierde si el socket cae. */
     private fun reconectar() {
+        if (parado) {
+            return
+        }
         val ctx = appCtx ?: return
         intentos = (intentos + 1).coerceAtMost(7)
         val espera = minOf(120_000L, 2_000L * (1L shl (intentos - 1)))
@@ -135,6 +144,7 @@ object LiveSync {
     fun isConnected(): Boolean = connected
 
     fun stop() {
+        parado = true
         handler.removeCallbacksAndMessages(null)
         try {
             socket?.close(1000, "bye")
