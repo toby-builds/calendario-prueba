@@ -84,8 +84,17 @@ class AvisosFcm : FirebaseMessagingService() {
                 val app = context.applicationContext
                 FirebaseMessaging.getInstance().subscribeToTopic(TEMA)
                 FirebaseMessaging.getInstance().token.addOnCompleteListener { tarea ->
-                    val token = tarea.result
-                    if (tarea.isSuccessful && token != null) {
+                    // Sin servicios de Google la tarea falla, y leer .result en una tarea fallida
+                    // lanza y tumba la app: se mira primero si salio bien, y aun asi se protege.
+                    if (!tarea.isSuccessful) {
+                        return@addOnCompleteListener
+                    }
+                    val token = try {
+                        tarea.result
+                    } catch (t: Throwable) {
+                        null
+                    }
+                    if (token != null) {
                         guardarToken(app, token)
                     }
                 }
