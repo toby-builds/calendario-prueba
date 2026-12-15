@@ -225,6 +225,20 @@ class EventActivity : SimpleActivity() {
         }
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.eventNestedScrollview))
+        // La barra flotante del formulario (barra_flotante, activity_event.xml) se dibujaba
+        // debajo de la barra del sistema: setupEdgeToEdge solo rellena el borde de abajo del
+        // scroll, asi que el chulo y el menu quedaban tapados. Se le suma el alto de arriba.
+        val altoBarra = (56 * resources.displayMetrics.density).toInt()
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.barraFlotante) { vista, insets ->
+            val arriba = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).top
+            val params = vista.layoutParams
+            if (params != null && params.height != altoBarra + arriba) {
+                params.height = altoBarra + arriba
+                vista.layoutParams = params
+                vista.setPadding(vista.paddingLeft, arriba, vista.paddingRight, vista.paddingBottom)
+            }
+            insets
+        }
 
         val intent = intent ?: return
         mWasContactsPermissionChecked = hasPermission(PERMISSION_READ_CONTACTS)
@@ -990,7 +1004,10 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun setupNewEvent() {
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        // El teclado ya no sube solo al abrir el formulario: lo hacia con
+        // SOFT_INPUT_STATE_ALWAYS_VISIBLE y tapaba la barra del formulario. El cursor queda en
+        // el titulo, pero el teclado espera a que el usuario toque el campo.
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         binding.eventTitle.requestFocus()
         binding.eventToolbar.title = ""
 

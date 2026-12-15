@@ -184,10 +184,14 @@ jobs:
             fi
             adb shell am force-stop "$PACKAGE"
             sleep 2
-            capturar cajon  "$tema"
-            capturar mes    "$tema"
-            capturar semana "$tema"
-            capturar dia    "$tema"
+            capturar cajon     "$tema"
+            capturar mes       "$tema"
+            capturar semana    "$tema"
+            capturar dia       "$tema"
+            # El formulario de evento nuevo: comprueba que abre con el teclado OCULTO y con
+            # la barra del chulo y el menu a la vista (ci/vista.py mira el estado del teclado
+            # en el sistema y las cajas de la barra flotante).
+            capturar formulario "$tema"
           done
 
           # Medidas reales de la pantalla, para comparar con el calco sin adivinar.

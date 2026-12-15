@@ -252,8 +252,10 @@ class DayFragment : Fragment() {
                     }
                     // La etiqueta de la hora va centrada sobre su linea: sin este medio
                     // renglon la primera fila queda partida y arriba se ve "p. m." suelto.
-                    val medioRenglon = 9f * resources.displayMetrics.density
-                    val y = ((horaActual - 1f) * binding.dayGrid.altoDeUnaHora() + medioRenglon).toInt().coerceAtLeast(0)
+                    // Media fila de aire por encima de la hora, para que la primera linea no
+                    // quede pegada al borde, igual que se ve en Semana.
+                    val fila = binding.dayGrid.altoDeUnaHora()
+                    val y = (horaActual * fila - fila / 2f).toInt().coerceAtLeast(0)
                     colocarScroll(y)
                 }
             }

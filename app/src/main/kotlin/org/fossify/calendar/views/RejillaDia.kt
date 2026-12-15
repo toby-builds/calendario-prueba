@@ -89,7 +89,11 @@ class RejillaDia @JvmOverloads constructor(
     var etiquetaDia: String = ""
     var numeroDia: String = ""
 
-    private val margenSuperior = (12 * densidad)
+    // Aire de arriba: una fila de hora entera, la misma regla que la vista Semana, que rellena
+    // su columna de horas con una fila (WeekFragmentsHolder.addHours: setPadding(0, itemHeight, 0, 0)).
+    // Antes eran 12dp fijos y la etiqueta de la 1 quedaba pegada a la banda del dia.
+    private val margenSuperior: Float
+        get() = filaHora
 
     private val pincelAhora = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         strokeWidth = 2 * resources.displayMetrics.density

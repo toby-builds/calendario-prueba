@@ -29,11 +29,13 @@ EVIDENCIA = sys.argv[2] if len(sys.argv) > 2 else "evidencia"
 ETIQUETA = sys.argv[3] if len(sys.argv) > 3 else MODO
 INTENTOS = 5
 
-OPCIONES = {"mes": "Mes", "semana": "Semana", "dia": "Día", "cajon": None}
+OPCIONES = {"mes": "Mes", "semana": "Semana", "dia": "Día", "cajon": None, "formulario": None}
 ID_HORA = "/weekly_view_hour_textview"
 ID_DIA = "/week_day_label"
 ID_BANDA = "/banda_numero"
 ID_MES = "/month_view_background"
+ID_FORM = "/event_toolbar"
+ID_BARRA = "/barra_flotante"
 CELDAS_MES = 42
 
 
@@ -76,6 +78,12 @@ def textos(nodos):
     return [(n.get("text") or "").strip() for n in nodos if (n.get("text") or "").strip()]
 
 
+def teclado_visible():
+    """El teclado blando se consulta al sistema, no se adivina por la foto."""
+    out = adb("shell", "dumpsys", "input_method").stdout
+    return "mInputShown=true" in out or "mIsInputViewShown=true" in out
+
+
 def cajon_abierto(nodos):
     """El cajon abierto se reconoce por su titulo; las vistas no lo tienen."""
     return any(t == "Mis calendarios" for t in textos(nodos))
@@ -85,6 +93,12 @@ def cumple(nodos):
     """Devuelve (si_cumple, descripcion). Cada vista por una senal positiva."""
     if MODO == "cajon":
         return cajon_abierto(nodos), f"textos={len(textos(nodos))}"
+
+    # Formulario de evento nuevo: abierto y con el teclado OCULTO.
+    if MODO == "formulario":
+        abierto = len(con_id(nodos, ID_FORM)) > 0
+        teclado = teclado_visible()
+        return (abierto and not teclado), f"formulario={abierto} teclado={teclado}"
 
     # Con el cajon abierto encima, el volcado sigue viendo la vista de abajo: no vale.
     if cajon_abierto(nodos):
@@ -108,7 +122,8 @@ def cajas(nodos):
     """Deja escritas las cajas reales de las rejillas y las horas: sirve para medir sin adivinar."""
     filas = []
     for sufijo in ("/day_grid_scroll", "/day_grid", "/week_events_scrollview",
-                   "/week_horizontal_grid_holder", "/month_view_wrapper"):
+                   "/week_horizontal_grid_holder", "/month_view_wrapper",
+                   "/event_toolbar", "/barra_flotante"):
         for n in con_id(nodos, sufijo):
             filas.append(f"{sufijo} bounds={n.get('bounds')}")
     horas = [(n.get("text") or "").strip() for n in con_id(nodos, ID_HORA)]
@@ -171,6 +186,14 @@ for intento in range(1, INTENTOS + 1):
         if menu is not None:
             tocar(menu, "cab_menu")
         time.sleep(3)
+        continue
+
+    # Formulario: se toca el "+" de la cabecera y se espera a que abra.
+    if MODO == "formulario":
+        mas = next((n for n in nodos if (n.get("resource-id") or "").endswith("/cab_mas")), None)
+        if mas is not None:
+            tocar(mas, "cab_mas")
+            time.sleep(5)
         continue
 
     menu = next((n for n in nodos if (n.get("resource-id") or "").endswith("/cab_menu")), None)
