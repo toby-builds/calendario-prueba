@@ -103,6 +103,16 @@ jobs:
           adb wait-for-device
           adb root >/dev/null 2>&1 || true
           adb remount >/dev/null 2>&1 || true
+          # El emulador se pone al tamano del telefono de Toby: 360 x 816 dp a 320 dpi,
+          # o sea 720 x 1632 px. El perfil del emulador es 411 x 914 dp y sale mas holgado:
+          # la foto ensenaria un hueco que su telefono no tiene.
+          adb shell wm size 720x1632 || true
+          adb shell wm density 320 || true
+          { adb shell wm size; adb shell wm density; } | tee evidencia/pantalla-inicio.txt
+          if ! grep -q "720x1632" evidencia/pantalla-inicio.txt; then
+            echo "FALLO: el emulador no quedo en 720x1632 px; no se captura nada" | tee -a evidencia/pantalla-inicio.txt
+            exit 1
+          fi
           echo "android=$(adb shell getprop ro.build.version.release) sdk=$(adb shell getprop ro.build.version.sdk)" | tee evidencia/sistema.txt
           echo "kvm=$(test -c /dev/kvm && echo si || echo no)" | tee -a evidencia/sistema.txt
           # Sin red: la app no puede traer ni subir nada del calendario de verdad.
@@ -185,6 +195,9 @@ jobs:
             adb shell am force-stop "$PACKAGE"
             sleep 2
             capturar cajon     "$tema"
+            # El mismo cajon desplazado al final: es la foto en la que Ajustes, Buscar y
+            # Compartir se ven ENTEROS por encima de la barra del sistema.
+            capturar cajon_final "$tema"
             capturar mes       "$tema"
             capturar semana    "$tema"
             capturar dia       "$tema"

@@ -10,8 +10,13 @@
 <resources>
 
     <!-- ===== CAJON ===== -->
-    <!-- nav:76 (14dp arriba del texto) + nav:86 (14dp abajo) -->
-    <dimen name="cajon_fila_alto">47dp</dimen>
+    <!-- Proton: nav:76 (14dp arriba del texto) + nav:86 (14dp abajo) = 47dp.
+         Aqui baja a 40dp: es la UNICA medida que se aparta de Proton y solo en el alto de
+         fila, para que las 14 filas del cajon quepan sin desplazar en la pantalla del usuario
+         (360x816dp, medida sobre su captura). El texto, los margenes y los iconos no cambian:
+         el texto queda centrado con 10dp de aire arriba y abajo en vez de 14dp.
+         Cuentas en Medidas-cajon-1.6.72.md, apartado 6. -->
+    <dimen name="cajon_fila_alto">40dp</dimen>
     <!-- styles:127-131 + values/dimens.xml:45 (icono normal) -->
     <dimen name="cajon_icono">24dp</dimen>
     <!-- nav:63 -->

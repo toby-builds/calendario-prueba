@@ -1367,6 +1367,15 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             }
             insets
         }
+        // El contenido del cajon reserva ademas el alto de la barra de abajo, para que el ultimo
+        // item (Compartir) quede entero por encima de ella y se pueda tocar.
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.cajonScroll) { v, insets ->
+            val abajo = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom
+            if (v.paddingBottom != abajo) {
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, abajo)
+            }
+            insets
+        }
     }
 
     fun abrirCajon() {
@@ -1397,9 +1406,10 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     private fun prepararCajon() {
         val tinta = getProperTextColor()
         val gris = tinta.adjustAlpha(0.55f)
-        // Cabecera con el nombre, como en Proton. Sin correo: la app no tiene cuenta configurada.
-        binding.cajonInicial.text = "M"
-        binding.cajonNombre.text = "Mi calendario"
+        // Cabecera con el nombre, como en Proton (nav_view_main.xml:100-113): circulo con la
+        // inicial y el nombre. Sin correo: no lo pidio.
+        binding.cajonInicial.text = "T"
+        binding.cajonNombre.text = "Toby Maíz"
         binding.cajonNombre.setTextColor(tinta)
         binding.cajonTituloCalendarios.setTextColor(gris)
         binding.cajonTituloMas.setTextColor(gris)
@@ -1474,9 +1484,14 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                     val fila = android.widget.LinearLayout(this)
                     fila.orientation = android.widget.LinearLayout.HORIZONTAL
                     fila.gravity = android.view.Gravity.CENTER_VERTICAL
-                    // Proton: 14dp arriba y abajo del texto y 16/12dp a los lados
-                    // (nav_view_main.xml:76 y :86, item_drawer_calendar.xml:42).
-                    fila.setPadding((16 * densidad).toInt(), (14 * densidad).toInt(), (12 * densidad).toInt(), (14 * densidad).toInt())
+                    // Proton: 16/12dp a los lados (item_drawer_calendar.xml:42). El alto lo fija
+                    // cajon_fila_alto, comun a las 14 filas del cajon, y el texto va centrado:
+                    // asi la zona entera cabe sin desplazar (cuentas en Medidas-cajon-1.6.72.md).
+                    fila.setPadding((16 * densidad).toInt(), 0, (12 * densidad).toInt(), 0)
+                    fila.layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                        resources.getDimensionPixelSize(R.dimen.cajon_fila_alto)
+                    )
 
                     // Caja de ancho fijo: los nombres quedan alineados aunque la fila lleve uno o dos emojis.
                     val cajaEmoji = android.widget.LinearLayout(this)
