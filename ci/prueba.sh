@@ -115,6 +115,14 @@ adb shell wm density | tee -a evidencia/pantalla.txt
 adb logcat -d -b crash > evidencia/crash.txt || true
 echo 'Capturas de cajon, Mes, Semana y Dia listas'
 
+# El hueco de arriba del formulario: se toca el TITULO donde esta y tiene que quedar enfocado.
+# Si la barra flotante vuelve a taparlo, esto falla y no se publica.
+if python3 ci/titulo_formulario.py; then
+  echo "toque del titulo: OK" | tee -a evidencia/formulario.txt
+else
+  echo "FALLO: el titulo del formulario no se deja tocar" | tee -a evidencia/formulario.txt evidencia/fallos.txt
+fi
+
 # Avisos de Google: el paquete instalado tiene que llevar el servicio de Firebase y la app
 # tiene que haber pedido su token al arrancar. Sin eso el aviso no llega al telefono.
 {

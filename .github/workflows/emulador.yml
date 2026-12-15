@@ -108,6 +108,9 @@ jobs:
           python3 ci/tocar_xy.py 800 1000 || true
           sleep 9
           adb exec-out screencap -p > evidencia/v4-formulario.png
+          # El hueco de arriba: se toca el TITULO y tiene que quedar enfocado.
+          # Si la barra flotante vuelve a taparlo, este paso falla.
+          python3 ci/titulo_formulario.py | tee evidencia/formulario.txt
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-formulario.xml || true
           # 8: selector de hora, tocando la hora de inicio del formulario.

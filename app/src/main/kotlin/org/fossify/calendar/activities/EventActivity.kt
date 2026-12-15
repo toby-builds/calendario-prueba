@@ -274,6 +274,35 @@ class EventActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupTopAppBar()
+        // La ilustracion se decide despues de onResume: se vuelve a ajustar aqui por si acaso.
+        binding.root.post { ajustarBarraFlotante() }
+    }
+
+    /**
+     * La barra flotante se dibuja encima del contenido. Con la ilustracion de cabecera no molesta,
+     * porque debajo hay foto. Sin ilustracion (formulario nuevo) el titulo quedaba justo debajo de
+     * la barra: el toque se lo comia la barra y no habia forma de escribir el titulo. Se aparta el
+     * alto de la barra y se quita la banda, para que no quede el parche encima del fondo liso.
+     */
+    private fun ajustarBarraFlotante() {
+        val altoBarraEstado = resources.getIdentifier("status_bar_height", "dimen", "android")
+            .let { if (it > 0) resources.getDimensionPixelSize(it) else 0 }
+        val altoBarra = (56 * resources.displayMetrics.density).toInt() + altoBarraEstado
+        val hayIlustracion = binding.cuadroIlustracion.visibility == View.VISIBLE
+        val nuevoArriba = if (hayIlustracion) 0 else altoBarra
+        if (binding.eventHolder.paddingTop != nuevoArriba) {
+            binding.eventHolder.setPadding(
+                binding.eventHolder.paddingLeft,
+                nuevoArriba,
+                binding.eventHolder.paddingRight,
+                binding.eventHolder.paddingBottom
+            )
+        }
+        if (hayIlustracion) {
+            binding.barraFlotante.setBackgroundResource(R.drawable.degradado_barra)
+        } else {
+            binding.barraFlotante.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        }
     }
 
     private fun setupTopAppBar() {
@@ -973,6 +1002,7 @@ class EventActivity : SimpleActivity() {
         // La ilustracion vuelve a la ficha, como cabecera y con alto contenido.
         binding.cuadroImagen.setImageResource(Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title, mEvent.location))
         binding.cuadroIlustracion.visibility = View.VISIBLE
+        ajustarBarraFlotante()
         // Esquinas redondeadas de la ilustracion, recortando la foto misma.
         recursoIlustracion = Escenas.recursoDeEvento(this, mEvent.scene, tituloCalendario, mEvent.title, mEvent.location)
         // Proporcion acordada: 60% de la pantalla con la ficha recogida, 42% al desplegar.
@@ -1004,6 +1034,9 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun setupNewEvent() {
+        // El formulario nuevo va sin ilustracion: hay que apartar la barra flotante para que no
+        // se coma el toque del titulo.
+        ajustarBarraFlotante()
         // El teclado ya no sube solo al abrir el formulario: lo hacia con
         // SOFT_INPUT_STATE_ALWAYS_VISIBLE y tapaba la barra del formulario. El cursor queda en
         // el titulo, pero el teclado espera a que el usuario toque el campo.
