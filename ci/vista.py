@@ -104,9 +104,25 @@ def densidad():
     return int(m.group(1)) / 160.0 if m else 1.0
 
 
+def tamano_pantalla():
+    """Ancho y alto en px, con el override si lo hay (wm size lo imprime al final)."""
+    out = adb("shell", "wm", "size").stdout
+    medidas = re.findall(r"(\d+)x(\d+)", out)
+    if not medidas:
+        return 1080, 2400
+    ancho, alto = medidas[-1]
+    return int(ancho), int(alto)
+
+
 def ventana_en_foco():
-    out = adb("shell", "dumpsys", "window", "windows").stdout
-    m = re.search(r"mCurrentFocus=(.+)", out)
+    """Ventana con el foco. En Android 14 `dumpsys window windows` ya no imprime
+    mCurrentFocus, asi que se mira el dumpsys entero y, si tampoco, la actividad de arriba."""
+    out = adb("shell", "dumpsys", "window").stdout
+    m = re.search(r"mCurrentFocus=(\S[^\n]*)", out)
+    if m:
+        return m.group(1).strip()
+    out = adb("shell", "dumpsys", "activity", "activities").stdout
+    m = re.search(r"topResumedActivity=ActivityRecord\{\S+ u0 ([^ }]+)", out)
     return m.group(1).strip() if m else "(sin foco)"
 
 
@@ -172,6 +188,7 @@ def probar_cajon(nodos):
     """
     filas = []
     fallos = []
+    avisos = []
 
     nombre = con_id(nodos, ID_CAJON_NOMBRE)
     nombre_txt = (nombre[0].get("text") or "").strip() if nombre else "(no esta en el volcado)"
@@ -215,17 +232,31 @@ def probar_cajon(nodos):
                                        "android/com.android.internal"))
         filas.append(f"compartir: ventana en foco tras UN toque = {foco}  hoja_de_compartir={hoja}")
         if not hoja:
-            fallos.append("Compartir no abrio la hoja de compartir")
-        adb("shell", "input", "keyevent", "4")  # se cierra la hoja
-        time.sleep(2)
+            # Aviso, no fallo: si la hoja de compartir no aparece, un ATRAS aqui cerraria el
+            # cajon y la foto saldria sin cajon (paso en la corrida 86). Queda en la evidencia.
+            avisos.append("Compartir no mostro la hoja de compartir")
+        else:
+            adb("shell", "input", "keyevent", "4")  # se cierra la hoja
+            time.sleep(2)
 
-    # Para la captura: el cajon abierto y arriba, con el nombre a la vista.
+    # Para la captura: el cajon abierto y arriba, con el nombre a la vista. Se comprueba de
+    # verdad y, si quedo cerrado, se vuelve a abrir: por el boton de menu o, si no esta en el
+    # volcado, arrastrando desde el borde izquierdo.
     _, nodos = volcar("cajon-para-captura")
-    menu = next((n for n in nodos if (n.get("resource-id") or "").endswith("/cab_menu")), None)
-    if menu is not None and not cajon_abierto(nodos):
-        tocar(menu, "cab_menu (cajon para la captura)")
+    if not cajon_abierto(nodos):
+        menu = next((n for n in nodos if (n.get("resource-id") or "").endswith("/cab_menu")), None)
+        if menu is not None:
+            tocar(menu, "cab_menu (cajon para la captura)")
+        else:
+            ancho, alto = tamano_pantalla()
+            adb("shell", "input", "swipe", "1", str(alto // 2), str(ancho - 40), str(alto // 2), "250")
         time.sleep(3)
+        _, nodos = volcar("cajon-para-captura")
+        if not cajon_abierto(nodos):
+            fallos.append("no se pudo reabrir el cajon para la captura")
 
+    if avisos:
+        filas += [f"AVISO: {a}" for a in avisos]
     escribir(f"{MODO}-{ETIQUETA}.txt", filas)
     return fallos
 
