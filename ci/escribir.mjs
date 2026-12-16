@@ -11,15 +11,14 @@ const ALFABETO = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const [contrasena, modo, id] = process.argv.slice(2);
 const BASE = 'http://127.0.0.1:8787';
 const TOKEN = 'prueba';
-// La app usa el texto base64 de la sal tal cual, asi que aqui igual.
-const salTexto = process.env.SAL || '';
-const sal = Buffer.from(salTexto, 'utf8');
+// La app usa los bytes de la sal, que viajan en base64.
+const sal = Buffer.from(process.env.SAL || '', 'base64');
 
 if (!contrasena) {
   console.error('FALLO: falta la contrasena');
   process.exit(1);
 }
-if (salTexto.length < 16) {
+if (sal.length < 16) {
   console.error('FALLO: falta la sal del telefono (SAL)');
   process.exit(1);
 }

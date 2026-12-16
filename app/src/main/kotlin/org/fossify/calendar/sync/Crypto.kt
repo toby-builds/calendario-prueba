@@ -76,18 +76,18 @@ object Crypto {
 
     // ---------------------------------------------------------------- llaves y sobres
 
-    private fun derivar(secreto: String, salBase64: String, kdf: String): Pair<ByteArray, String>? {
+    private fun derivar(secreto: String, sal: ByteArray, kdf: String): Pair<ByteArray, String>? {
         val comienzo = System.currentTimeMillis()
         if (kdf == KDF_ARGON) {
             try {
-                val resultado: Argon2KtResult = Argon2Kt().hashPassword(
-                    password = secreto,
-                    salt = salBase64,
+                val resultado: Argon2KtResult = Argon2Kt().hash(
+                    mode = Argon2Mode.ARGON2_ID,
+                    password = secreto.toByteArray(Charsets.UTF_8),
+                    salt = sal,
                     tCostInIterations = ARGON_PASADAS,
                     mCostInKibibyte = ARGON_MEMORIA_KIB,
                     parallelism = ARGON_HILOS,
                     hashLengthInBytes = LARGO_LLAVE,
-                    mode = Argon2Mode.ARGON2_ID,
                     version = Argon2Version.V13
                 )
                 ultimoTiempoKdfMs = System.currentTimeMillis() - comienzo
@@ -97,12 +97,7 @@ object Crypto {
             }
         }
         val fabrica = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-        val especificacion = PBEKeySpec(
-            secreto.toCharArray(),
-            salBase64.toByteArray(Charsets.UTF_8),
-            PBKDF2_VUELTAS,
-            LARGO_LLAVE * 8
-        )
+        val especificacion = PBEKeySpec(secreto.toCharArray(), sal, PBKDF2_VUELTAS, LARGO_LLAVE * 8)
         val bytes = fabrica.generateSecret(especificacion).encoded
         especificacion.clearPassword()
         ultimoTiempoKdfMs = System.currentTimeMillis() - comienzo
@@ -211,12 +206,12 @@ object Crypto {
             val salB = salNueva()
             val codigo = codigoNuevo()
             val codigoBytes = decodificar(codigo) ?: return null
-            val (llaveA, kdf) = derivar(contrasena, Base64.encodeToString(salA, Base64.NO_WRAP), KDF_ARGON) ?: return null
-            val (llaveB, _) = derivar(codigo, Base64.encodeToString(salB, Base64.NO_WRAP), kdf) ?: return null
+            val (llaveA, kdf) = derivar(contrasena, salA, KDF_ARGON) ?: return null
+            val (llaveB, _) = derivar(codigo, salB, kdf) ?: return null
             prefs(context).edit()
-                .putString(SAL_A, Base64.encodeToString(salA, Base64.NO_WRAP))
+                .putString(SAL_A, salA)
                 .putString(SOBRE_A, envolver(llaveA, llaveMaestra))
-                .putString(SAL_B, Base64.encodeToString(salB, Base64.NO_WRAP))
+                .putString(SAL_B, salB)
                 .putString(SOBRE_B, envolver(llaveB, llaveMaestra))
                 .putString(CODIGO_GUARDADO, envolver(llaveMaestra, codigoBytes))
                 .putString(KDF, kdf)
@@ -238,7 +233,7 @@ object Crypto {
         val salA = preferencias.getString(SAL_A, null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
         val sobreA = preferencias.getString(SOBRE_A, null) ?: return false
         return try {
-            val (llaveA, _) = derivar(contrasena, Base64.encodeToString(salA, Base64.NO_WRAP), kdfEnUso(context)) ?: return false
+            val (llaveA, _) = derivar(contrasena, salA, kdfEnUso(context)) ?: return false
             val llaveMaestra = desenvolver(llaveA, sobreA) ?: return false
             maestra = llaveMaestra
             Log.i(ETIQUETA, "calendario abierto con la contrasena, derivacion en " + ultimoTiempoKdfMs + " ms")
@@ -255,7 +250,7 @@ object Crypto {
         val salB = preferencias.getString(SAL_B, null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
         val sobreB = preferencias.getString(SOBRE_B, null) ?: return false
         return try {
-            val (llaveB, _) = derivar(codigo, Base64.encodeToString(salB, Base64.NO_WRAP), kdfEnUso(context)) ?: return false
+            val (llaveB, _) = derivar(codigo, salB, kdfEnUso(context)) ?: return false
             val llaveMaestra = desenvolver(llaveB, sobreB) ?: return false
             maestra = llaveMaestra
             Log.i(ETIQUETA, "calendario abierto con el codigo de recuperacion en " + ultimoTiempoKdfMs + " ms")
@@ -278,7 +273,7 @@ object Crypto {
         val salA = preferencias.getString(SAL_A, null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
         val sobreA = preferencias.getString(SOBRE_A, null) ?: return false
         return try {
-            val (llaveVieja, _) = derivar(vieja, Base64.encodeToString(salA, Base64.NO_WRAP), kdfEnUso(context)) ?: return false
+            val (llaveVieja, _) = derivar(vieja, salA, kdfEnUso(context)) ?: return false
             val llaveMaestra = desenvolver(llaveVieja, sobreA) ?: return false
             ponerContrasena(context, llaveMaestra, nueva)
             Log.i(ETIQUETA, "contrasena cambiada en " + ultimoTiempoKdfMs + " ms")
@@ -296,9 +291,9 @@ object Crypto {
         }
         return try {
             val salA = salNueva()
-            val (llaveA, kdf) = derivar(nueva, Base64.encodeToString(salA, Base64.NO_WRAP), KDF_ARGON) ?: return false
+            val (llaveA, kdf) = derivar(nueva, salA, KDF_ARGON) ?: return false
             prefs(context).edit()
-                .putString(SAL_A, Base64.encodeToString(salA, Base64.NO_WRAP))
+                .putString(SAL_A, salA)
                 .putString(SOBRE_A, envolver(llaveA, llaveMaestra))
                 .putString(KDF, kdf)
                 .apply()
@@ -330,9 +325,9 @@ object Crypto {
             val codigo = codigoNuevo()
             val bytes = decodificar(codigo) ?: return null
             val salB = salNueva()
-            val (llaveB, _) = derivar(codigo, Base64.encodeToString(salB, Base64.NO_WRAP), kdfEnUso(context)) ?: return null
+            val (llaveB, _) = derivar(codigo, salB, kdfEnUso(context)) ?: return null
             prefs(context).edit()
-                .putString(SAL_B, Base64.encodeToString(salB, Base64.NO_WRAP))
+                .putString(SAL_B, salB)
                 .putString(SOBRE_B, envolver(llaveB, llaveMaestra))
                 .putString(CODIGO_GUARDADO, envolver(llaveMaestra, bytes))
                 .apply()
