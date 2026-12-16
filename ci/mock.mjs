@@ -5,6 +5,8 @@ import http from 'node:http';
 import worker, { SQL_SINCE, SQL_UPSERT, SQL_TOMBSTONE } from '../worker/index.js';
 
 const filas = new Map();
+// Los sobres de la llave (contrasena y codigo) tambien viven en el servidor.
+let claveGuardada = null;
 const db = {
   prepare(sql) {
     return {
@@ -14,12 +16,20 @@ const db = {
             if (sql === SQL_UPSERT) {
               const [id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at, enc] = a;
               filas.set(id, { id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at, enc });
+            } else if (sql.startsWith('INSERT INTO clave')) {
+              claveGuardada = a[1];
             } else if (sql === SQL_TOMBSTONE) {
               const [updated_at, id] = a;
               const f = filas.get(id);
               if (f) { f.deleted = 1; f.updated_at = updated_at; }
             }
             return { ok: true };
+          },
+          async first() {
+            if (sql.startsWith('SELECT datos FROM clave')) {
+              return claveGuardada ? { datos: claveGuardada } : null;
+            }
+            return null;
           },
           async all() {
             const since = a[0];

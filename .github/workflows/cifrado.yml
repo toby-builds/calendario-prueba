@@ -59,7 +59,7 @@ jobs:
           else
             echo "FALLO: el APK no lleva Argon2id"; fallo=1
           fi
-          case "$APK" in *calendar-81-*) echo "OK: es la version 81";; *) echo "FALLO: no es la version 81: $APK"; fallo=1;; esac
+          case "$APK" in *calendar-82-*) echo "OK: es la version 82";; *) echo "FALLO: no es la version 82: $APK"; fallo=1;; esac
           exit $fallo
 
       - name: Entregar el APK

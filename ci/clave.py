@@ -155,4 +155,32 @@ if orden == "cambiar":
     print("contrasena cambiada desde la app")
     sys.exit(0)
 
+
+if orden == "codigo":
+    codigo = sys.argv[2]
+    if len(esperar_campos(1)) < 1:
+        open(evidencia + "/clave-sin-campos.xml", "w").write(volcar())
+        sys.exit("no aparecio el dialogo del codigo")
+    if not rellenar([codigo]):
+        sys.exit("no se pudo escribir el codigo")
+    if not pulsar("Entrar"):
+        sys.exit("no aparecio el boton Entrar")
+    xml = volcar()
+    if "Ese codigo no sirve" in xml:
+        sys.exit("la app rechazo el codigo de recuperacion")
+    print("entrado con el codigo de recuperacion")
+    sys.exit(0)
+
+if orden == "guardar":
+    clave = sys.argv[2]
+    if len(esperar_campos(2)) < 2:
+        open(evidencia + "/clave-sin-campos.xml", "w").write(volcar())
+        sys.exit("no aparecio el dialogo de contrasena nueva")
+    if not rellenar([clave, clave]):
+        sys.exit("no se pudieron llenar los dos campos")
+    if not pulsar("Guardar"):
+        sys.exit("no aparecio el boton Guardar")
+    print("contrasena nueva guardada")
+    sys.exit(0)
+
 sys.exit("orden desconocida: " + orden)

@@ -69,7 +69,11 @@
         android:title="@string/more_fossify_apps"
         app:showAsAction="ifRoom" />
     <item
-        android:id="@+id/ver_codigo"
+        android:id="@+id/cambiar_contrasena"
+        android:title="@string/cambiar_contrasena"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/ver_codigo_recuperacion"
         android:title="@string/ver_codigo"
         app:showAsAction="never" />
 </menu>

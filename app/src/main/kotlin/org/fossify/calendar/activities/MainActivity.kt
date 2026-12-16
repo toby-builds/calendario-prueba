@@ -330,15 +330,24 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
      * al abrir. Si dice "ahora no", la app sigue cerrada y no toca nada del servidor.
      */
     private fun pedirClaveSiFalta() {
-        if (pidiendoCodigo || !SyncApi.isConfigured()) {
+        if (pidiendoCodigo || !SyncApi.isConfigured() || Crypto.desbloqueado()) {
             return
         }
         if (!Crypto.configurada(this)) {
+            // Telefono nuevo: los sobres de la llave viven junto a los datos, en el servidor.
             pidiendoCodigo = true
-            ClaveDialog.crear(this) { pidiendoCodigo = false }
-            return
-        }
-        if (Crypto.desbloqueado()) {
+            ensureBackgroundThread {
+                val traidos = Crypto.bajarSobres(this)
+                runOnUiThread {
+                    pidiendoCodigo = false
+                    if (traidos && Crypto.configurada(this)) {
+                        pedirClaveSiFalta()
+                    } else {
+                        pidiendoCodigo = true
+                        ClaveDialog.crear(this) { pidiendoCodigo = false }
+                    }
+                }
+            }
             return
         }
         pidiendoCodigo = true
@@ -351,6 +360,14 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             return
         }
         ClaveDialog.cambiar(this) { refreshViewPager() }
+    }
+
+    private fun verCodigoRecuperacion() {
+        if (!SyncApi.isConfigured() || !Crypto.configurada(this)) {
+            Toast.makeText(this, "Todavia no hay contrasena puesta", Toast.LENGTH_SHORT).show()
+            return
+        }
+        ClaveDialog.verCodigo(this) { refreshViewPager() }
     }
 
 
@@ -556,7 +573,8 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
             when (menuItem.itemId) {
                 R.id.buscar_dia -> binding.mainMenu.isSearchOpen = true
-                R.id.ver_codigo -> cambiarClave()
+                R.id.ver_codigo -> verCodigoRecuperacion()
+                R.id.cambiar_contrasena -> cambiarClave()
                 R.id.change_view -> showViewDialog()
                 R.id.go_to_today -> goToToday()
                 R.id.go_to_date -> showGoToDateDialog()

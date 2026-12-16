@@ -46,6 +46,20 @@ object SyncApi {
         return if (text.isBlank()) JSONObject() else JSONObject(text)
     }
 
+    /** Los sobres de la llave, tal cual los dejo la app. Null si el servidor no tiene ninguno. */
+    fun clave(): String? {
+        val json = exchange(connection("/api/clave", "GET"), null)
+        val datos = json.optString("datos", "")
+        return if (datos.isBlank()) null else datos
+    }
+
+    fun guardarClave(datos: String): Boolean = try {
+        exchange(connection("/api/clave", "PUT"), JSONObject().put("datos", datos))
+        true
+    } catch (t: Throwable) {
+        false
+    }
+
     fun pull(since: Long): Pair<Long, List<RemoteEvent>> {
         val json = exchange(connection("/api/events?since=$since", "GET"), null)
         val now = json.optLong("now", System.currentTimeMillis())

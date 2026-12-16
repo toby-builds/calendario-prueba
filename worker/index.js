@@ -231,6 +231,32 @@ export default {
       return json({ ok: true, id: resultado.id, tema: resultado.tema });
     }
 
+    // Los sobres de la llave maestra (contrasena y codigo) viajan con los datos: sin ellos un
+    // telefono nuevo no podria abrir nada. Van cifrados; el servidor no puede leerlos.
+    if (path === '/api/clave') {
+      if (request.method === 'GET') {
+        const fila = await env.DB.prepare('SELECT datos FROM clave WHERE id = ?').bind('calendario').first();
+        return json({ datos: fila ? fila.datos : null });
+      }
+      if (request.method === 'PUT') {
+        let cuerpo;
+        try {
+          cuerpo = await request.json();
+        } catch {
+          return json({ error: 'bad_json' }, 400);
+        }
+        const datos = typeof cuerpo?.datos === 'string' ? cuerpo.datos : '';
+        if (!datos) {
+          return json({ error: 'sin_datos' }, 400);
+        }
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS clave (id TEXT PRIMARY KEY, datos TEXT, actualizado INTEGER)').run();
+        await env.DB.prepare('INSERT INTO clave (id, datos, actualizado) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado')
+          .bind('calendario', datos, Date.now()).run();
+        return json({ ok: true });
+      }
+      return json({ error: 'metodo' }, 405);
+    }
+
     if (request.method === 'GET' && path === '/api/events') {
       const since = Number(url.searchParams.get('since') || 0);
       const events = await listSince(env, Number.isFinite(since) ? since : 0);
