@@ -162,14 +162,16 @@ timeout 180 python3 ci/clave.py codigo "$CODIGO"
 timeout 180 python3 ci/clave.py guardar "$CLAVE2"
 sleep 40
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
-# La app abre en el mes, donde no se leen titulos: se pasa a la lista de eventos.
-vista_lista() {
-  timeout 90 python3 ci/pantalla.py tocar-desc "Cambiar vista" || timeout 90 python3 ci/pantalla.py tocar "Cambiar vista" || true
-  sleep 3
-  timeout 90 python3 ci/pantalla.py tocar "Lista de eventos sencilla" || true
-  sleep 6
+# La app abre en el mes, donde los titulos no se dibujan. Se abre el dia de hoy con el enlace
+# que la propia app declara para eso (content://com.android.calendar/time/<milisegundos>), sin
+# coordenadas y sin depender de menus.
+vista_del_dia() {
+  AHORA=$(adb shell date +%s%3N | tr -d '\r')
+  adb shell am start -a android.intent.action.VIEW -d "content://com.android.calendar/time/$AHORA" \
+    -n "$launcher" >/dev/null 2>&1 || true
+  sleep 8
 }
-vista_lista
+vista_del_dia
 timeout 240 python3 ci/captura.py evidencia/6-restaurado.png "Prueba 01" || true
 adb shell am force-stop "$PACKAGE"
 sleep 2
@@ -221,7 +223,7 @@ sleep 8
 timeout 180 python3 ci/clave.py abrir "$CLAVE2" || true
 sleep 10
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
-vista_lista
+vista_del_dia
 timeout 240 python3 ci/captura.py evidencia/7-creado.png "Instinct creo" || true
 
 echo "== 7. Instinct lo edita"
