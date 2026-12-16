@@ -37,10 +37,28 @@ def buscar(xml, clase_final=None, texto=None):
     return None
 
 
+def quitar_dialogo_del_sistema(xml):
+    """El sistema pregunta si dejar la app siempre en segundo plano. Tapa todo:
+    se responde DENY (no cambia nada del telefono) y se sigue."""
+    if "background" not in xml.lower():
+        return False
+    negar = buscar(xml, texto="DENY")
+    if negar is None:
+        negar = buscar(xml, texto="DENEGAR")
+    if negar is None:
+        return False
+    punto = centro(negar)
+    subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True)
+    time.sleep(2)
+    return True
+
+
 campo = None
 xml = ""
-for intento in range(25):
+for intento in range(30):
     xml = volcar()
+    if quitar_dialogo_del_sistema(xml):
+        continue
     campo = buscar(xml, clase_final="EditText")
     if campo is not None:
         break
