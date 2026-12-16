@@ -1,7 +1,10 @@
 name: PerroGuardian
 
-# Prueba del despertador de Google: la app cerrada y los eventos cifrados. Manda un aviso real
-# de Firebase, como el Worker, y comprueba que la app lo aplica sin abrirse.
+# El despertador de Google con la app cerrada y los eventos cifrados. Igual que la prueba del
+# cifrado, va en dos trabajos: el APK se compila y se entrega primero, y el emulador va aparte.
+#
+# El aviso lo manda el Worker de verdad, por su endpoint de avisos, con su credencial de
+# Firebase. Se usa un tema aparte para que el aviso no le suene a nadie.
 on:
   workflow_dispatch:
 
@@ -9,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  avisos:
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -31,6 +34,37 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Compilar contra el servidor de mentira, en el tema de prueba
+        env:
+          SYNC_BASE_URL: http://10.0.2.2:8787
+          SYNC_TOKEN: prueba
+          SYNC_TOPIC: calendario-prueba
+        run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+
+      - name: Comprobar dentro del APK
+        run: |
+          APK=$(ls app/build/outputs/apk/foss/debug/*.apk)
+          echo "APK: $APK"
+          rm -rf /tmp/apk && mkdir -p /tmp/apk && unzip -o -q "$APK" -d /tmp/apk
+          if grep -qa "calendario-prueba" /tmp/apk/classes*.dex; then
+            echo "OK: el APK apunta al tema de prueba"
+          else
+            echo "FALLO: el APK no lleva el tema de prueba"; exit 1
+          fi
+
+      - name: Entregar el APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-avisos
+          path: app/build/outputs/apk/foss/debug/*.apk
+          if-no-files-found: error
+
+  prueba:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
       - name: Comprobar que hay Worker al que pedirle el aviso
         env:
           WORKER_URL: ${{ secrets.WORKER_URL }}
@@ -42,17 +76,20 @@ jobs:
           fi
           echo "OK: hay Worker con su token"
 
-      - name: Compilar contra el servidor de mentira
-        env:
-          SYNC_BASE_URL: http://10.0.2.2:8787
-          SYNC_TOKEN: prueba
-          SYNC_TOPIC: calendario-prueba
-        run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
-
-      - name: Preparar el APK y el servidor de mentira
+      - name: Android SDK
         run: |
-          mkdir -p apk
-          cp app/build/outputs/apk/foss/debug/*.apk apk/
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools"
+
+      - name: Bajar el APK ya compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: apk-avisos
+          path: apk
+
+      - name: Preparar el servidor de mentira
+        run: |
           node ci/mock.mjs > mock.log 2>&1 &
           for i in $(seq 1 20); do
             if curl -sf http://127.0.0.1:8787/_debug/health; then break; fi

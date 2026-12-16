@@ -1,8 +1,7 @@
 name: PruebaCifrado
 
-# Prueba del cifrado de punta a punta, sin tocar el calendario de nadie: compila un APK que
-# apunta a un servidor de mentira en el propio runner (10.0.2.2:8787), con 20 eventos
-# inventados. Comprueba que sube todo cifrado y que restaura en un telefono limpio.
+# Dos trabajos a proposito: uno compila y publica el APK (minutos), y otro, aparte, arranca el
+# emulador y hace el recorrido. Si el recorrido falla, el APK ya quedo entregado.
 on:
   workflow_dispatch:
 
@@ -10,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  cifrado:
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -38,7 +37,7 @@ jobs:
           SYNC_TOKEN: prueba
         run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
-      # Lo que Toby pide: no basta la captura, hay que ver el arreglo dentro del APK.
+      # No basta la captura: hay que ver el arreglo dentro del APK.
       - name: Comprobar dentro del APK
         run: |
           APK=$(ls app/build/outputs/apk/foss/debug/*.apk)
@@ -58,10 +57,33 @@ jobs:
           case "$APK" in *calendar-77-*) echo "OK: es la version 77";; *) echo "FALLO: no es la version 77: $APK"; fallo=1;; esac
           exit $fallo
 
-      - name: Preparar el APK y el servidor de mentira
+      - name: Entregar el APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-prueba
+          path: app/build/outputs/apk/foss/debug/*.apk
+          if-no-files-found: error
+
+  prueba:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Android SDK
         run: |
-          mkdir -p apk
-          cp app/build/outputs/apk/foss/debug/*.apk apk/
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools"
+
+      - name: Bajar el APK ya compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: apk-prueba
+          path: apk
+
+      - name: Preparar el servidor de mentira
+        run: |
           node ci/mock.mjs > mock.log 2>&1 &
           for i in $(seq 1 20); do
             if curl -sf http://127.0.0.1:8787/_debug/health; then break; fi

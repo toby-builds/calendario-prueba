@@ -68,21 +68,48 @@ if campo is None:
     open(evidencia + "/codigo-sin-campo.xml", "w").write(xml)
     sys.exit("no aparecio el campo del codigo")
 
-punto = centro(campo)
-subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True)
-time.sleep(1)
-subprocess.run(["adb", "shell", "input", "text", codigo], capture_output=True)
+# El teclado puede tapar el boton Guardar y tragarse el toque. Se escribe, se comprueba que
+# el campo quedo con el codigo, y se esconde el teclado antes de buscar el boton.
+def escribir_codigo():
+    for intento in range(3):
+        punto = centro(campo)
+        subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True, timeout=30)
+        time.sleep(1)
+        subprocess.run(["adb", "shell", "input", "text", codigo], capture_output=True, timeout=30)
+        time.sleep(1)
+        actual = buscar(volcar(), clase_final="EditText")
+        escrito = (actual.get("text") or "").strip() if actual is not None else ""
+        if len(escrito) >= 20:
+            print("codigo escrito en el campo,", len(escrito), "caracteres")
+            return True
+        print("el campo quedo vacio, se intenta otra vez")
+    return False
+
+
+if not escribir_codigo():
+    open(evidencia + "/codigo-sin-escribir.xml", "w").write(volcar())
+    sys.exit("no se pudo escribir el codigo en el campo")
+subprocess.run(["adb", "shell", "input", "keyevent", "4"], capture_output=True, timeout=30)
 time.sleep(1)
 
 boton = buscar(volcar(), texto="Guardar")
 if boton is None:
     sys.exit("no aparecio el boton Guardar")
 punto = centro(boton)
-subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True)
+subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True, timeout=30)
 time.sleep(3)
 
 xml = volcar()
 open(evidencia + "/codigo-despues.xml", "w").write(xml)
+if buscar(xml, clase_final="EditText") is not None:
+    # Segundo intento, con el teclado ya escondido.
+    boton = buscar(volcar(), texto="Guardar")
+    if boton is not None:
+        punto = centro(boton)
+        subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True, timeout=30)
+        time.sleep(3)
+        xml = volcar()
+        open(evidencia + "/codigo-despues-2.xml", "w").write(xml)
 if buscar(xml, clase_final="EditText") is not None:
     sys.exit("el dialogo sigue abierto: el codigo no se acepto")
 print("codigo aceptado, el dialogo se cerro")
