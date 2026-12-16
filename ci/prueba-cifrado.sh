@@ -80,8 +80,30 @@ assert n >= 20 and t >= 20, "no restauro el calendario en el telefono limpio"
 print("OK: restaurado completo en un telefono limpio")
 PY
 
+echo "== 5. Instinct crea un evento cifrado desde fuera"
+NUEVO=$(node ci/escribir.mjs "$CODIGO" crear | tee evidencia/escribir1.txt | tail -1)
+adb shell am force-stop "$PACKAGE"
+adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
+sleep 22
+adb shell am force-stop "$PACKAGE"
+sleep 2
+adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e3.db || true
+adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/e3.db-wal || true
+python3 ci/contar.py /tmp/e3.db "select count(*) from events where title like 'Instinct creo%'" evento_creado_visible | tee evidencia/creado.txt
+
+echo "== 6. Instinct lo edita"
+node ci/escribir.mjs "$CODIGO" editar "$NUEVO" | tee evidencia/escribir2.txt >/dev/null
+adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
+sleep 22
+adb shell am force-stop "$PACKAGE"
+sleep 2
+adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e4.db || true
+adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/e4.db-wal || true
+python3 ci/contar.py /tmp/e4.db "select count(*) from events where title = 'Instinct edito este'" titulo_nuevo | tee evidencia/editado.txt
+
 adb shell am start -W -n "$launcher" || true
 sleep 12
 adb exec-out screencap -p > evidencia/cifrado-mes.png
+
 adb logcat -d -b crash > evidencia/crash.txt || true
 echo "Prueba de cifrado terminada"
