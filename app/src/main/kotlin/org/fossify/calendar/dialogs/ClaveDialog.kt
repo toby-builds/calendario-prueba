@@ -77,10 +77,15 @@ object ClaveDialog {
                             clave.error = "No se pudo crear la contrasena"
                         } else {
                             dialogo.dismiss()
-                            mostrarCodigo(activity, codigo, esNuevo = true) {
-                                alListo()
-                                SyncScheduler.pullNow(activity)
-                            }
+                            mostrarCodigo(
+                                activity = activity,
+                                codigo = codigo,
+                                esNuevo = true,
+                                alCerrar = {
+                                    alListo()
+                                    SyncScheduler.pullNow(activity)
+                                }
+                            )
                         }
                     }
                 }
@@ -228,7 +233,7 @@ object ClaveDialog {
             alListo()
             return
         }
-        mostrarCodigo(activity, actual, esNuevo = false, alCerrar = alListo, permitirNuevo = true)
+        mostrarCodigo(activity = activity, codigo = actual, esNuevo = false, alCerrar = alListo, permitirNuevo = true)
     }
 
     private fun mostrarCodigo(
@@ -268,7 +273,7 @@ object ClaveDialog {
                     Toast.makeText(activity, "No se pudo generar", Toast.LENGTH_SHORT).show()
                     alCerrar()
                 } else {
-                    mostrarCodigo(activity, nuevo, esNuevo = true, alCerrar = alCerrar)
+                    mostrarCodigo(activity = activity, codigo = nuevo, esNuevo = true, alCerrar = alCerrar)
                 }
             }
         }
