@@ -85,6 +85,7 @@ const servidor = http.createServer(async (req, res) => {
   });
   try {
     const respuesta = await worker.fetch(pedido, env);
+    console.log(new Date().toISOString().slice(11, 19), req.method, req.url, '->', respuesta?.status, (cuerpo || '').toString().slice(0, 80).replace(/\n/g, ' '));
     const cabeceras = {};
     if (respuesta && respuesta.headers && typeof respuesta.headers.forEach === 'function') {
       respuesta.headers.forEach((valor, nombre) => { cabeceras[nombre] = valor; });

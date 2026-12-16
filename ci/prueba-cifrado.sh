@@ -27,6 +27,16 @@ sleep 12
 python3 ci/codigo.py "$CODIGO"
 sleep 35
 
+echo "== 1b. que tiene la app en la base local"
+adb shell am force-stop "$PACKAGE"
+sleep 2
+adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e0.db || true
+adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/e0.db-wal || true
+python3 ci/contar.py /tmp/e0.db "select count(*) from events" eventos_locales 0 | tee evidencia/local0.txt || true
+python3 ci/contar.py /tmp/e0.db "select count(*) from events where server_id is not null and server_id<>''" con_server_id 0 | tee -a evidencia/local0.txt || true
+adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
+sleep 8
+
 echo "== 2. el servidor no puede tener nada en claro"
 curl -s http://127.0.0.1:8787/_debug/rows > evidencia/mock-despues.json
 python3 - <<'PY' | tee evidencia/cifrado.txt
