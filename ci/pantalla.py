@@ -12,6 +12,8 @@ import time
 import xml.etree.ElementTree as ET
 
 AVISOS = ["fake version", "version falsa", "versión falsa", "background", "segundo plano"]
+PAQUETE = "com.calendario.propio.clon.debug"
+LANZADOR = PAQUETE + "/org.fossify.calendar.activities.MainActivity"
 BOTONES = ["ok", "de acuerdo", "deny", "denegar", "no permitir"]
 
 
@@ -35,14 +37,19 @@ def cerrar_avisos(veces=6):
         if not any(a in bajo for a in AVISOS):
             print("sin avisos encima")
             return 0
+        # Solo se toca un BOTON de verdad: el texto del aviso lleva un enlace a la tienda y
+        # tocarlo abre el navegador. Por eso se exige clase Button y que sea clicable.
         elegido = None
         for nodo in ET.fromstring(xml).iter("node"):
             rid = (nodo.get("resource-id") or "").strip()
+            clase = (nodo.get("class") or "").strip()
             texto = (nodo.get("text") or "").strip().lower()
+            es_boton = clase.endswith("Button")
+            if not es_boton or nodo.get("clickable") != "true":
+                continue
             if rid == "android:id/button1" or texto in BOTONES:
-                if nodo.get("clickable") == "true" or rid == "android:id/button1":
-                    elegido = nodo
-                    break
+                elegido = nodo
+                break
         if elegido is None:
             print("aviso sin boton conocido")
             return 0
@@ -52,6 +59,13 @@ def cerrar_avisos(veces=6):
         print("cerrando aviso:", (elegido.get("text") or "").strip() or elegido.get("resource-id"))
         subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True)
         time.sleep(2)
+        # Si el toque abrio otra aplicacion (tienda, navegador), se vuelve a la nuestra.
+        despues = volcar()
+        if PAQUETE not in despues:
+            subprocess.run(["adb", "shell", "input", "keyevent", "4"], capture_output=True)
+            time.sleep(1)
+            subprocess.run(["adb", "shell", "am", "start", "-n", LANZADOR], capture_output=True)
+            time.sleep(3)
     return 0
 
 
