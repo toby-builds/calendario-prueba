@@ -79,6 +79,7 @@ internal object SyncRunner {
             }
         }
         // Sube lo pendiente: al abrir, solo si un envío anterior quedó a medias (sin red).
+        migrarACifrado(ctx)
         pushLocal(ctx)
         ctx.updateWidgets()
     }
