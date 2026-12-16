@@ -15,6 +15,15 @@ case "$FLUJO" in
   *) echo "FALLO: flujo desconocido: $FLUJO"; exit 1 ;;
 esac
 
+# El APK y los guiones tienen que estar antes de tocar el emulador.
+for f in ci/clave.py ci/pantalla.py ci/captura.py ci/mock.mjs ci/escribir.mjs; do
+  if [ ! -s "$PWD/$f" ]; then echo "FALLO: falta o esta vacio $PWD/$f"; exit 1; fi
+done
+APK=$(find "$PWD/apk" -name '*.apk' 2>/dev/null | head -1)
+if [ -z "$APK" ]; then echo "FALLO: no hay APK en $PWD/apk"; exit 1; fi
+echo "paquete de la prueba: $PACKAGE"
+echo "APK de la prueba: $APK"
+
 # Un arreglo por vez: la corrida corta termina en el flujo que se esta probando.
 terminar_si_toca() {
   if [ "$FLUJO" = "$1" ]; then
