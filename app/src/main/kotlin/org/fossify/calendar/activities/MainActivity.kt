@@ -542,7 +542,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
             when (menuItem.itemId) {
                 R.id.buscar_dia -> binding.mainMenu.isSearchOpen = true
-                R.id.ver_codigo -> VerCodigoDialog.mostrar(this)
+                R.id.ver_codigo -> VerCodigoDialog.mostrar(this@MainActivity)
                 R.id.change_view -> showViewDialog()
                 R.id.go_to_today -> goToToday()
                 R.id.go_to_date -> showGoToDateDialog()
