@@ -35,7 +35,7 @@ adb exec-out screencap -p > evidencia/1-pide-codigo.png || true
 timeout 180 python3 ci/codigo.py "$CODIGO"
 sleep 40
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
-adb exec-out screencap -p > evidencia/2-ya-cifrado.png || true
+timeout 180 python3 ci/captura.py evidencia/2-ya-cifrado.png "Prueba 01" || true
 
 echo "== 2. que la app haya cifrado sola, segun su propio registro"
 adb logcat -d -s CalendarioSync:V > evidencia/log-sincronizacion.txt || true
@@ -100,7 +100,7 @@ timeout 180 python3 ci/codigo.py "$CODIGO"
 sleep 35
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
 timeout 240 python3 ci/pantalla.py esperar "Prueba 01" 90 || true
-adb exec-out screencap -p > evidencia/4-restaurado.png || true
+timeout 180 python3 ci/captura.py evidencia/4-restaurado.png "Prueba 01" || true
 adb shell am force-stop "$PACKAGE"
 sleep 2
 adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e2.db || true
@@ -129,7 +129,7 @@ adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 10
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
 timeout 240 python3 ci/pantalla.py esperar "Instinct creo" 90 || true
-adb exec-out screencap -p > evidencia/5-creado.png || true
+timeout 180 python3 ci/captura.py evidencia/5-creado.png "Instinct creo" || true
 
 echo "== 7. Instinct lo edita"
 node ci/escribir.mjs "$CODIGO" editar "$NUEVO" | tee evidencia/escribir2.txt >/dev/null
@@ -154,7 +154,7 @@ python3 ci/contar.py /tmp/e5.db "select count(*) from events where title like 'I
 adb shell am start -W -n "$launcher" || true
 sleep 12
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
-adb exec-out screencap -p > evidencia/6-final.png
+timeout 180 python3 ci/captura.py evidencia/6-final.png "Prueba 01" || true
 
 adb logcat -d -b crash > evidencia/crash.txt || true
 echo "Prueba de cifrado terminada"
