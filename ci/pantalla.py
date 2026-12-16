@@ -37,6 +37,13 @@ def volcar(intentos=3):
     return ""
 
 
+def nodos(xml):
+    try:
+        return list(ET.fromstring(xml).iter("node"))
+    except Exception:
+        return []
+
+
 def centro(nodo):
     m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", nodo.get("bounds") or "")
     if not m:
