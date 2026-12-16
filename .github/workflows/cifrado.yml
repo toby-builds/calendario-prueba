@@ -38,6 +38,26 @@ jobs:
           SYNC_TOKEN: prueba
         run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
+      # Lo que Toby pide: no basta la captura, hay que ver el arreglo dentro del APK.
+      - name: Comprobar dentro del APK
+        run: |
+          APK=$(ls app/build/outputs/apk/foss/debug/*.apk)
+          echo "APK: $APK"
+          rm -rf /tmp/apk && mkdir -p /tmp/apk && unzip -o -q "$APK" -d /tmp/apk
+          fallo=0
+          if grep -qa "calendario-cifrado-v1" /tmp/apk/classes*.dex; then
+            echo "OK: la llave del llavero esta dentro del APK"
+          else
+            echo "FALLO: el APK no lleva el cifrado"; fallo=1
+          fi
+          if grep -qa "Este calendario va cifrado" /tmp/apk/classes*.dex; then
+            echo "OK: la pantalla del codigo esta dentro del APK"
+          else
+            echo "FALLO: el APK no lleva la pantalla del codigo"; fallo=1
+          fi
+          case "$APK" in *calendar-77-*) echo "OK: es la version 77";; *) echo "FALLO: no es la version 77: $APK"; fallo=1;; esac
+          exit $fallo
+
       - name: Preparar el APK y el servidor de mentira
         run: |
           mkdir -p apk

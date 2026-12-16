@@ -21,6 +21,13 @@ done
 adb shell cmd appops set "$PACKAGE" RUN_IN_BACKGROUND allow || true
 launcher="$PACKAGE/org.fossify.calendar.activities.MainActivity"
 
+# Si algo se cae, queda la captura de donde se quedo: una corrida sin capturas no vale.
+al_salir() {
+  adb exec-out screencap -p > evidencia/ultima-pantalla.png 2>/dev/null || true
+  adb logcat -d -s CalendarioSync:V AndroidRuntime:E > evidencia/log-sync-final.txt 2>/dev/null || true
+}
+trap al_salir EXIT
+
 echo "== 1. primera apertura: tiene que pedir el codigo"
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque1.txt || true
 sleep 12
@@ -76,10 +83,18 @@ PY
 
 echo "== 4. telefono nuevo: se borran los datos y se restaura con el codigo"
 adb shell pm clear "$PACKAGE" >/dev/null
+# Al borrar los datos se van tambien los permisos: sin ellos el sistema pone su propio
+# dialogo encima y no se llega al del codigo.
+for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDAR \
+              android.permission.POST_NOTIFICATIONS android.permission.READ_CONTACTS; do
+  adb shell pm grant "$PACKAGE" "$permiso" || true
+done
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque2.txt || true
 sleep 12
+adb exec-out screencap -p > evidencia/4-pide-codigo-otra-vez.png || true
 python3 ci/codigo.py "$CODIGO"
 sleep 35
+adb exec-out screencap -p > evidencia/5-restaurado.png || true
 adb shell am force-stop "$PACKAGE"
 sleep 2
 adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e2.db || true
