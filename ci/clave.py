@@ -16,13 +16,26 @@ import xml.etree.ElementTree as ET
 evidencia = "evidencia"
 
 
-def volcar():
-    try:
-        subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui-clave.xml"], capture_output=True, timeout=30)
-        return subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui-clave.xml"], capture_output=True, text=True, timeout=30).stdout
-    except Exception as error:
-        print("volcado fallido:", error)
-        return ""
+def volcar(intentos=4):
+    """Volcado fresco de la pantalla. Si el volcado falla, no sirve el archivo viejo."""
+    for _ in range(intentos):
+        try:
+            subprocess.run(["adb", "shell", "rm", "-f", "/sdcard/ui-clave.xml"], capture_output=True, timeout=30)
+            salida = subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui-clave.xml"],
+                                    capture_output=True, text=True, timeout=60)
+            texto = (salida.stdout or "") + (salida.stderr or "")
+            if "dumped" not in texto:
+                time.sleep(2)
+                continue
+            xml = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui-clave.xml"],
+                                 capture_output=True, text=True, timeout=30).stdout
+            if xml.strip():
+                return xml
+        except Exception as error:
+            print("volcado fallido:", error)
+        time.sleep(2)
+    print("FALLO: no se pudo volcar la pantalla")
+    return ""
 
 
 def centro(nodo):
@@ -75,18 +88,35 @@ def ocultar_teclado():
     time.sleep(1)
 
 
-def pulsar(texto, intentos=6):
-    for _ in range(intentos):
+def pulsar(texto, intentos=4):
+    """Toca el boton y comprueba que de verdad paso algo: si sigue ahi, vuelve a tocar."""
+    for intento in range(intentos):
         xml = volcar()
         b = boton(xml, texto)
-        if b is not None:
-            ocultar_teclado()
-            xml = volcar()
-            b = boton(xml, texto) or b
-            tocar(b)
-            time.sleep(3)
+        if b is None:
+            time.sleep(2)
+            continue
+        ocultar_teclado()
+        time.sleep(1)
+        xml = volcar()
+        b = boton(xml, texto) or b
+        punto = centro(b)
+        if punto is None:
+            return False
+        subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])],
+                       capture_output=True, timeout=30)
+        time.sleep(6)
+        xml = volcar()
+        if boton(xml, texto) is None:
             return True
-        time.sleep(2)
+        # El toque no hizo nada: probar un poco mas arriba dentro del mismo boton.
+        print(f"el boton {texto} sigue ahi tras el toque {intento + 1}, reintento")
+        subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(max(punto[1] - 30, 0))],
+                       capture_output=True, timeout=30)
+        time.sleep(6)
+        xml = volcar()
+        if boton(xml, texto) is None:
+            return True
     return False
 
 

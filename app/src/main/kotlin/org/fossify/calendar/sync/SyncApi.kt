@@ -50,7 +50,8 @@ object SyncApi {
     fun clave(): String? {
         val json = exchange(connection("/api/clave", "GET"), null)
         val datos = json.optString("datos", "")
-        return if (datos.isBlank()) null else datos
+        // optString devuelve el texto "null" cuando el servidor manda un nulo de verdad.
+        return if (datos.isBlank() || datos == "null") null else datos
     }
 
     fun guardarClave(datos: String): Boolean = try {

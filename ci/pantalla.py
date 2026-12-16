@@ -17,14 +17,24 @@ LANZADOR = PAQUETE + "/org.fossify.calendar.activities.MainActivity"
 BOTONES = ["ok", "de acuerdo", "deny", "denegar", "no permitir"]
 
 
-def volcar():
-    """Nunca se queda colgado: si el volcado falla o tarda, devuelve cadena vacia."""
-    try:
-        subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui-pantalla.xml"], capture_output=True, timeout=30)
-        return subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui-pantalla.xml"], capture_output=True, text=True, timeout=30).stdout
-    except Exception as error:
-        print("volcado fallido:", error)
-        return ""
+def volcar(intentos=3):
+    """Nunca se queda colgado y nunca devuelve un volcado viejo: si el volcado falla, reintenta."""
+    for _ in range(intentos):
+        try:
+            subprocess.run(["adb", "shell", "rm", "-f", "/sdcard/ui-pantalla.xml"], capture_output=True, timeout=30)
+            salida = subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui-pantalla.xml"],
+                                    capture_output=True, text=True, timeout=60)
+            texto = (salida.stdout or "") + (salida.stderr or "")
+            if "dumped" in texto:
+                xml = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui-pantalla.xml"],
+                                     capture_output=True, text=True, timeout=30).stdout
+                if xml.strip():
+                    return xml
+        except Exception as error:
+            print("volcado fallido:", error)
+        time.sleep(2)
+    print("FALLO: no se pudo volcar la pantalla")
+    return ""
 
 
 def centro(nodo):

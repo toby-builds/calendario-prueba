@@ -389,7 +389,8 @@ object Crypto {
     /** Un telefono nuevo: trae los sobres del servidor. Devuelve true si habia. */
     fun bajarSobres(context: Context): Boolean {
         return try {
-            val datos = SyncApi.clave() ?: return false
+            val datos = SyncApi.clave()
+            if (datos.isNullOrBlank() || datos == "null") return false
             val json = org.json.JSONObject(datos)
             prefs(context).edit()
                 .putString(SAL_A, json.optString("salA"))
