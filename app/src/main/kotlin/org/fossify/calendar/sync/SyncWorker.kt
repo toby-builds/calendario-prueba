@@ -2,6 +2,7 @@ package org.fossify.calendar.sync
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -36,6 +37,7 @@ import org.json.JSONObject
  * Sin cifrado: el servidor guarda los eventos en claro.
  */
 internal object SyncRunner {
+    private const val ETIQUETA = "CalendarioSync"
     const val MODE_PUSH = "push"
     const val MODE_PULL = "pull"
 
@@ -258,30 +260,43 @@ internal object SyncRunner {
      * en la siguiente pasada; volver a subir lo mismo no duplica nada porque el id manda.
      */
     private fun migrarACifrado(context: Context) {
-        if (Crypto.migracionHecha(context)) {
-            return
-        }
-        val todos = context.eventsDB.getAllEvents().filter { it.serverId.isNotEmpty() }
-        if (todos.isEmpty()) {
-            return
-        }
-        var subidos = 0
-        var i = 0
-        while (i < todos.size) {
-            val tanda = todos.subList(i, minOf(i + 40, todos.size))
-            val sobres = tanda.mapNotNull { local -> sobreDe(context, local) }
-            if (sobres.isNotEmpty()) {
-                try {
-                    SyncApi.pushMany(sobres)
-                    subidos += sobres.size
-                } catch (e: Exception) {
-                    return
-                }
+        try {
+            if (Crypto.migracionHecha(context)) {
+                Log.i(ETIQUETA, "migracion: ya estaba hecha")
+                return
             }
-            i += 40
-        }
-        if (subidos >= todos.size) {
-            Crypto.marcarMigracionHecha(context)
+            if (!Crypto.hayClave(context)) {
+                Log.w(ETIQUETA, "migracion: sin llave")
+                return
+            }
+            val todos = context.eventsDB.getAllEvents().filter { it.serverId.isNotEmpty() }
+            Log.i(ETIQUETA, "migracion: eventos con id de servidor = " + todos.size)
+            if (todos.isEmpty()) {
+                return
+            }
+            var subidos = 0
+            var i = 0
+            while (i < todos.size) {
+                val tanda = todos.subList(i, minOf(i + 40, todos.size))
+                val sobres = tanda.mapNotNull { local -> sobreDe(context, local) }
+                Log.i(ETIQUETA, "migracion: tanda de " + tanda.size + ", sobres " + sobres.size)
+                if (sobres.isNotEmpty()) {
+                    try {
+                        SyncApi.pushMany(sobres)
+                        subidos += sobres.size
+                    } catch (e: Exception) {
+                        Log.e(ETIQUETA, "migracion: fallo el envio: " + e.message)
+                        return
+                    }
+                }
+                i += 40
+            }
+            if (subidos >= todos.size) {
+                Crypto.marcarMigracionHecha(context)
+                Log.i(ETIQUETA, "migracion: terminada, " + subidos + " eventos cifrados")
+            }
+        } catch (t: Throwable) {
+            Log.e(ETIQUETA, "migracion: excepcion " + t.message)
         }
     }
 

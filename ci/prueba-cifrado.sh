@@ -37,6 +37,10 @@ python3 ci/contar.py /tmp/e0.db "select count(*) from events where server_id is 
 adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 8
 
+echo "== 1c. lo que dijo la app de la migracion"
+adb logcat -d -s CalendarioSync:V AndroidRuntime:E > evidencia/log-sync.txt || true
+tail -30 evidencia/log-sync.txt || true
+
 echo "== 2. el servidor no puede tener nada en claro"
 curl -s http://127.0.0.1:8787/_debug/rows > evidencia/mock-despues.json
 python3 - <<'PY' | tee evidencia/cifrado.txt
