@@ -38,7 +38,13 @@ const db = {
 const env = {
   API_TOKEN: 'prueba',
   DB: db,
-  HUB: { idFromName: () => 'x', get: () => ({ fetch: async () => ({ ok: true }) }) },
+  // El telefono abre un WebSocket al arrancar: el hub de mentira contesta 426 y no se cae.
+  HUB: {
+    idFromName: () => 'x',
+    get: () => ({
+      fetch: async () => new Response('sin websocket en la prueba', { status: 426 }),
+    }),
+  },
 };
 
 const base = Date.now();
@@ -77,9 +83,20 @@ const servidor = http.createServer(async (req, res) => {
     headers: req.headers,
     body: ['GET', 'HEAD'].includes(req.method) ? undefined : cuerpo,
   });
-  const respuesta = await worker.fetch(pedido, env);
-  res.writeHead(respuesta.status, Object.fromEntries(respuesta.headers));
-  res.end(Buffer.from(await respuesta.arrayBuffer()));
+  try {
+    const respuesta = await worker.fetch(pedido, env);
+    const cabeceras = {};
+    if (respuesta && respuesta.headers && typeof respuesta.headers.forEach === 'function') {
+      respuesta.headers.forEach((valor, nombre) => { cabeceras[nombre] = valor; });
+    }
+    res.writeHead(respuesta?.status || 500, cabeceras);
+    res.end(Buffer.from(await respuesta.arrayBuffer()));
+  } catch (error) {
+    // Una peticion rara no puede tumbar el servidor de la prueba.
+    console.error('mock fallo en', req.method, req.url, String(error).slice(0, 200));
+    res.writeHead(500, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ error: 'mock' }));
+  }
 });
 
 servidor.listen(8787, '127.0.0.1', async () => {
