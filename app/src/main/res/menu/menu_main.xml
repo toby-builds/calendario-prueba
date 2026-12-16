@@ -76,4 +76,8 @@
         android:id="@+id/ver_codigo_recuperacion"
         android:title="@string/ver_codigo"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/recordatorios_calendario"
+        android:title="@string/recordatorios"
+        app:showAsAction="never" />
 </menu>

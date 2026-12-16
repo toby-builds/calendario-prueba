@@ -340,4 +340,9 @@
     <string name="editar_texto_cerrado">Editar la descripción ⌄</string>
     <string name="editar_texto_abierto">Editar la descripción ⌃</string>
     <string name="vs_corto">vs</string>
+    <string name="recordatorios">Reminders</string>
+    <string name="recordatorios_sin_app">The Reminders app is not installed on this phone.</string>
+    <string name="recordatorios_pide_permiso">Allow reading reminders to see them here.</string>
+    <string name="recordatorios_vacio">No pending reminders.</string>
+    <string name="recordatorios_cuantos">%d pending reminders</string>
 </resources>

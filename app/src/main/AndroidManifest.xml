@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Leer los recordatorios de la app Recordatorios (permiso suyo, el usuario lo concede). -->
+    <uses-permission android:name="com.toby.recordatorios.permission.READ_TASKS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
@@ -35,6 +37,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <queries>
+        <provider android:authorities="com.toby.recordatorios.tasks" />
         <intent>
             <action android:name="android.content.SyncAdapter" />
         </intent>
@@ -69,6 +72,11 @@
             android:name=".activities.SplashActivity"
             android:launchMode="singleTask"
             android:theme="@style/SplashTheme" />
+
+        <activity
+            android:name=".activities.RecordatoriosActivity"
+            android:exported="false"
+            android:label="@string/recordatorios" />
 
         <activity
             android:name=".activities.MainActivity"

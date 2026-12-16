@@ -11,7 +11,7 @@ CLAVE="${CLAVE:?falta CLAVE de prueba}"
 CLAVE2="${CLAVE2:?falta CLAVE2 de prueba}"
 FLUJO="${FLUJO:-todo}"
 case "$FLUJO" in
-  todo|ClaveDialog#crear|Crypto#cifradoAutomatico|ClaveDialog#desbloquear|Crypto#abrirConCodigo|SyncApi#escribir) : ;;
+  todo|ClaveDialog#crear|Crypto#cifradoAutomatico|ClaveDialog#desbloquear|Crypto#abrirConCodigo|SyncApi#escribir|Recordatorios#pantalla) : ;;
   *) echo "FALLO: flujo desconocido: $FLUJO"; exit 1 ;;
 esac
 
@@ -79,6 +79,26 @@ timeout 120 python3 ci/pantalla.py tocar "Entendido" || true
 sleep 40
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
 adb exec-out screencap -p > evidencia/3-ya-cifrado.png || true
+
+if [ "$FLUJO" = "Recordatorios#pantalla" ]; then
+  echo "== R. la pantalla de recordatorios dentro del calendario"
+  timeout 90 python3 ci/pantalla.py tocar-id cab_menu || true
+  sleep 3
+  timeout 90 python3 ci/pantalla.py tocar "Recordatorios" || true
+  sleep 6
+  timeout 120 python3 ci/pantalla.py volcar > evidencia/recordatorios.xml || true
+  timeout 120 python3 ci/captura.py evidencia/R-recordatorios.png "Recordatorios" || true
+  if grep -q "no esta instalada" evidencia/recordatorios.xml; then
+    echo "OK: la pantalla abre y dice que la app Recordatorios no esta en este emulador"
+  elif grep -q "recordatorios pendientes" evidencia/recordatorios.xml; then
+    echo "OK: la pantalla abre y lista recordatorios"
+  else
+    echo "FALLO: la pantalla de recordatorios no mostro ni la lista ni el aviso"
+    exit 1
+  fi
+  adb logcat -d -b crash > evidencia/crash.txt || true
+  exit 0
+fi
 
 terminar_si_toca "ClaveDialog#crear"
 

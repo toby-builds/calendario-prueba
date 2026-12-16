@@ -272,4 +272,9 @@
     <string name="manage_holidays">Gestionar festivos</string>
     <string name="holidays_updated">Festivos actualizados</string>
     <string name="holiday_management_notice">La app ahora actualiza los festivos de modo automático. Indique otra vez sus países para habilitarlo. Puede ser necesario tener que eliminar a mano los festivos antes importados.</string>
+    <string name="recordatorios">Recordatorios</string>
+    <string name="recordatorios_sin_app">La app Recordatorios no esta instalada en este telefono.</string>
+    <string name="recordatorios_pide_permiso">Concede el permiso de lectura para verlos aqui.</string>
+    <string name="recordatorios_vacio">No hay recordatorios pendientes.</string>
+    <string name="recordatorios_cuantos">%d recordatorios pendientes</string>
 </resources>

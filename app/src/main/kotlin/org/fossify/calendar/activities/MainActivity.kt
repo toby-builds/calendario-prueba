@@ -582,6 +582,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             when (menuItem.itemId) {
                 R.id.buscar_dia -> binding.mainMenu.isSearchOpen = true
                 R.id.ver_codigo_recuperacion -> verCodigoRecuperacion()
+                R.id.recordatorios_calendario -> RecordatoriosActivity.abrir(this)
                 R.id.cambiar_contrasena -> cambiarClave()
                 R.id.change_view -> showViewDialog()
                 R.id.go_to_today -> goToToday()
@@ -1490,6 +1491,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             FilaVistaCajon(WEEKLY_VIEW, R.drawable.ic_vista_widget, "Semana", "7"),
             FilaVistaCajon(MONTHLY_VIEW, R.drawable.ic_vista_widget, "Mes", "30"),
             FilaVistaCajon(YEARLY_VIEW, R.drawable.ic_vista_anio, "Año", null),
+            FilaVistaCajon(-1, R.drawable.ic_vista_agenda, "Recordatorios", null),
         )
         binding.cajonVistas.removeAllViews()
         filasVistas.clear()
@@ -1504,7 +1506,14 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                 fila.cajonItemNumero.visibility = android.view.View.VISIBLE
             }
             fila.cajonItemTexto.text = filaVista.etiqueta
-            fila.root.setOnClickListener { cambiarVista(filaVista.vista) }
+            fila.root.setOnClickListener {
+                if (filaVista.vista == -1) {
+                    cerrarCajon()
+                    RecordatoriosActivity.abrir(this)
+                } else {
+                    cambiarVista(filaVista.vista)
+                }
+            }
             binding.cajonVistas.addView(fila.root)
             filasVistas.add(filaVista.vista to fila)
         }
