@@ -38,6 +38,8 @@ const llave = Buffer.from(
 function cifrar(claro) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', llave, iv);
+  // La app ata cada caja al formato con datos autenticados aparte: aqui igual.
+  c.setAAD(Buffer.from('calendario-cifrado-v1', 'utf8'));
   const cuerpo = Buffer.concat([c.update(JSON.stringify(claro), 'utf8'), c.final()]);
   return Buffer.concat([iv, cuerpo, c.getAuthTag()]).toString('base64');
 }

@@ -52,6 +52,7 @@ object Crypto {
     const val KDF_ARGON = "argon2id"
     const val KDF_PBKDF2 = "pbkdf2-sha256"
     const val LARGO_CODIGO = 52
+    private const val FORMATO = "calendario-cifrado-v1"
 
     @Volatile
     private var maestra: ByteArray? = null
@@ -107,6 +108,7 @@ object Crypto {
     private fun envolver(llave: ByteArray, datos: ByteArray): String {
         val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
         cifrado.init(Cipher.ENCRYPT_MODE, SecretKeySpec(llave, "AES"))
+        cifrado.updateAAD(FORMATO.toByteArray(Charsets.UTF_8))
         return Base64.encodeToString(cifrado.iv + cifrado.doFinal(datos), Base64.NO_WRAP)
     }
 
@@ -117,6 +119,7 @@ object Crypto {
         } else {
             val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
             cifrado.init(Cipher.DECRYPT_MODE, SecretKeySpec(llave, "AES"), GCMParameterSpec(TAG_BITS, bruto, 0, IV))
+            cifrado.updateAAD(FORMATO.toByteArray(Charsets.UTF_8))
             cifrado.doFinal(bruto, IV, bruto.size - IV)
         }
     } catch (t: Throwable) {
