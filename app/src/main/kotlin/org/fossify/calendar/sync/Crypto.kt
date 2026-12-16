@@ -1,14 +1,19 @@
 package org.fossify.calendar.sync
 
 import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
 import com.lambdapioneer.argon2kt.Argon2Kt
 import com.lambdapioneer.argon2kt.Argon2KtResult
 import com.lambdapioneer.argon2kt.Argon2Mode
 import com.lambdapioneer.argon2kt.Argon2Version
+import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
 import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
@@ -38,6 +43,8 @@ object Crypto {
     private const val CODIGO_GUARDADO = "codigo_guardado"
     private const val KDF = "kdf"
     private const val MIGRACION = "migracion"
+ private const val SESION = "sesion"
+ private const val ALIAS_SESION = "calendario-sesion"
     private const val LARGO_LLAVE = 32
     private const val LARGO_SAL = 16
     private const val IV = 12
@@ -208,6 +215,74 @@ object Crypto {
         return sal
     }
 
+    // ---------------------------------------------------------------- sesion
+
+    /**
+     * La llave de la sesion va envuelta con una llave del propio telefono (Android Keystore),
+     * para no pedir la contrasena cada vez que la app vuelve del segundo plano. Se borra
+     * cuando la app se cierra de verdad.
+     */
+    private fun llaveDelTelefono(): SecretKey {
+        val almacen = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val existente = almacen.getEntry(ALIAS_SESION, null) as? KeyStore.SecretKeyEntry
+        if (existente != null) {
+            return existente.secretKey
+        }
+        val generador = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generador.init(
+            KeyGenParameterSpec.Builder(ALIAS_SESION, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .build()
+        )
+        return generador.generateKey()
+    }
+
+    fun guardarSesion(context: Context) {
+        val llave = maestra ?: return
+        try {
+            val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
+            cifrado.init(Cipher.ENCRYPT_MODE, llaveDelTelefono())
+            val salida = Base64.encodeToString(cifrado.iv + cifrado.doFinal(llave), Base64.NO_WRAP)
+            prefs(context).edit().putString(SESION, salida).apply()
+        } catch (t: Throwable) {
+            Log.w(ETIQUETA, "no se pudo guardar la sesion: " + t.message)
+        }
+    }
+
+    /** Abre la sesion guardada, si la hay. Devuelve true cuando la llave queda lista. */
+    fun abrirSesion(context: Context): Boolean {
+        if (maestra != null) {
+            return true
+        }
+        val guardado = prefs(context).getString(SESION, null) ?: return false
+        return try {
+            val bruto = Base64.decode(guardado, Base64.NO_WRAP)
+            if (bruto.size <= IV) {
+                return false
+            }
+            val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
+            cifrado.init(Cipher.DECRYPT_MODE, llaveDelTelefono(), GCMParameterSpec(TAG_BITS, bruto, 0, IV))
+            val llave = cifrado.doFinal(bruto, IV, bruto.size - IV)
+            if (llave.size != LARGO_LLAVE) {
+                return false
+            }
+            maestra = llave
+            Log.i(ETIQUETA, "sesion abierta sin pedir la contrasena")
+            true
+        } catch (t: Throwable) {
+            Log.w(ETIQUETA, "no se pudo abrir la sesion: " + t.message)
+            false
+        }
+    }
+
+    /** Cerrar de verdad: se tira la llave de memoria y la sesion guardada. */
+    fun cerrarSesion(context: Context) {
+        maestra = null
+        prefs(context).edit().remove(SESION).apply()
+        Log.i(ETIQUETA, "sesion cerrada")
+    }
+
     // ---------------------------------------------------------------- uso
 
     /**
@@ -237,6 +312,7 @@ object Crypto {
                 .remove(MIGRACION)
                 .apply()
             maestra = llaveMaestra
+            guardarSesion(context)
             subirSobres(context)
             Log.i(ETIQUETA, "calendario creado con " + kdf + " en " + ultimoTiempoKdfMs + " ms")
             codigo
@@ -255,6 +331,7 @@ object Crypto {
             val (llaveA, _) = derivar(contrasena, salA, kdfEnUso(context)) ?: return false
             val llaveMaestra = desenvolver(llaveA, sobreA) ?: return false
             maestra = llaveMaestra
+            guardarSesion(context)
             Log.i(ETIQUETA, "calendario abierto con la contrasena, derivacion en " + ultimoTiempoKdfMs + " ms")
             true
         } catch (t: Throwable) {
@@ -273,6 +350,7 @@ object Crypto {
             val (llaveB, _) = derivar(canonico, salB, kdfEnUso(context)) ?: return false
             val llaveMaestra = desenvolver(llaveB, sobreB) ?: return false
             maestra = llaveMaestra
+            guardarSesion(context)
             Log.i(ETIQUETA, "calendario abierto con el codigo de recuperacion en " + ultimoTiempoKdfMs + " ms")
             true
         } catch (t: Throwable) {

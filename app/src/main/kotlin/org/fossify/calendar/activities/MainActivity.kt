@@ -333,6 +333,10 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         if (pidiendoCodigo || !SyncApi.isConfigured() || Crypto.desbloqueado()) {
             return
         }
+        // Si la app vuelve del segundo plano y la sesion sigue viva, no se pide nada.
+        if (Crypto.abrirSesion(this)) {
+            return
+        }
         if (!Crypto.configurada(this)) {
             // Telefono nuevo: los sobres de la llave viven junto a los datos, en el servidor.
             pidiendoCodigo = true
@@ -474,6 +478,10 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
     override fun onDestroy() {
         super.onDestroy()
+        // Cerrar de verdad (atras o quitarla de la multitarea) borra la sesion: la proxima vez pide contrasena.
+        if (isFinishing) {
+            Crypto.cerrarSesion(this)
+        }
         if (!isChangingConfigurations) {
             EventsDatabase.destroyInstance()
             stopCalDAVUpdateListener()

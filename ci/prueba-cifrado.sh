@@ -145,6 +145,37 @@ assert n >= 20 and t >= 20, "no lee los eventos tras abrir con la contrasena"
 print("OK: abierta con la contrasena y leyendo descifrado")
 PY
 
+echo "== 4b. salir con Inicio y volver NO debe pedir contrasena"
+adb shell input keyevent 3
+sleep 4
+adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
+sleep 8
+timeout 90 python3 ci/pantalla.py volcar > evidencia/vuelta-segundo-plano.xml || true
+if grep -q "Calendario cerrado" evidencia/vuelta-segundo-plano.xml; then
+  echo "FALLO: pidio la contrasena al volver del segundo plano"
+  exit 1
+fi
+echo "OK: volver del segundo plano no pide contrasena"
+
+echo "== 4c. cerrar de verdad SI debe pedirla"
+for intento in 1 2 3; do
+  adb shell input keyevent 4
+  sleep 2
+  en_primer_plano=$(adb shell dumpsys activity activities | grep -c 'mResumedActivity.*calendario' || true)
+  if [ "$en_primer_plano" = "0" ]; then break; fi
+done
+sleep 3
+adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
+sleep 10
+timeout 90 python3 ci/pantalla.py volcar > evidencia/tras-cerrar.xml || true
+if ! grep -q "Calendario cerrado" evidencia/tras-cerrar.xml; then
+  echo "FALLO: tras cerrar de verdad no pidio la contrasena"
+  exit 1
+fi
+echo "OK: cerrar de verdad pide contrasena"
+timeout 180 python3 ci/clave.py abrir "$CLAVE" || true
+sleep 10
+
 terminar_si_toca "ClaveDialog#desbloquear"
 
 echo "== 5. telefono limpio: se borran los datos, se entra con el CODIGO y se pone contrasena nueva"
