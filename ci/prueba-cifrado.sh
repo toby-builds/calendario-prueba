@@ -31,8 +31,10 @@ trap al_salir EXIT
 echo "== 1. primera apertura: tiene que pedir el codigo"
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque1.txt || true
 sleep 12
+adb exec-out screencap -p > evidencia/1-pide-codigo.png || true
 python3 ci/codigo.py "$CODIGO"
 sleep 35
+adb exec-out screencap -p > evidencia/2-ya-cifrado.png || true
 
 echo "== 1b. que tiene la app en la base local"
 adb shell am force-stop "$PACKAGE"
