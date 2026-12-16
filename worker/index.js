@@ -235,8 +235,13 @@ export default {
     // telefono nuevo no podria abrir nada. Van cifrados; el servidor no puede leerlos.
     if (path === '/api/clave') {
       if (request.method === 'GET') {
-        const fila = await env.DB.prepare('SELECT datos FROM clave WHERE id = ?').bind('calendario').first();
-        return json({ datos: fila ? fila.datos : null });
+        try {
+          const fila = await env.DB.prepare('SELECT datos FROM clave WHERE id = ?').bind('calendario').first();
+          return json({ datos: fila ? fila.datos : null });
+        } catch (e) {
+          // Todavia no hay tabla: es que nadie ha puesto contrasena en ningun telefono.
+          return json({ datos: null });
+        }
       }
       if (request.method === 'PUT') {
         let cuerpo;
