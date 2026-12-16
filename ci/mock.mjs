@@ -9,38 +9,43 @@ const filas = new Map();
 let claveGuardada = null;
 const db = {
   prepare(sql) {
-    return {
-      bind(...a) {
-        return {
-          async run() {
-            if (sql === SQL_UPSERT) {
-              const [id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at, enc] = a;
-              filas.set(id, { id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at, enc });
-            } else if (sql.startsWith('INSERT INTO clave')) {
-              claveGuardada = a[1];
-            } else if (sql === SQL_TOMBSTONE) {
-              const [updated_at, id] = a;
-              const f = filas.get(id);
-              if (f) { f.deleted = 1; f.updated_at = updated_at; }
-            }
-            return { ok: true };
-          },
-          async first() {
-            if (sql.startsWith('SELECT datos FROM clave')) {
-              return claveGuardada ? { datos: claveGuardada } : null;
-            }
-            return null;
-          },
-          async all() {
-            const since = a[0];
-            const results = [...filas.values()]
-              .filter((f) => f.updated_at > since)
-              .sort((x, y) => x.updated_at - y.updated_at)
-              .slice(0, 500);
-            return { results };
-          },
-        };
+    // El worker a veces llama prepare(sql).run() sin bind, y a veces .bind(...).run():
+    // las dos formas tienen que existir.
+    const conArgumentos = (a) => ({
+      async run() {
+        if (sql === SQL_UPSERT) {
+          const [id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at, enc] = a;
+          filas.set(id, { id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at, enc });
+        } else if (sql.startsWith('INSERT INTO clave')) {
+          claveGuardada = a[1];
+        } else if (sql === SQL_TOMBSTONE) {
+          const [updated_at, id] = a;
+          const f = filas.get(id);
+          if (f) { f.deleted = 1; f.updated_at = updated_at; }
+        }
+        return { ok: true };
       },
+      async first() {
+        if (sql.startsWith('SELECT datos FROM clave')) {
+          return claveGuardada ? { datos: claveGuardada } : null;
+        }
+        return null;
+      },
+      async all() {
+        const since = a[0];
+        const results = [...filas.values()]
+          .filter((f) => f.updated_at > since)
+          .sort((x, y) => x.updated_at - y.updated_at)
+          .slice(0, 500);
+        return { results };
+      },
+    });
+    const directo = conArgumentos([]);
+    return {
+      bind: (...a) => conArgumentos(a),
+      run: () => directo.run(),
+      first: () => directo.first(),
+      all: () => directo.all(),
     };
   },
 };

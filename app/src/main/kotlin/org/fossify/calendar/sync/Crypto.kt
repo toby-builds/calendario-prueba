@@ -223,7 +223,7 @@ object Crypto {
             maestra = llaveMaestra
             subirSobres(context)
             Log.i(ETIQUETA, "calendario creado con " + kdf + " en " + ultimoTiempoKdfMs + " ms")
-            formatear(codigo)
+            codigo
         } catch (t: Throwable) {
             Log.e(ETIQUETA, "no se pudo crear: " + t.message)
             null
@@ -318,7 +318,7 @@ object Crypto {
         val llaveMaestra = maestra ?: return null
         val guardado = prefs(context).getString(CODIGO_GUARDADO, null) ?: return null
         val bytes = desenvolver(llaveMaestra, guardado) ?: return null
-        return formatear(codificar(bytes))
+        return codificar(bytes)
     }
 
     /** Genera un codigo nuevo: reescribe el sobre B y deja inservible el anterior. */
@@ -336,7 +336,7 @@ object Crypto {
                 .apply()
             subirSobres(context)
             Log.i(ETIQUETA, "codigo de recuperacion nuevo generado")
-            formatear(codigo)
+            codigo
         } catch (t: Throwable) {
             null
         }
