@@ -18,8 +18,13 @@ BOTONES = ["ok", "de acuerdo", "deny", "denegar", "no permitir"]
 
 
 def volcar():
-    subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui-pantalla.xml"], capture_output=True)
-    return subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui-pantalla.xml"], capture_output=True, text=True).stdout
+    """Nunca se queda colgado: si el volcado falla o tarda, devuelve cadena vacia."""
+    try:
+        subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui-pantalla.xml"], capture_output=True, timeout=30)
+        return subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui-pantalla.xml"], capture_output=True, text=True, timeout=30).stdout
+    except Exception as error:
+        print("volcado fallido:", error)
+        return ""
 
 
 def centro(nodo):
@@ -57,14 +62,14 @@ def cerrar_avisos(veces=6):
         if punto is None:
             return 0
         print("cerrando aviso:", (elegido.get("text") or "").strip() or elegido.get("resource-id"))
-        subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True)
+        subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True, timeout=30)
         time.sleep(2)
         # Si el toque abrio otra aplicacion (tienda, navegador), se vuelve a la nuestra.
         despues = volcar()
         if PAQUETE not in despues:
-            subprocess.run(["adb", "shell", "input", "keyevent", "4"], capture_output=True)
+            subprocess.run(["adb", "shell", "input", "keyevent", "4"], capture_output=True, timeout=30)
             time.sleep(1)
-            subprocess.run(["adb", "shell", "am", "start", "-n", LANZADOR], capture_output=True)
+            subprocess.run(["adb", "shell", "am", "start", "-n", LANZADOR], capture_output=True, timeout=60)
             time.sleep(3)
     return 0
 

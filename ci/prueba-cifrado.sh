@@ -32,12 +32,12 @@ echo "== 1. primera apertura: tiene que pedir el codigo"
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque1.txt || true
 sleep 12
 adb exec-out screencap -p > evidencia/1-pide-codigo.png || true
-python3 ci/codigo.py "$CODIGO"
+timeout 180 python3 ci/codigo.py "$CODIGO"
 sleep 35
 # Los avisos del sistema y el de Fossify tapan el calendario: se cierran por su texto
 # y solo se hace la captura cuando los eventos se ven en pantalla.
-python3 ci/pantalla.py cerrar-avisos || true
-python3 ci/pantalla.py esperar "Prueba 01" 90 || true
+timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 240 python3 ci/pantalla.py esperar "Prueba 01" 90 || true
 adb exec-out screencap -p > evidencia/2-ya-cifrado.png || true
 
 echo "== 1b. que tiene la app en la base local"
@@ -98,10 +98,10 @@ done
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque2.txt || true
 sleep 12
 adb exec-out screencap -p > evidencia/4-pide-codigo-otra-vez.png || true
-python3 ci/codigo.py "$CODIGO"
+timeout 180 python3 ci/codigo.py "$CODIGO"
 sleep 35
-python3 ci/pantalla.py cerrar-avisos || true
-python3 ci/pantalla.py esperar "Prueba 01" 90 || true
+timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 240 python3 ci/pantalla.py esperar "Prueba 01" 90 || true
 adb exec-out screencap -p > evidencia/5-restaurado.png || true
 adb shell am force-stop "$PACKAGE"
 sleep 2
@@ -129,8 +129,8 @@ adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/e3.db-wal || t
 python3 ci/contar.py /tmp/e3.db "select count(*) from events where title like 'Instinct creo%'" evento_creado_visible | tee evidencia/creado.txt
 adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 10
-python3 ci/pantalla.py cerrar-avisos || true
-python3 ci/pantalla.py esperar "Instinct creo" 90 || true
+timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 240 python3 ci/pantalla.py esperar "Instinct creo" 90 || true
 adb exec-out screencap -p > evidencia/6-creado.png || true
 
 echo "== 6. Instinct lo edita"
@@ -145,8 +145,8 @@ python3 ci/contar.py /tmp/e4.db "select count(*) from events where title = 'Inst
 
 adb shell am start -W -n "$launcher" || true
 sleep 12
-python3 ci/pantalla.py cerrar-avisos || true
-python3 ci/pantalla.py esperar "Instinct edito" 90 || true
+timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 240 python3 ci/pantalla.py esperar "Instinct edito" 90 || true
 adb exec-out screencap -p > evidencia/cifrado-mes.png
 
 adb logcat -d -b crash > evidencia/crash.txt || true

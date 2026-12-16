@@ -26,11 +26,11 @@ trap al_salir EXIT
 echo "== 1. arranque, codigo y sincronizacion"
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque.txt || true
 sleep 10
-python3 ci/pantalla.py cerrar-avisos || true
-python3 ci/codigo.py "$CODIGO"
+timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 180 python3 ci/codigo.py "$CODIGO"
 sleep 30
-python3 ci/pantalla.py cerrar-avisos || true
-python3 ci/pantalla.py esperar "Prueba 01" 90 || true
+timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 240 python3 ci/pantalla.py esperar "Prueba 01" 90 || true
 adb exec-out screencap -p > evidencia/1-cifrado-en-pantalla.png || true
 
 echo "== 2. que la app tenga su llave de Firebase"
@@ -54,7 +54,7 @@ adb logcat -d -s CalendarioSync:V AvisosFcm:V > evidencia/log-aviso.txt || true
 echo "== 5. la captura: abrir la app y verlo"
 adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 12
-python3 ci/pantalla.py cerrar-avisos || true
-python3 ci/pantalla.py esperar "Aviso del perro" 90 || true
+timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 240 python3 ci/pantalla.py esperar "Aviso del perro" 90 || true
 adb exec-out screencap -p > evidencia/2-aviso-en-pantalla.png || true
 echo "Perro guardian: terminado"
