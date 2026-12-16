@@ -99,8 +99,16 @@ jobs:
           if [ "$VC" != "$VERSION_CODE" ]; then echo "FALLO: el APK es la version $VC y el proyecto dice $VERSION_CODE"; exit 1; fi
           # Huellas: cada herramienta las da a su manera, asi que se comparan normalizadas
           # (minusculas y sin dos puntos), nunca como las imprime una de ellas.
-          FIRMA=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -1)
-          DEL_APK=$("$FIRMA" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          # Ojo: en build-tools hay apksigner y apksigner.bat; el .bat no corre en Linux.
+          FIRMA=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | grep -v '\.bat$' | sort | tail -1)
+          "$FIRMA" verify --print-certs "$APK" > /tmp/apksigner.txt 2>&1 || true
+          cat /tmp/apksigner.txt
+          DEL_APK=$(grep -i 'SHA-256 digest' /tmp/apksigner.txt | head -1 | sed 's/.*SHA-256 digest: *//' | tr -d ':' | tr 'A-F' 'a-f' | tr -d '[:space:]')
+          if [ -z "$DEL_APK" ]; then
+            keytool -printcert -jarfile "$APK" > /tmp/cert.txt 2>&1 || true
+            cat /tmp/cert.txt
+            DEL_APK=$(sed -n 's/.*SHA256: //p' /tmp/cert.txt | head -1 | tr -d ':' | tr 'A-F' 'a-f' | tr -d '[:space:]')
+          fi
           DEL_LLAVERO=$(keytool -list -v -keystore "$SIGNING_STORE_FILE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" | sed -n 's/.*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
           echo "huella del APK:      $DEL_APK"
           echo "huella del llavero:  $DEL_LLAVERO"
