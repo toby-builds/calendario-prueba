@@ -141,6 +141,29 @@ def rellenar(valores):
     return True
 
 
+def escribir_trozos(campo, texto, trozo=8):
+    """Escribe de a pocos: una cadena larga de un tiron a veces pierde caracteres."""
+    if not tocar(campo):
+        return False
+    for i in range(0, len(texto), trozo):
+        subprocess.run(["adb", "shell", "input", "text", texto[i:i + trozo]],
+                       capture_output=True, timeout=30)
+        time.sleep(0.4)
+    time.sleep(1)
+    return True
+
+
+def limpio(texto):
+    return re.sub(r"[^0-9A-Z]", "", (texto or "").upper())
+
+
+def borrar_campo():
+    subprocess.run(["adb", "shell", "input", "keyevent", "123"], capture_output=True, timeout=30)
+    for _ in range(70):
+        subprocess.run(["adb", "shell", "input", "keyevent", "67"], capture_output=True, timeout=30)
+    time.sleep(1)
+
+
 orden = sys.argv[1]
 
 if orden == "crear":
@@ -187,17 +210,41 @@ if orden == "cambiar":
 
 
 if orden == "codigo":
-    codigo = sys.argv[2]
-    if len(esperar_campos(1)) < 1:
-        open(evidencia + "/clave-sin-campos.xml", "w").write(volcar())
-        sys.exit("no aparecio el dialogo del codigo")
-    if not rellenar([codigo]):
-        sys.exit("no se pudo escribir el codigo")
-    if not pulsar("Entrar"):
-        sys.exit("no aparecio el boton Entrar")
-    xml = volcar()
-    if "Ese codigo no sirve" in xml:
-        sys.exit("la app rechazo el codigo de recuperacion")
+    codigo = limpio(sys.argv[2])
+    if len(codigo) != 52:
+        sys.exit("el codigo no tiene 52 caracteres utiles: " + str(len(codigo)))
+    entrado = False
+    for intento in range(3):
+        encontrados = esperar_campos(1, 30)
+        if not encontrados:
+            break
+        escribir_trozos(encontrados[0], codigo)
+        ocultar_teclado()
+        xml = volcar()
+        open(evidencia + "/codigo-tecleado.xml", "w").write(xml)
+        escrito = limpio("".join((n.get("text") or "") for n in campos(xml)))
+        print("en el campo hay", len(escrito), "caracteres utiles (intento", intento + 1, ")")
+        if escrito != codigo:
+            print("el tecleo no llego completo: se borra y se repite")
+            borrar_campo()
+            continue
+        b = boton(xml, "Entrar")
+        punto = centro(b) if b is not None else None
+        if punto is None:
+            sys.exit("no aparecio el boton Entrar")
+        subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])],
+                       capture_output=True, timeout=30)
+        time.sleep(8)
+        xml = volcar()
+        if boton(xml, "Entrar") is None:
+            entrado = True
+            break
+        print("la app no cerro el dialogo del codigo; se revisa el aviso")
+        if "Ese codigo no sirve" in xml:
+            print("la app dice: Ese codigo no sirve")
+        borrar_campo()
+    if not entrado:
+        sys.exit("no se pudo entrar con el codigo de recuperacion")
     print("entrado con el codigo de recuperacion")
     sys.exit(0)
 

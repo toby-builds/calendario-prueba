@@ -144,6 +144,22 @@ object Crypto {
         return salida.toString()
     }
 
+    /** El codigo tal como se guardo: mayusculas, sin guiones, sin espacios y sin las letras que se confunden. */
+    private fun normalizarCodigo(texto: String): String? {
+        val limpio = StringBuilder(LARGO_CODIGO)
+        for (bruto in texto.uppercase()) {
+            when (bruto) {
+                'I', 'L' -> limpio.append('1')
+                'O' -> limpio.append('0')
+                else -> if (ALFABETO.indexOf(bruto) >= 0) limpio.append(bruto)
+            }
+        }
+        if (limpio.length < LARGO_CODIGO) {
+            return null
+        }
+        return limpio.substring(0, LARGO_CODIGO)
+    }
+
     private fun decodificar(texto: String): ByteArray? {
         val limpio = ArrayList<Char>(LARGO_CODIGO)
         for (bruto in texto.uppercase()) {
@@ -253,7 +269,8 @@ object Crypto {
         val salB = preferencias.getString(SAL_B, null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
         val sobreB = preferencias.getString(SOBRE_B, null) ?: return false
         return try {
-            val (llaveB, _) = derivar(codigo, salB, kdfEnUso(context)) ?: return false
+            val canonico = normalizarCodigo(codigo) ?: return false
+            val (llaveB, _) = derivar(canonico, salB, kdfEnUso(context)) ?: return false
             val llaveMaestra = desenvolver(llaveB, sobreB) ?: return false
             maestra = llaveMaestra
             Log.i(ETIQUETA, "calendario abierto con el codigo de recuperacion en " + ultimoTiempoKdfMs + " ms")
