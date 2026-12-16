@@ -15,20 +15,31 @@ data class RemoteEvent(
     val scene: String = "",
     val deleted: Boolean,
     val updatedAt: Long,
+    /** Bloque cifrado con la llave del telefono. Si viene, manda sobre los campos de arriba. */
+    val enc: String? = null,
 ) {
+    /**
+     * Lo que viaja al servidor. Con llave va el bloque cifrado y nada mas: el servidor no
+     * guarda titulos ni horas en claro. Sin llave (versiones viejas) va como siempre.
+     */
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
-        put("startTS", startTS)
-        put("endTS", endTS)
-        put("title", title)
-        put("location", location)
-        put("description", description)
-        put("category", category)
-        put("reminderMinutes", reminderMinutes)
-        put("flags", flags)
-        put("scene", scene)
         put("deleted", deleted)
         put("updatedAt", updatedAt)
+        val sobre = enc
+        if (!sobre.isNullOrBlank()) {
+            put("enc", sobre)
+        } else {
+            put("startTS", startTS)
+            put("endTS", endTS)
+            put("title", title)
+            put("location", location)
+            put("description", description)
+            put("category", category)
+            put("reminderMinutes", reminderMinutes)
+            put("flags", flags)
+            put("scene", scene)
+        }
     }
 
     companion object {
@@ -55,6 +66,7 @@ data class RemoteEvent(
             // Por eso una lapida se leia como evento vivo y el evento borrado reaparecia.
             deleted = cuandoBorrado(o.opt("deleted")),
             updatedAt = o.optLong("updatedAt"),
+            enc = o.optString("enc").takeIf { it.isNotBlank() },
         )
     }
 }

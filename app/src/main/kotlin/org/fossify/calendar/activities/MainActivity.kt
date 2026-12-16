@@ -26,6 +26,7 @@ import org.fossify.calendar.adapters.EventListAdapter
 import org.fossify.calendar.adapters.QuickFilterCalendarAdapter
 import org.fossify.calendar.databases.EventsDatabase
 import org.fossify.calendar.databinding.ActivityMainBinding
+import org.fossify.calendar.dialogs.CodigoCifradoDialog
 import org.fossify.calendar.dialogs.ManageHolidaysDialog
 import org.fossify.calendar.dialogs.SelectCalendarsDialog
 import org.fossify.calendar.dialogs.SetRemindersDialog
@@ -63,6 +64,8 @@ import org.fossify.calendar.helpers.FLAG_MISSING_YEAR
 import org.fossify.calendar.helpers.Formatter
 import org.fossify.calendar.helpers.DayIcon
 import org.fossify.calendar.sync.LiveSync
+import org.fossify.calendar.sync.Crypto
+import org.fossify.calendar.sync.SyncApi
 import org.fossify.calendar.sync.SyncScheduler
 import org.fossify.calendar.helpers.Formatter.DAYCODE_PATTERN
 import org.fossify.calendar.helpers.HolidayHelper
@@ -307,6 +310,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     }
 
     private var escuchandoEventos = false
+    private var pidiendoCodigo = false
 
     private fun empezarAEscucharEventos() {
         if (escuchandoEventos) {
@@ -318,6 +322,19 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         } catch (t: Throwable) {
             // si el sistema no deja, la pantalla se redibuja al volver a ella
         }
+    }
+
+    /**
+     * El calendario va cifrado: sin el codigo de recuperacion la app no puede abrir lo que
+     * baja del servidor. Se pide una vez; si dice "ahora no", la app sigue en local y lo
+     * vuelve a preguntar al abrir.
+     */
+    private fun pedirCodigoSiFalta() {
+        if (pidiendoCodigo || !SyncApi.isConfigured() || Crypto.hayClave(this)) {
+            return
+        }
+        pidiendoCodigo = true
+        CodigoCifradoDialog.mostrar(this) { pidiendoCodigo = false }
     }
 
     private fun dejarDeEscucharEventos() {
@@ -336,6 +353,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         super.onResume()
         empezarAEscucharEventos()
         SyncScheduler.pullOnOpen(this)
+        pedirCodigoSiFalta()
         // La conexion viva queda solo mientras la app esta abierta: con la app cerrada el
         // aviso llega por Firebase y ya no hace falta la notificacion permanente.
         LiveSync.start(this)

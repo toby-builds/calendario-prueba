@@ -8,8 +8,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Cliente del canal propio del calendario. Sin cifrado: el servidor guarda los eventos en claro.
- * La dirección y el token se inyectan al compilar (BuildConfig). Si están vacíos, no se sincroniza.
+ * Cliente del canal propio del calendario. El contenido de cada evento viaja cifrado con la
+ * llave del telefono: el servidor guarda bloques cerrados, no titulos ni horas.
+ * La direccion y el token se inyectan al compilar (BuildConfig). Si estan vacios, no se sincroniza.
  */
 object SyncApi {
 
@@ -56,12 +57,24 @@ object SyncApi {
         return now to events
     }
 
-    fun push(event: RemoteEvent): RemoteEvent? {
-        val payload = JSONObject().put("events", JSONArray().put(event.toJson()))
-        val json = exchange(connection("/api/events", "POST"), payload)
-        val array = json.optJSONArray("events") ?: return null
-        if (array.length() == 0) return null
-        return RemoteEvent.fromJson(array.getJSONObject(0))
+    fun push(event: RemoteEvent): RemoteEvent? = pushMany(listOf(event)).firstOrNull()
+
+    /** Sube una tanda. El servidor responde con lo que guardo, en el mismo orden. */
+    fun pushMany(events: List<RemoteEvent>): List<RemoteEvent> {
+        if (events.isEmpty()) {
+            return emptyList()
+        }
+        val array = JSONArray()
+        for (event in events) {
+            array.put(event.toJson())
+        }
+        val json = exchange(connection("/api/events", "POST"), JSONObject().put("events", array))
+        val guardados = json.optJSONArray("events") ?: return emptyList()
+        val salida = ArrayList<RemoteEvent>(guardados.length())
+        for (i in 0 until guardados.length()) {
+            salida.add(RemoteEvent.fromJson(guardados.getJSONObject(i)))
+        }
+        return salida
     }
 
     fun tombstone(id: String) {

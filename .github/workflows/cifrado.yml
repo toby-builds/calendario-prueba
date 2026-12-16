@@ -1,0 +1,83 @@
+name: PruebaCifrado
+
+# Prueba del cifrado de punta a punta, sin tocar el calendario de nadie: compila un APK que
+# apunta a un servidor de mentira en el propio runner (10.0.2.2:8787), con 20 eventos
+# inventados. Comprueba que sube todo cifrado y que restaura en un telefono limpio.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cifrado:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Android SDK
+        run: |
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Compilar contra el servidor de mentira
+        env:
+          SYNC_BASE_URL: http://10.0.2.2:8787
+          SYNC_TOKEN: prueba
+        run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+
+      - name: Preparar el APK y el servidor de mentira
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/foss/debug/*.apk apk/
+          node ci/mock.mjs > mock.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:8787/_debug/health; then break; fi
+            sleep 1
+          done
+          cat mock.log
+
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
+
+      - name: Probar el cifrado
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        env:
+          # Llave de prueba: no es la de Toby, sirve solo para este emulador.
+          CODIGO: "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJK"
+        with:
+          api-level: 34
+          disk-size: 512M
+          emulator-boot-timeout: 420
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -accel auto
+          script: bash ci/prueba-cifrado.sh
+          profile: pixel_6
+
+      - name: Guardar evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-cifrado
+          path: |
+            evidencia/
+            mock.log
+          if-no-files-found: warn
