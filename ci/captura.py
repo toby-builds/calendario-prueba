@@ -35,7 +35,7 @@ def en_la_app(xml):
     return True
 
 
-for intento in range(3):
+for intento in range(8):
     xml = volcar()
     if en_la_app(xml):
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=open(archivo, "wb"), timeout=60)
@@ -45,7 +45,7 @@ for intento in range(3):
     subprocess.run(["adb", "shell", "input", "keyevent", "4"], capture_output=True, timeout=30)
     time.sleep(1)
     subprocess.run(["adb", "shell", "am", "start", "-W", "-n", LANZADOR], capture_output=True, timeout=60)
-    time.sleep(6)
+    time.sleep(8)
 
 open(archivo + ".no-valida.xml", "w").write(volcar())
 sys.exit("no se pudo capturar la pantalla de la app con el texto: " + texto)

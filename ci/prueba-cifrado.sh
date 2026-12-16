@@ -141,6 +141,9 @@ timeout 180 python3 ci/clave.py codigo "$CODIGO"
 timeout 180 python3 ci/clave.py guardar "$CLAVE2"
 sleep 40
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+# La app abre en el mes; se pasa a la vista del dia para que se lean los titulos.
+timeout 90 python3 ci/pantalla.py tocar-id cab_caja_dia || true
+sleep 6
 timeout 240 python3 ci/captura.py evidencia/6-restaurado.png "Prueba 01" || true
 adb shell am force-stop "$PACKAGE"
 sleep 2
@@ -170,8 +173,11 @@ PY
 
 echo "== 6. Instinct crea un evento cifrado desde fuera"
 SAL=$(adb shell run-as "$PACKAGE" cat shared_prefs/cifrado_calendario.xml | grep -o '<string name="sal_contrasena">[^<]*' | sed 's/.*>//')
-export SAL
+SOBRE=$(adb shell run-as "$PACKAGE" cat shared_prefs/cifrado_calendario.xml | grep -o '<string name="sobre_contrasena">[^<]*' | sed 's/.*>//')
+export SAL SOBRE
 echo "sal leida del telefono: ${#SAL} caracteres en base64" | tee evidencia/sal.txt
+echo "sobre leido del telefono: ${#SOBRE} caracteres en base64" | tee -a evidencia/sal.txt
+if [ ${#SAL} -lt 16 ] || [ ${#SOBRE} -lt 40 ]; then echo "FALLO: el telefono no tiene sal o sobre"; exit 1; fi
 NUEVO=$(node ci/escribir.mjs "$CLAVE2" crear | tee evidencia/escribir1.txt | tail -1)
 adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 8
@@ -187,6 +193,8 @@ sleep 8
 timeout 180 python3 ci/clave.py abrir "$CLAVE2" || true
 sleep 10
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+timeout 90 python3 ci/pantalla.py tocar-id cab_caja_dia || true
+sleep 6
 timeout 240 python3 ci/captura.py evidencia/7-creado.png "Instinct creo" || true
 
 echo "== 7. Instinct lo edita"

@@ -84,6 +84,25 @@ def cerrar_avisos(veces=6):
     return 0
 
 
+def tocar_id(final_id, intentos=6):
+    """Toca un elemento por su resource-id (sin el prefijo del paquete), nunca por coordenadas."""
+    for _ in range(intentos):
+        xml = volcar()
+        for n in nodos(xml):
+            rid = n.get("resource-id") or ""
+            if rid.endswith("/" + final_id):
+                punto = centro(n)
+                if punto is not None:
+                    subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])],
+                                   capture_output=True, timeout=30)
+                    time.sleep(2)
+                    print("tocado:", rid)
+                    return 0
+        time.sleep(2)
+    print("no aparecio:", final_id)
+    return 1
+
+
 def esperar(texto, segundos):
     limite = time.time() + int(segundos)
     while time.time() < limite:
@@ -145,6 +164,8 @@ if __name__ == "__main__":
         sys.exit(cerrar_avisos())
     if orden == "esperar":
         sys.exit(esperar(sys.argv[2], sys.argv[3]))
+    if orden == "tocar-id":
+        sys.exit(tocar_id(sys.argv[2]))
     if orden == "tocar-desc":
         sys.exit(tocar_desc(sys.argv[2]))
     if orden == "tocar":

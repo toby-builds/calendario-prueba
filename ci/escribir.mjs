@@ -1,9 +1,9 @@
-// Hace de "Instinct": crea, modifica y borra un evento cifrado contra el servidor de la prueba,
-// con la misma llave que el emulador. La llave sale de la contrasena y de la sal del telefono,
-// con Argon2id, igual que en la app.
+// Hace de "Instinct": crea, modifica y borra un evento cifrado contra el servidor de la prueba.
+// Con la contrasena abre el sobre de la contrasena (Argon2id) y saca la llave maestra, que es la
+// que cifra los eventos. Es la custodia que se aprobo: Instinct guarda la llave maestra.
 //
 // Uso: node ci/escribir.mjs <contrasena> <crear|editar|borrar> [id]
-// Entorno: SAL (la sal del telefono, en base64)
+// Entorno: SAL (sal de la contrasena, base64) y SOBRE (sobre de la contrasena, base64)
 import crypto from 'node:crypto';
 import { argon2id } from 'hash-wasm';
 
@@ -23,7 +23,13 @@ if (sal.length < 16) {
   process.exit(1);
 }
 
-const llave = Buffer.from(
+const sobre = process.env.SOBRE || '';
+if (sobre.length < 40) {
+  console.error('FALLO: falta el sobre de la contrasena (SOBRE)');
+  process.exit(1);
+}
+
+const llaveSobre = Buffer.from(
   await argon2id({
     password: contrasena,
     salt: sal,
@@ -34,6 +40,31 @@ const llave = Buffer.from(
     outputType: 'binary',
   })
 );
+
+// Abre el sobre: iv (12) + cuerpo + etiqueta (16), con el formato como datos autenticados.
+function desenvolver(texto, llave) {
+  const bruto = Buffer.from(texto, 'base64');
+  const iv = bruto.subarray(0, 12);
+  const etiqueta = bruto.subarray(bruto.length - 16);
+  const cuerpo = bruto.subarray(12, bruto.length - 16);
+  const d = crypto.createDecipheriv('aes-256-gcm', llave, iv);
+  d.setAAD(Buffer.from('calendario-cifrado-v1', 'utf8'));
+  d.setAuthTag(etiqueta);
+  return Buffer.concat([d.update(cuerpo), d.final()]);
+}
+
+let llave;
+try {
+  llave = desenvolver(sobre, llaveSobre);
+} catch (e) {
+  console.error('FALLO: no se pudo abrir el sobre de la contrasena (contrasena equivocada o sobre de otra version)');
+  process.exit(1);
+}
+if (llave.length !== 32) {
+  console.error('FALLO: la llave maestra no tiene 32 bytes');
+  process.exit(1);
+}
+console.log('llave maestra abierta con la contrasena');
 
 function cifrar(claro) {
   const iv = crypto.randomBytes(12);
