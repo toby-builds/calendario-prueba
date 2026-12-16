@@ -27,6 +27,7 @@ import org.fossify.calendar.helpers.Categorias
 import org.fossify.calendar.helpers.LOCAL_CALENDAR_ID
 import org.fossify.calendar.helpers.REMINDER_NOTIFICATION
 import org.fossify.calendar.models.Event
+import org.json.JSONObject
 
 /**
  * El trabajo de verdad: sube lo pendiente y baja lo que cambió en el servidor.
@@ -48,6 +49,10 @@ internal object SyncRunner {
             return
         }
         val ctx = context.applicationContext
+        // Sin llave no se baja nada: lo que viene del servidor esta cifrado.
+        if (!Crypto.hayClave(ctx)) {
+            return
+        }
         flushDeletes(ctx)
         if (mode == MODE_PULL) {
             // Primera bajada tras actualizar la app: completa desde cero. Repara copias locales
@@ -119,7 +124,9 @@ internal object SyncRunner {
     }
 
     private fun applyRemote(context: Context, remote: List<RemoteEvent>) {
-        for (r in remote) {
+        for (crudo in remote) {
+            // El contenido llega cifrado: se abre aqui, en el telefono, con la llave guardada.
+            val r = conClaro(context, crudo) ?: continue
             val local = context.eventsDB.getEventWithServerId(r.id)
             if (r.deleted) {
                 if (local != null) {
@@ -182,23 +189,9 @@ internal object SyncRunner {
 
     private fun pushLocal(context: Context) {
         for (local in context.eventsDB.getDirtyEvents()) {
-            val wire = RemoteEvent(
-                id = local.serverId,
-                // La app guarda segundos; el servidor trabaja en milisegundos.
-                startTS = local.startTS * 1000L,
-                endTS = local.endTS * 1000L,
-                title = local.title,
-                location = local.location,
-                description = local.description,
-                category = Categorias.nombreParaServidor(categoryName(context, local.calendarId)),
-                reminderMinutes = local.reminder1Minutes,
-                flags = local.flags,
-                scene = local.scene,
-                deleted = false,
-                updatedAt = local.lastUpdated,
-            )
+            val sobre = sobreDe(context, local) ?: continue
             val saved = try {
-                SyncApi.push(wire)
+                SyncApi.push(sobre)
             } catch (e: Exception) {
                 null
             } ?: continue
@@ -206,6 +199,89 @@ internal object SyncRunner {
             local.lastUpdated = saved.updatedAt
             local.dirty = 0
             context.eventsDB.update(local)
+        }
+    }
+
+    /**
+     * Arma el sobre que viaja al servidor: los datos en claro se convierten en un bloque
+     * cifrado con la llave del telefono. El id y la fecha de cambio quedan a la vista porque
+     * son lo que la sincronizacion necesita para saber que bajo.
+     */
+    private fun sobreDe(context: Context, local: Event): RemoteEvent? {
+        val claro = RemoteEvent(
+            id = local.serverId,
+            // La app guarda segundos; el servidor trabaja en milisegundos.
+            startTS = local.startTS * 1000L,
+            endTS = local.endTS * 1000L,
+            title = local.title,
+            location = local.location,
+            description = local.description,
+            category = Categorias.nombreParaServidor(categoryName(context, local.calendarId)),
+            reminderMinutes = local.reminder1Minutes,
+            flags = local.flags,
+            scene = local.scene,
+            deleted = false,
+            updatedAt = local.lastUpdated,
+        )
+        val cifrado = Crypto.cifrar(context, claro.toJson().toString()) ?: return null
+        return claro.copy(enc = cifrado)
+    }
+
+    /** Abre el bloque que mando el servidor. Si viene sin cifrar (copias viejas), se usa tal cual. */
+    private fun conClaro(context: Context, crudo: RemoteEvent): RemoteEvent? {
+        val bloque = crudo.enc
+        if (bloque.isNullOrBlank()) {
+            return crudo
+        }
+        val claro = Crypto.descifrar(context, bloque) ?: return null
+        return try {
+            val o = JSONObject(claro)
+            crudo.copy(
+                startTS = o.optLong("startTS", crudo.startTS),
+                endTS = o.optLong("endTS", crudo.endTS),
+                title = o.optString("title", ""),
+                location = o.optString("location", ""),
+                description = o.optString("description", ""),
+                category = o.optString("category", ""),
+                reminderMinutes = o.optInt("reminderMinutes", 15),
+                flags = o.optInt("flags", 0),
+                scene = o.optString("scene", ""),
+            )
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * Migracion de una sola vez: todo lo que ya estaba en el servidor en claro se vuelve a
+     * subir cifrado, en tandas de 40. Si una tanda falla no se marca como hecha y se reintenta
+     * en la siguiente pasada; volver a subir lo mismo no duplica nada porque el id manda.
+     */
+    private fun migrarACifrado(context: Context) {
+        if (Crypto.migracionHecha(context)) {
+            return
+        }
+        val todos = context.eventsDB.getAllEvents().filter { it.serverId.isNotEmpty() }
+        if (todos.isEmpty()) {
+            return
+        }
+        var subidos = 0
+        var i = 0
+        while (i < todos.size) {
+            val tanda = todos.subList(i, minOf(i + 40, todos.size))
+            val sobres = tanda.mapNotNull { local -> sobreDe(context, local) }
+            if (sobres.isNotEmpty()) {
+                try {
+                    SyncApi.pushMany(sobres)
+                    subidos += sobres.size
+                } catch (e: Exception) {
+                    return
+                }
+            }
+            i += 40
+        }
+        if (subidos >= todos.size) {
+            Crypto.marcarMigracionHecha(context)
         }
     }
 

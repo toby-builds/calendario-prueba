@@ -1,4 +1,7 @@
-// API del calendario: eventos de una sola persona, sin cifrado.
+// API del calendario: eventos de una sola persona.
+// El contenido de cada evento viaja y se guarda CIFRADO con la llave del telefono: aqui no
+// hay llave ni forma de leerlo. En claro solo quedan el id, la fecha de cambio y la lapida.
+// Las copias viejas sin cifrar se siguen aceptando y sirven para volver atras.
 // Auth: Authorization: Bearer <API_TOKEN> (secreto del worker).
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -19,8 +22,12 @@ function authorized(request, env) {
 }
 
 export function toWire(row) {
+  const base = { id: row.id, deleted: row.deleted, updatedAt: row.updated_at };
+  if (row.enc) {
+    return { ...base, enc: row.enc };
+  }
   return {
-    id: row.id,
+    ...base,
     startTS: row.start_ts,
     endTS: row.end_ts,
     title: row.title,
@@ -30,19 +37,40 @@ export function toWire(row) {
     reminderMinutes: row.reminder_minutes,
     flags: row.flags,
     scene: row.scene || '',
-    deleted: row.deleted,
-    updatedAt: row.updated_at,
   };
 }
 
 function cleanEvent(input, now) {
   if (!input || typeof input !== 'object') return null;
+  const id = typeof input.id === 'string' && input.id.length > 0 ? input.id.slice(0, 64) : crypto.randomUUID();
+  const enc = typeof input.enc === 'string' ? input.enc.trim() : '';
+  if (enc) {
+    // Bloque cifrado en base64. El servidor no lo lee ni lo comprueba: solo lo guarda.
+    // Si llega cifrado, las columnas de texto se vacian: no queda copia en claro.
+    if (enc.length > 20000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(enc)) return null;
+    return {
+      id,
+      enc,
+      start_ts: 0,
+      end_ts: 0,
+      title: '',
+      location: '',
+      description: '',
+      category: '',
+      reminder_minutes: 0,
+      flags: 0,
+      scene: '',
+      deleted: input.deleted ? 1 : 0,
+      updated_at: now,
+    };
+  }
   const start = Number(input.startTS);
   const end = Number(input.endTS);
   if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
   const reminder = Number.isFinite(Number(input.reminderMinutes)) ? Number(input.reminderMinutes) : 15;
   return {
-    id: typeof input.id === 'string' && input.id.length > 0 ? input.id.slice(0, 64) : crypto.randomUUID(),
+    id,
+    enc: null,
     start_ts: Math.trunc(start),
     end_ts: Math.trunc(end),
     title: String(input.title ?? '').slice(0, 500),
@@ -88,12 +116,12 @@ async function notify(env, events) {
 }
 
 const SQL_SINCE = 'SELECT * FROM events WHERE updated_at > ? ORDER BY updated_at ASC LIMIT 500';
-const SQL_UPSERT = `INSERT INTO events (id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+const SQL_UPSERT = `INSERT INTO events (id, start_ts, end_ts, title, location, description, category, reminder_minutes, flags, scene, deleted, updated_at, created_at, enc)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO UPDATE SET start_ts = excluded.start_ts, end_ts = excluded.end_ts, title = excluded.title,
   location = excluded.location, description = excluded.description, category = excluded.category,
   reminder_minutes = excluded.reminder_minutes, flags = excluded.flags, scene = excluded.scene, deleted = excluded.deleted,
-  updated_at = excluded.updated_at`;
+  updated_at = excluded.updated_at, enc = excluded.enc`;
 const SQL_TOMBSTONE = 'UPDATE events SET deleted = 1, updated_at = ? WHERE id = ?';
 
 async function listSince(env, since) {
@@ -105,7 +133,7 @@ async function upsert(env, rows, now) {
   for (const r of rows) {
     await env.DB.prepare(SQL_UPSERT)
       .bind(r.id, r.start_ts, r.end_ts, r.title, r.location, r.description, r.category,
-            r.reminder_minutes, r.flags, r.scene, r.deleted, r.updated_at, now)
+            r.reminder_minutes, r.flags, r.scene, r.deleted, r.updated_at, now, r.enc ?? null)
       .run();
   }
 }
