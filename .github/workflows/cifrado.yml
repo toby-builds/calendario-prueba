@@ -7,6 +7,12 @@ name: PruebaCifrado
 # version se leen del APK construido, no se escriben a mano aqui.
 on:
   workflow_dispatch:
+    inputs:
+      flujo:
+        description: "Un solo flujo a probar, como ClaveDialog#crear, o todo"
+        required: false
+        default: todo
+        type: string
 
 permissions:
   contents: read
@@ -161,6 +167,7 @@ jobs:
           CLAVE: "prueba-calendario-2026"
           CLAVE2: "prueba-calendario-nueva-2026"
           PACKAGE: ${{ env.PACKAGE }}
+          FLUJO: ${{ inputs.flujo }}
         with:
           api-level: 34
           disk-size: 512M

@@ -9,15 +9,21 @@ set -euo pipefail
 PACKAGE="${PACKAGE:?falta PACKAGE: se lee del APK en el paso de precondiciones}"
 CLAVE="${CLAVE:?falta CLAVE de prueba}"
 CLAVE2="${CLAVE2:?falta CLAVE2 de prueba}"
+FLUJO="${FLUJO:-todo}"
+case "$FLUJO" in
+  todo|ClaveDialog#crear|Crypto#cifradoAutomatico|ClaveDialog#desbloquear|Crypto#abrirConCodigo|SyncApi#escribir) : ;;
+  *) echo "FALLO: flujo desconocido: $FLUJO"; exit 1 ;;
+esac
 
-# Precondiciones: si falta algo, se para aqui en segundos y no al final.
-for f in ci/clave.py ci/pantalla.py ci/captura.py ci/mock.mjs ci/escribir.mjs; do
-  if [ ! -s "$PWD/$f" ]; then echo "FALLO: falta o esta vacio $PWD/$f"; exit 1; fi
-done
-APK=$(find "$PWD/apk" -name '*.apk' 2>/dev/null | head -1)
-if [ -z "$APK" ]; then echo "FALLO: no hay APK en $PWD/apk"; exit 1; fi
-echo "paquete de la prueba: $PACKAGE"
-echo "APK de la prueba: $APK"
+# Un arreglo por vez: la corrida corta termina en el flujo que se esta probando.
+terminar_si_toca() {
+  if [ "$FLUJO" = "$1" ]; then
+    echo "== fin de la corrida corta: $1 en verde"
+    adb logcat -d -b crash > evidencia/crash.txt || true
+    exit 0
+  fi
+}
+
 mkdir -p evidencia
 
 adb wait-for-device
@@ -65,6 +71,8 @@ sleep 40
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
 adb exec-out screencap -p > evidencia/3-ya-cifrado.png || true
 
+terminar_si_toca "ClaveDialog#crear"
+
 echo "== 2. que la app haya cifrado sola y con que KDF"
 adb logcat -d -s CalendarioSync:V CalendarioCifrado:V > evidencia/log-sincronizacion.txt || true
 python3 - <<'PY' | tee evidencia/automatico.txt
@@ -103,6 +111,8 @@ if len(vivas) < 20 or claras:
 print("OK: el servidor solo tiene cajas cerradas")
 PY
 
+terminar_si_toca "Crypto#cifradoAutomatico"
+
 echo "== 4. cerrar la app y abrirla con la contrasena"
 adb shell am force-stop "$PACKAGE"
 sleep 3
@@ -125,6 +135,8 @@ print(f"eventos_locales={n} con_titulo={t}")
 assert n >= 20 and t >= 20, "no lee los eventos tras abrir con la contrasena"
 print("OK: abierta con la contrasena y leyendo descifrado")
 PY
+
+terminar_si_toca "ClaveDialog#desbloquear"
 
 echo "== 5. telefono limpio: se borran los datos, se entra con el CODIGO y se pone contrasena nueva"
 adb shell pm clear "$PACKAGE" >/dev/null
@@ -170,6 +182,8 @@ m = re.search(r"calendario abierto con el codigo de recuperacion en (\d+) ms", t
 if m:
     print("tiempo_codigo_ms=" + m.group(1))
 PY
+
+terminar_si_toca "Crypto#abrirConCodigo"
 
 echo "== 6. Instinct crea un evento cifrado desde fuera"
 SAL=$(adb shell run-as "$PACKAGE" cat shared_prefs/cifrado_calendario.xml | grep -o '<string name="sal_contrasena">[^<]*' | sed 's/.*>//')
