@@ -4,6 +4,8 @@
 // Las copias viejas sin cifrar se siguen aceptando y sirven para volver atras.
 // Auth: Authorization: Bearer <API_TOKEN> (secreto del worker).
 
+import { enviarAviso } from './fcm.js';
+
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
 
 function json(data, status = 200) {
@@ -208,6 +210,26 @@ export default {
       return json({ ok: true });
     }
 
+    // Aviso por Firebase: lo usa el telefono para despertar a la app sin esperar al socket.
+    if (request.method === 'POST' && path === '/api/aviso') {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: 'bad_json' }, 400);
+      }
+      const resultado = await enviarAviso(env, {
+        tema: body?.tema,
+        titulo: body?.titulo,
+        cuerpo: body?.cuerpo,
+        datos: body?.datos,
+      });
+      if (!resultado.ok) {
+        return json({ ok: false, error: resultado.error }, 502);
+      }
+      return json({ ok: true, id: resultado.id, tema: resultado.tema });
+    }
+
     if (request.method === 'GET' && path === '/api/events') {
       const since = Number(url.searchParams.get('since') || 0);
       const events = await listSince(env, Number.isFinite(since) ? since : 0);
@@ -240,6 +262,12 @@ export default {
       await upsert(env, rows, now);
       const wire = rows.map((r) => toWire({ ...r, created_at: now }));
       await notify(env, wire);
+      try {
+        // El aviso lleva el mismo bloque: si va cifrado, Google tampoco ve el titulo.
+        await enviarAviso(env, { datos: { eventos: JSON.stringify(wire) } });
+      } catch (e) {
+        // sin Firebase la sincronizacion sigue por el socket y por la bajada de cada 15 min
+      }
       return json({ now, events: wire });
     }
 
@@ -255,7 +283,13 @@ export default {
         return json({ error: 'no_ids', now }, 400);
       }
       await tombstone(env, ids, now);
-      await notify(env, ids.map((id) => ({ id, deleted: true, updatedAt: now })));
+      const lapidas = ids.map((id) => ({ id, deleted: true, updatedAt: now }));
+      await notify(env, lapidas);
+      try {
+        await enviarAviso(env, { datos: { eventos: JSON.stringify(lapidas) } });
+      } catch (e) {
+        // igual que arriba
+      }
       return json({ now, deleted: ids.length });
     }
 

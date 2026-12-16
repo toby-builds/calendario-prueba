@@ -44,7 +44,7 @@ filas = c.execute("select title, start_ts from events order by start_ts limit 3"
 for t, s in filas:
     print("  muestra:", t, s)
 porcal = c.execute("""select event_types.title, count(*) from events
-                      left join event_types on event_types.id = events.event_type_id
+                      left join event_types on event_types.id = events.event_type
                       group by event_types.title order by 2 desc""").fetchall()
 for nombre, n in porcal:
     print(f"  calendario {nombre!r}: {n}")

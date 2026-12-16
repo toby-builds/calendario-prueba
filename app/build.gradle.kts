@@ -34,6 +34,8 @@ android {
         val esClon = project.hasProperty("CLON")
         applicationId = if (esClon) "com.calendario.propio.clon" else "com.calendario.propio"
         manifestPlaceholders["appLabel"] = if (esClon) "Calendario clon" else "@string/app_launcher_name"
+        // Solo las compilaciones de prueba lo ponen en true: el APK de verdad no habla http en claro.
+        manifestPlaceholders["cleartext"] = (project.findProperty("CLEARTEXT") ?: "false").toString()
         minSdk = project.libs.versions.app.build.minimumSDK.get().toInt()
         targetSdk = project.libs.versions.app.build.targetSDK.get().toInt()
         versionCode = project.property("VERSION_CODE").toString().toInt()
