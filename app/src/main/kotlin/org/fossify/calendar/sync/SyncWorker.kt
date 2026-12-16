@@ -79,8 +79,11 @@ internal object SyncRunner {
             }
         }
         // Sube lo pendiente: al abrir, solo si un envío anterior quedó a medias (sin red).
-        // El cifrado de lo que ya estaba en claro NO se hace aqui: lo decide el usuario con
-        // el boton "Cifrar ahora" (ver CifrarTodoDialog).
+        // Y cifra lo que haya quedado en claro: el cifrado es automatico, sin boton ni preguntas.
+        val resultado = cifrarTodo(ctx)
+        if (resultado.cifrados > 0) {
+            avisarCifrado(ctx, resultado.cifrados)
+        }
         pushLocal(ctx)
         ctx.updateWidgets()
     }
@@ -278,6 +281,10 @@ internal object SyncRunner {
      */
     fun cifrarTodo(context: Context, progreso: (hechos: Int, total: Int) -> Unit = { _, _ -> }): ResultadoCifrado {
         val ctx = context.applicationContext
+        if (Crypto.migracionHecha(ctx)) {
+            Log.i(ETIQUETA, "cifrar todo: ya estaba hecho")
+            return ResultadoCifrado(0, 0, 0)
+        }
         if (!Crypto.hayClave(ctx)) {
             Log.w(ETIQUETA, "cifrar todo: sin llave")
             return ResultadoCifrado(0, 0, cuantosSinCifrar(ctx))
@@ -309,6 +316,17 @@ internal object SyncRunner {
         }
         Log.i(ETIQUETA, "cifrar todo: terminado, cifrados=" + subidos + " fallidos=" + fallidos + " pendientes=" + pendientes)
         return ResultadoCifrado(subidos, fallidos, pendientes)
+    }
+
+    /** Un aviso corto, una sola vez y sin interrumpir: cuantos eventos quedaron cifrados. */
+    private fun avisarCifrado(context: Context, cifrados: Int) {
+        try {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(context, "Se cifraron " + cifrados + " eventos", android.widget.Toast.LENGTH_LONG).show()
+            }
+        } catch (t: Throwable) {
+            // sin aviso en pantalla, el registro igual lo dice
+        }
     }
 
     private fun resolveCalendarId(context: Context, category: String): Long {

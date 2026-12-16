@@ -64,10 +64,10 @@ jobs:
           else
             echo "FALLO: no lleva el cifrado"; exit 1
           fi
-          if grep -qa "Cifrar ahora" /tmp/apk/classes*.dex; then
-            echo "OK: lleva el boton de cifrar todo"
+          if grep -qa "Se cifraron" /tmp/apk/classes*.dex; then
+            echo "OK: lleva el aviso del cifrado"
           else
-            echo "FALLO: no lleva el boton de cifrar todo"; exit 1
+            echo "FALLO: no lleva el aviso del cifrado"; exit 1
           fi
           echo "$(sha256sum "$APK")" | tee /tmp/sha.txt
 

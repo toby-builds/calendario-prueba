@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prueba del cifrado de punta a punta, contra un servidor de mentira con 20 eventos inventados.
-# 1) la app pide el codigo, se lo damos y baja todo, pero NO cifra nada sola
-# 2) aparece el ofrecimiento de cifrar con la cuenta exacta; se toca "Cifrar ahora"
+# 1) la app pide el codigo, se lo damos y baja todo
+# 2) cifra sola, sin boton ni preguntas, y lo deja dicho en el registro y en un aviso corto
 # 3) el servidor queda sin un solo titulo en claro y la app sigue leyendo todo
 # 4) se borran los datos de la app (telefono nuevo), se vuelve a poner el codigo y restaura
 # 5) Instinct crea, edita y borra un evento cifrado desde fuera y la app lo refleja
@@ -28,40 +28,33 @@ al_salir() {
 }
 trap al_salir EXIT
 
-echo "== 1. primera apertura: pide el codigo y baja los 20, sin cifrar nada"
+echo "== 1. primera apertura: pide el codigo, baja y cifra solo"
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque1.txt || true
 sleep 12
 adb exec-out screencap -p > evidencia/1-pide-codigo.png || true
 timeout 180 python3 ci/codigo.py "$CODIGO"
-sleep 35
+sleep 40
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
+adb exec-out screencap -p > evidencia/2-ya-cifrado.png || true
 
-echo "== 2. que NO se haya cifrado solo"
-curl -s http://127.0.0.1:8787/_debug/rows > evidencia/mock-sin-cifrar.json
-python3 - <<'PY' | tee evidencia/sin-cifrar.txt
-import json, sys
-filas = json.load(open('evidencia/mock-sin-cifrar.json'))
-vivas = [f for f in filas if not f['deleted']]
-cifradas = [f for f in vivas if f.get('enc')]
-print(f"vivas={len(vivas)} cifradas={len(cifradas)}")
-if len(vivas) < 20:
-    print("FALLO: no bajaron los eventos")
+echo "== 2. que la app haya cifrado sola, segun su propio registro"
+adb logcat -d -s CalendarioSync:V > evidencia/log-sincronizacion.txt || true
+python3 - <<'PY' | tee evidencia/automatico.txt
+import re, sys
+texto = open('evidencia/log-sincronizacion.txt', errors='replace').read()
+m = re.search(r"cifrar todo: terminado, cifrados=(\d+) fallidos=(\d+) pendientes=(\d+)", texto)
+if not m:
+    print("FALLO: la app no registro el cifrado automatico")
     sys.exit(1)
-if cifradas:
-    print("FALLO: la app cifro sola, y no debe")
+cifrados, fallidos, pendientes = map(int, m.groups())
+print(f"cifrados={cifrados} fallidos={fallidos} pendientes={pendientes}")
+if cifrados < 20 or pendientes != 0:
+    print("FALLO: no cifro los 20 o quedo algo pendiente")
     sys.exit(1)
-print("OK: la app no cifro nada por su cuenta")
+print("OK: la app cifro sola al abrir, sin boton ni preguntas")
 PY
 
-echo "== 3. el ofrecimiento de cifrar y el boton"
-timeout 240 python3 ci/pantalla.py esperar "Cifrar ahora" 120 || true
-adb exec-out screencap -p > evidencia/3-ofrece-cifrar.png || true
-timeout 120 python3 ci/pantalla.py tocar "Cifrar ahora"
-timeout 240 python3 ci/pantalla.py esperar "Cifrado terminado" 180 || true
-adb exec-out screencap -p > evidencia/4-cifrado-hecho.png || true
-timeout 120 python3 ci/pantalla.py volcar > evidencia/resumen-cifrado.xml || true
-
-echo "== 4. el servidor no puede tener nada en claro"
+echo "== 3. el servidor no puede tener nada en claro"
 curl -s http://127.0.0.1:8787/_debug/rows > evidencia/mock-despues.json
 python3 - <<'PY' | tee evidencia/cifrado.txt
 import json, sys
@@ -79,7 +72,7 @@ if claras:
 print("OK: el servidor solo tiene cajas cerradas")
 PY
 
-echo "== 5. la app sigue leyendo los 20 con titulo"
+echo "== 4. la app sigue leyendo los 20 con titulo"
 adb shell am force-stop "$PACKAGE"
 sleep 2
 adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e1.db || true
@@ -94,7 +87,7 @@ assert n >= 20 and t >= 20, "la app no tiene los eventos con su titulo"
 print("OK: la app los lee descifrados")
 PY
 
-echo "== 6. telefono nuevo: se borran los datos y se restaura con el codigo"
+echo "== 5. telefono nuevo: se borran los datos y se restaura con el codigo"
 adb shell pm clear "$PACKAGE" >/dev/null
 for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDAR \
               android.permission.POST_NOTIFICATIONS android.permission.READ_CONTACTS; do
@@ -102,12 +95,12 @@ for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDA
 done
 adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque2.txt || true
 sleep 12
-adb exec-out screencap -p > evidencia/5-pide-codigo-otra-vez.png || true
+adb exec-out screencap -p > evidencia/3-pide-codigo-otra-vez.png || true
 timeout 180 python3 ci/codigo.py "$CODIGO"
 sleep 35
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
 timeout 240 python3 ci/pantalla.py esperar "Prueba 01" 90 || true
-adb exec-out screencap -p > evidencia/6-restaurado.png || true
+adb exec-out screencap -p > evidencia/4-restaurado.png || true
 adb shell am force-stop "$PACKAGE"
 sleep 2
 adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e2.db || true
@@ -122,7 +115,7 @@ assert n >= 20 and t >= 20, "no restauro el calendario en el telefono limpio"
 print("OK: restaurado completo en un telefono limpio")
 PY
 
-echo "== 7. Instinct crea un evento cifrado desde fuera"
+echo "== 6. Instinct crea un evento cifrado desde fuera"
 NUEVO=$(node ci/escribir.mjs "$CODIGO" crear | tee evidencia/escribir1.txt | tail -1)
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
@@ -136,9 +129,9 @@ adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 10
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
 timeout 240 python3 ci/pantalla.py esperar "Instinct creo" 90 || true
-adb exec-out screencap -p > evidencia/7-creado.png || true
+adb exec-out screencap -p > evidencia/5-creado.png || true
 
-echo "== 8. Instinct lo edita"
+echo "== 7. Instinct lo edita"
 node ci/escribir.mjs "$CODIGO" editar "$NUEVO" | tee evidencia/escribir2.txt >/dev/null
 adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 22
@@ -148,7 +141,7 @@ adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/e4.db || true
 adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/e4.db-wal || true
 python3 ci/contar.py /tmp/e4.db "select count(*) from events where title = 'Instinct edito este'" titulo_nuevo | tee evidencia/editado.txt
 
-echo "== 9. Instinct lo borra"
+echo "== 8. Instinct lo borra desde fuera"
 node ci/escribir.mjs "$CODIGO" borrar "$NUEVO" | tee evidencia/escribir3.txt >/dev/null
 adb shell am start -W -n "$launcher" >/dev/null 2>&1 || true
 sleep 22
@@ -161,7 +154,7 @@ python3 ci/contar.py /tmp/e5.db "select count(*) from events where title like 'I
 adb shell am start -W -n "$launcher" || true
 sleep 12
 timeout 240 python3 ci/pantalla.py cerrar-avisos || true
-adb exec-out screencap -p > evidencia/8-final.png
+adb exec-out screencap -p > evidencia/6-final.png
 
 adb logcat -d -b crash > evidencia/crash.txt || true
 echo "Prueba de cifrado terminada"
