@@ -255,7 +255,7 @@ object ClaveDialog {
             }
         )
         val valor = TextView(activity).apply {
-            text = codigo
+            text = Crypto.formatear(codigo)
             setTextIsSelectable(true)
             val margen = (activity.resources.displayMetrics.density * 12).toInt()
             setPadding(0, margen, 0, 0)
