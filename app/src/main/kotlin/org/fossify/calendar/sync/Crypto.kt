@@ -209,9 +209,9 @@ object Crypto {
             val (llaveA, kdf) = derivar(contrasena, salA, KDF_ARGON) ?: return null
             val (llaveB, _) = derivar(codigo, salB, kdf) ?: return null
             prefs(context).edit()
-                .putString(SAL_A, salA)
+                .putString(SAL_A, Base64.encodeToString(salA, Base64.NO_WRAP))
                 .putString(SOBRE_A, envolver(llaveA, llaveMaestra))
-                .putString(SAL_B, salB)
+                .putString(SAL_B, Base64.encodeToString(salB, Base64.NO_WRAP))
                 .putString(SOBRE_B, envolver(llaveB, llaveMaestra))
                 .putString(CODIGO_GUARDADO, envolver(llaveMaestra, codigoBytes))
                 .putString(KDF, kdf)
@@ -293,7 +293,7 @@ object Crypto {
             val salA = salNueva()
             val (llaveA, kdf) = derivar(nueva, salA, KDF_ARGON) ?: return false
             prefs(context).edit()
-                .putString(SAL_A, salA)
+                .putString(SAL_A, Base64.encodeToString(salA, Base64.NO_WRAP))
                 .putString(SOBRE_A, envolver(llaveA, llaveMaestra))
                 .putString(KDF, kdf)
                 .apply()
@@ -327,7 +327,7 @@ object Crypto {
             val salB = salNueva()
             val (llaveB, _) = derivar(codigo, salB, kdfEnUso(context)) ?: return null
             prefs(context).edit()
-                .putString(SAL_B, salB)
+                .putString(SAL_B, Base64.encodeToString(salB, Base64.NO_WRAP))
                 .putString(SOBRE_B, envolver(llaveB, llaveMaestra))
                 .putString(CODIGO_GUARDADO, envolver(llaveMaestra, bytes))
                 .apply()
