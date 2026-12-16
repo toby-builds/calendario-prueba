@@ -1,0 +1,9 @@
+{
+  "name": "calendario-pruebas",
+  "private": true,
+  "type": "module",
+  "description": "Dependencias que solo usan los guiones de prueba (no van dentro del APK)",
+  "dependencies": {
+    "hash-wasm": "^4.12.0"
+  }
+}

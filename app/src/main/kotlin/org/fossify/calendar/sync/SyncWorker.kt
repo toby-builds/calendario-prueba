@@ -52,7 +52,7 @@ internal object SyncRunner {
         }
         val ctx = context.applicationContext
         // Sin llave no se baja nada: lo que viene del servidor esta cifrado.
-        if (!Crypto.hayClave(ctx)) {
+        if (!Crypto.desbloqueado()) {
             return
         }
         flushDeletes(ctx)
@@ -230,7 +230,7 @@ internal object SyncRunner {
             deleted = false,
             updatedAt = local.lastUpdated,
         )
-        val cifrado = Crypto.cifrar(context, claro.toJson().toString()) ?: return null
+        val cifrado = Crypto.cifrar(claro.toJson().toString()) ?: return null
         return claro.copy(enc = cifrado)
     }
 
@@ -240,7 +240,7 @@ internal object SyncRunner {
         if (bloque.isNullOrBlank()) {
             return crudo
         }
-        val claro = Crypto.descifrar(context, bloque) ?: return null
+        val claro = Crypto.descifrar(bloque) ?: return null
         return try {
             val o = JSONObject(claro)
             crudo.copy(
@@ -262,7 +262,7 @@ internal object SyncRunner {
     /** Cuantos eventos del servidor siguen sin cifrar. Cero si ya se cifro todo o no hay llave. */
     fun cuantosSinCifrar(context: Context): Int {
         val ctx = context.applicationContext
-        if (!Crypto.hayClave(ctx) || Crypto.migracionHecha(ctx)) {
+        if (!Crypto.desbloqueado() || Crypto.migracionHecha(ctx)) {
             return 0
         }
         return try {
@@ -285,8 +285,8 @@ internal object SyncRunner {
             Log.i(ETIQUETA, "cifrar todo: ya estaba hecho")
             return ResultadoCifrado(0, 0, 0)
         }
-        if (!Crypto.hayClave(ctx)) {
-            Log.w(ETIQUETA, "cifrar todo: sin llave")
+        if (!Crypto.desbloqueado()) {
+            Log.w(ETIQUETA, "cifrar todo: el calendario esta cerrado")
             return ResultadoCifrado(0, 0, cuantosSinCifrar(ctx))
         }
         val todos = ctx.eventsDB.getAllEvents().filter { it.serverId.isNotEmpty() }

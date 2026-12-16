@@ -88,6 +88,9 @@ jobs:
           name: apk-avisos
           path: apk
 
+      - name: Dependencias de los guiones de prueba
+        run: npm install --no-audit --no-fund
+
       - name: Preparar el servidor de mentira
         run: |
           node ci/mock.mjs > mock.log 2>&1 &
@@ -107,7 +110,7 @@ jobs:
       - name: Probar el perro guardian
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
-          CODIGO: "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJK"
+          CLAVE: "prueba-calendario-2026"
           WORKER_URL: ${{ secrets.WORKER_URL }}
           WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
           TEMA: calendario-prueba

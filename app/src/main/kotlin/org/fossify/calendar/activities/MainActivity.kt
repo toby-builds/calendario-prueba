@@ -26,8 +26,7 @@ import org.fossify.calendar.adapters.EventListAdapter
 import org.fossify.calendar.adapters.QuickFilterCalendarAdapter
 import org.fossify.calendar.databases.EventsDatabase
 import org.fossify.calendar.databinding.ActivityMainBinding
-import org.fossify.calendar.dialogs.CodigoCifradoDialog
-import org.fossify.calendar.dialogs.VerCodigoDialog
+import org.fossify.calendar.dialogs.ClaveDialog
 import org.fossify.calendar.dialogs.ManageHolidaysDialog
 import org.fossify.calendar.dialogs.SelectCalendarsDialog
 import org.fossify.calendar.dialogs.SetRemindersDialog
@@ -327,16 +326,31 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     }
 
     /**
-     * El calendario va cifrado: sin el codigo de recuperacion la app no puede abrir lo que
-     * baja del servidor. Se pide una vez; si dice "ahora no", la app sigue en local y lo
-     * vuelve a preguntar al abrir.
+     * La llave del calendario sale de la contrasena. La primera vez se crea; despues se pide
+     * al abrir. Si dice "ahora no", la app sigue cerrada y no toca nada del servidor.
      */
-    private fun pedirCodigoSiFalta() {
-        if (pidiendoCodigo || !SyncApi.isConfigured() || Crypto.hayClave(this)) {
+    private fun pedirClaveSiFalta() {
+        if (pidiendoCodigo || !SyncApi.isConfigured()) {
+            return
+        }
+        if (!Crypto.configurada(this)) {
+            pidiendoCodigo = true
+            ClaveDialog.crear(this) { pidiendoCodigo = false }
+            return
+        }
+        if (Crypto.desbloqueado()) {
             return
         }
         pidiendoCodigo = true
-        CodigoCifradoDialog.mostrar(this) { pidiendoCodigo = false }
+        ClaveDialog.desbloquear(this) { pidiendoCodigo = false }
+    }
+
+    private fun cambiarClave() {
+        if (!SyncApi.isConfigured() || !Crypto.configurada(this)) {
+            Toast.makeText(this, "Todavia no hay contrasena puesta", Toast.LENGTH_SHORT).show()
+            return
+        }
+        ClaveDialog.cambiar(this) { refreshViewPager() }
     }
 
 
@@ -356,7 +370,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         super.onResume()
         empezarAEscucharEventos()
         SyncScheduler.pullOnOpen(this)
-        pedirCodigoSiFalta()
+        pedirClaveSiFalta()
         // La conexion viva queda solo mientras la app esta abierta: con la app cerrada el
         // aviso llega por Firebase y ya no hace falta la notificacion permanente.
         LiveSync.start(this)
@@ -542,7 +556,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
             when (menuItem.itemId) {
                 R.id.buscar_dia -> binding.mainMenu.isSearchOpen = true
-                R.id.ver_codigo -> VerCodigoDialog.mostrar(this@MainActivity)
+                R.id.ver_codigo -> cambiarClave()
                 R.id.change_view -> showViewDialog()
                 R.id.go_to_today -> goToToday()
                 R.id.go_to_date -> showGoToDateDialog()

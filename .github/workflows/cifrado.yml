@@ -49,12 +49,17 @@ jobs:
           else
             echo "FALLO: el APK no lleva el cifrado"; fallo=1
           fi
-          if grep -qa "Este calendario va cifrado" /tmp/apk/classes*.dex; then
-            echo "OK: la pantalla del codigo esta dentro del APK"
+          if grep -qa "Crea la contrasena del calendario" /tmp/apk/classes*.dex; then
+            echo "OK: la pantalla de la contrasena esta dentro del APK"
           else
-            echo "FALLO: el APK no lleva la pantalla del codigo"; fallo=1
+            echo "FALLO: el APK no lleva la pantalla de la contrasena"; fallo=1
           fi
-          case "$APK" in *calendar-80-*) echo "OK: es la version 80";; *) echo "FALLO: no es la version 80: $APK"; fallo=1;; esac
+          if grep -qa "Argon2id" /tmp/apk/classes*.dex; then
+            echo "OK: el APK lleva Argon2id"
+          else
+            echo "FALLO: el APK no lleva Argon2id"; fallo=1
+          fi
+          case "$APK" in *calendar-81-*) echo "OK: es la version 81";; *) echo "FALLO: no es la version 81: $APK"; fallo=1;; esac
           exit $fallo
 
       - name: Entregar el APK
@@ -82,6 +87,9 @@ jobs:
           name: apk-prueba
           path: apk
 
+      - name: Dependencias de los guiones de prueba
+        run: npm install --no-audit --no-fund
+
       - name: Preparar el servidor de mentira
         run: |
           node ci/mock.mjs > mock.log 2>&1 &
@@ -102,7 +110,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
           # Llave de prueba: no es la de Toby, sirve solo para este emulador.
-          CODIGO: "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJK"
+          CLAVE: "prueba-calendario-2026"
+          CLAVE2: "prueba-calendario-nueva-2026"
         with:
           api-level: 34
           disk-size: 512M

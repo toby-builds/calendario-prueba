@@ -1,200 +1,220 @@
 package org.fossify.calendar.sync
 
 import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
 import android.util.Base64
-import java.security.KeyStore
+import android.util.Log
+import com.lambdapioneer.argon2kt.Argon2Kt
+import com.lambdapioneer.argon2kt.Argon2KtResult
+import com.lambdapioneer.argon2kt.Argon2Mode
+import com.lambdapioneer.argon2kt.Argon2Version
 import java.security.SecureRandom
 import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 /**
- * Cifrado del calendario.
+ * Cifrado del calendario, con la contrasena del usuario como llave (como Proton Pass).
  *
- * La llave de los datos son 32 bytes al azar que se crean una sola vez. En el telefono vive
- * envuelta por una llave del llavero de Android, asi que la app la abre sola, sin pedir nada,
- * y el widget puede pintar. El servidor no ve la llave ni el contenido: solo bloques cerrados.
+ * La llave de los datos no se guarda en ningun sitio: se deriva de la contrasena cada vez que
+ * se abre la app, con Argon2id y una sal aleatoria que se guarda junto a los datos. En el
+ * telefono solo quedan la sal y un comprobante (un texto conocido cifrado con la llave) para
+ * saber si la contrasena es la buena. La contrasena no se guarda ni se manda a ningun lado.
  *
- * El codigo de recuperacion es esa misma llave escrita en base32 (52 caracteres). Es lo unico
- * que hace falta para abrir el calendario en un telefono nuevo.
+ * Mientras la app esta abierta, la llave vive en memoria. Al cerrarla, se pierde: hay que
+ * volver a escribir la contrasena.
  */
 object Crypto {
-    private const val ALIAS_LLAVERO = "calendario-cifrado-v1"
+    private const val ETIQUETA = "CalendarioCifrado"
     private const val PREFS = "cifrado_calendario"
-    private const val CLAVE_ENVUELTA = "llave_envuelta"
+    private const val SAL = "sal"
+    private const val COMPROBANTE = "comprobante"
+    private const val KDF = "kdf"
     private const val MIGRACION = "migracion"
-    private const val ALFABETO = "0123456789ABCDEFGHJKMNPQRSTVWXYZ" // Crockford: sin I, L, O, U
     private const val LARGO_LLAVE = 32
+    private const val LARGO_SAL = 16
     private const val IV = 12
     private const val TAG_BITS = 128
+    private const val CONOCIDO = "calendario-abierto"
 
-    /** 32 bytes en base32 dan 52 caracteres. */
-    const val LARGO_CODIGO = 52
+    // Argon2id: 3 pasadas, 64 MiB, 2 hilos. Caro de adivinar, comodo de abrir.
+    private const val ARGON_PASADAS = 3
+    private const val ARGON_MEMORIA_KIB = 64 * 1024
+    private const val ARGON_HILOS = 2
+    // Plan B si el telefono no puede con Argon2id: PBKDF2 con un millon de vueltas.
+    private const val PBKDF2_VUELTAS = 1_000_000
+
+    const val KDF_ARGON = "argon2id"
+    const val KDF_PBKDF2 = "pbkdf2-sha256"
+
+    @Volatile
+    private var llave: SecretKey? = null
+
+    @Volatile
+    var ultimoTiempoKdfMs: Long = 0
+        private set
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun llavero(): KeyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+    /** Hay contrasena puesta: existen sal y comprobante. */
+    fun configurada(context: Context): Boolean =
+        prefs(context).getString(SAL, null) != null && prefs(context).getString(COMPROBANTE, null) != null
 
-    private fun llaveLlavero(): SecretKey {
-        val ks = llavero()
-        val guardada = ks.getEntry(ALIAS_LLAVERO, null)
-        if (guardada is KeyStore.SecretKeyEntry) {
-            return guardada.secretKey
-        }
-        val generador = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        generador.init(
-            KeyGenParameterSpec.Builder(
-                ALIAS_LLAVERO,
-                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-            )
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .build()
-        )
-        return generador.generateKey()
+    /** La llave esta en memoria: se puede leer y escribir sin volver a pedir la contrasena. */
+    fun desbloqueado(): Boolean = llave != null
+
+    fun bloquear() {
+        llave = null
     }
 
-    private fun codificar(bytes: ByteArray): String {
-        val salida = StringBuilder()
-        var buffer = 0
-        var bits = 0
-        for (b in bytes) {
-            buffer = (buffer shl 8) or (b.toInt() and 0xFF)
-            bits += 8
-            while (bits >= 5) {
-                bits -= 5
-                salida.append(ALFABETO[(buffer shr bits) and 0x1F])
+    fun kdfEnUso(context: Context): String = prefs(context).getString(KDF, KDF_ARGON) ?: KDF_ARGON
+
+    /** Deriva la llave. Devuelve null si el telefono no puede con Argon2id (se cae a PBKDF2). */
+    private fun derivar(contrasena: String, sal: ByteArray, kdf: String): Pair<ByteArray, String>? {
+        val comienzo = System.currentTimeMillis()
+        if (kdf == KDF_ARGON) {
+            try {
+                val resultado: Argon2KtResult = Argon2Kt().hashPasswordByteArray(
+                    password = contrasena.toByteArray(Charsets.UTF_8),
+                    salt = sal,
+                    tCostInIterations = ARGON_PASADAS,
+                    mCostInKibibyte = ARGON_MEMORIA_KIB,
+                    parallelism = ARGON_HILOS,
+                    hashLengthInBytes = LARGO_LLAVE,
+                    mode = Argon2Mode.ARGON2_ID,
+                    version = Argon2Version.V13
+                )
+                ultimoTiempoKdfMs = System.currentTimeMillis() - comienzo
+                return Pair(resultado.rawHashAsByteArray(), KDF_ARGON)
+            } catch (t: Throwable) {
+                Log.w(ETIQUETA, "Argon2id no va en este telefono, se usa PBKDF2: " + t.message)
             }
         }
-        if (bits > 0) {
-            salida.append(ALFABETO[(buffer shl (5 - bits)) and 0x1F])
-        }
-        return salida.toString()
+        val fabrica = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+        val especificacion = PBEKeySpec(contrasena.toCharArray(), sal, PBKDF2_VUELTAS, LARGO_LLAVE * 8)
+        val bytes = fabrica.generateSecret(especificacion).encoded
+        especificacion.clearPassword()
+        ultimoTiempoKdfMs = System.currentTimeMillis() - comienzo
+        return Pair(bytes, KDF_PBKDF2)
     }
 
-    private fun decodificar(texto: String): ByteArray? {
-        val limpio = ArrayList<Char>(LARGO_CODIGO)
-        for (bruto in texto.uppercase()) {
-            when (bruto) {
-                'I', 'L' -> limpio.add('1')
-                'O' -> limpio.add('0')
-                else -> if (ALFABETO.indexOf(bruto) >= 0) limpio.add(bruto)
-            }
-        }
-        if (limpio.size < LARGO_CODIGO) {
-            return null
-        }
-        val salida = ByteArray(LARGO_LLAVE)
-        var buffer = 0
-        var bits = 0
-        var posicion = 0
-        for (letra in limpio) {
-            val valor = ALFABETO.indexOf(letra)
-            if (valor < 0) {
-                return null
-            }
-            buffer = (buffer shl 5) or valor
-            bits += 5
-            if (bits >= 8) {
-                bits -= 8
-                if (posicion < LARGO_LLAVE) {
-                    salida[posicion++] = ((buffer shr bits) and 0xFF).toByte()
-                }
-            }
-        }
-        return if (posicion == LARGO_LLAVE) salida else null
+    private fun comprobante(clave: ByteArray): String {
+        val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
+        cifrado.init(Cipher.ENCRYPT_MODE, SecretKeySpec(clave, "AES"))
+        val salida = cifrado.iv + cifrado.doFinal(CONOCIDO.toByteArray(Charsets.UTF_8))
+        return Base64.encodeToString(salida, Base64.NO_WRAP)
     }
 
-    /** El codigo con guiones cada cinco, para leerlo y copiarlo sin equivocarse. */
-    fun formatear(codigo: String): String =
-        codigo.chunked(5).joinToString("-")
-
-    fun hayClave(context: Context): Boolean = prefs(context).getString(CLAVE_ENVUELTA, null) != null
-
-    /** Guarda el codigo de recuperacion. Devuelve false si no son 52 caracteres validos. */
-    fun instalar(context: Context, codigo: String): Boolean {
-        val bytes = decodificar(codigo) ?: return false
-        return try {
+    private fun comprobanteAbre(clave: ByteArray, guardado: String): Boolean = try {
+        val bruto = Base64.decode(guardado, Base64.NO_WRAP)
+        if (bruto.size <= IV) {
+            false
+        } else {
             val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
-            cifrado.init(Cipher.ENCRYPT_MODE, llaveLlavero())
-            val envuelta = cifrado.iv + cifrado.doFinal(bytes)
+            cifrado.init(Cipher.DECRYPT_MODE, SecretKeySpec(clave, "AES"), GCMParameterSpec(TAG_BITS, bruto, 0, IV))
+            String(cifrado.doFinal(bruto, IV, bruto.size - IV), Charsets.UTF_8) == CONOCIDO
+        }
+    } catch (t: Throwable) {
+        false
+    }
+
+    /** Primera vez: crea la contrasena. Devuelve false si no se pudo. */
+    fun crear(context: Context, contrasena: String): Boolean {
+        if (contrasena.length < 8) {
+            return false
+        }
+        return try {
+            val sal = ByteArray(LARGO_SAL)
+            SecureRandom().nextBytes(sal)
+            val (clave, kdf) = derivar(contrasena, sal, KDF_ARGON) ?: return false
             prefs(context).edit()
-                .putString(CLAVE_ENVUELTA, Base64.encodeToString(envuelta, Base64.NO_WRAP))
+                .putString(SAL, Base64.encodeToString(sal, Base64.NO_WRAP))
+                .putString(KDF, kdf)
+                .putString(COMPROBANTE, comprobante(clave))
+                .remove(MIGRACION)
                 .apply()
-            // Comprobacion inmediata: si no abre, no se guarda nada.
-            llaveDatos(context) != null
+            llave = SecretKeySpec(clave, "AES")
+            Log.i(ETIQUETA, "contrasena creada con " + kdf + " en " + ultimoTiempoKdfMs + " ms")
+            true
         } catch (t: Throwable) {
-            prefs(context).edit().remove(CLAVE_ENVUELTA).apply()
+            Log.e(ETIQUETA, "no se pudo crear la contrasena: " + t.message)
             false
         }
     }
 
-    /** Crea una llave nueva. Solo vale para empezar de cero: lo que ya este en el servidor no se leera. */
-    fun generar(context: Context): String? {
-        val bytes = ByteArray(LARGO_LLAVE)
-        SecureRandom().nextBytes(bytes)
-        val codigo = codificar(bytes)
-        return if (instalar(context, codigo)) formatear(codigo) else null
-    }
-
-    /** El codigo de recuperacion de este telefono, o null si todavia no hay llave. */
-    fun codigo(context: Context): String? {
-        val llave = llaveDatos(context) ?: return null
-        return formatear(codificar(llave.encoded))
-    }
-
-    private fun llaveDatos(context: Context): SecretKey? {
-        val guardada = prefs(context).getString(CLAVE_ENVUELTA, null) ?: return null
+    /** Abre el calendario con la contrasena. Devuelve false si no es la buena. */
+    fun desbloquear(context: Context, contrasena: String): Boolean {
+        val preferencias = prefs(context)
+        val sal = preferencias.getString(SAL, null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
+        val guardado = preferencias.getString(COMPROBANTE, null) ?: return false
         return try {
-            val envuelta = Base64.decode(guardada, Base64.NO_WRAP)
-            if (envuelta.size <= IV) {
-                return null
+            val (clave, _) = derivar(contrasena, sal, kdfEnUso(context)) ?: return false
+            if (!comprobanteAbre(clave, guardado)) {
+                Log.w(ETIQUETA, "contrasena incorrecta")
+                return false
             }
+            llave = SecretKeySpec(clave, "AES")
+            Log.i(ETIQUETA, "calendario abierto, derivacion en " + ultimoTiempoKdfMs + " ms")
+            true
+        } catch (t: Throwable) {
+            Log.e(ETIQUETA, "no se pudo abrir: " + t.message)
+            false
+        }
+    }
+
+    /**
+     * Cambia la contrasena: comprueba la vieja, crea sal nueva y deja marcado que hay que
+     * volver a cifrar y subir todo con la llave nueva.
+     */
+    fun cambiar(context: Context, vieja: String, nueva: String): Boolean {
+        if (nueva.length < 8 || !desbloquear(context, vieja)) {
+            return false
+        }
+        return try {
+            val sal = ByteArray(LARGO_SAL)
+            SecureRandom().nextBytes(sal)
+            val (clave, kdf) = derivar(nueva, sal, KDF_ARGON) ?: return false
+            prefs(context).edit()
+                .putString(SAL, Base64.encodeToString(sal, Base64.NO_WRAP))
+                .putString(KDF, kdf)
+                .putString(COMPROBANTE, comprobante(clave))
+                .remove(MIGRACION)
+                .apply()
+            llave = SecretKeySpec(clave, "AES")
+            Log.i(ETIQUETA, "contrasena cambiada con " + kdf + " en " + ultimoTiempoKdfMs + " ms")
+            true
+        } catch (t: Throwable) {
+            Log.e(ETIQUETA, "no se pudo cambiar la contrasena: " + t.message)
+            false
+        }
+    }
+
+    /** Devuelve el bloque cifrado en base64, o null si el calendario esta cerrado. */
+    fun cifrar(blobClaro: String): String? {
+        val clave = llave ?: return null
+        return try {
             val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
-            cifrado.init(
-                Cipher.DECRYPT_MODE,
-                llaveLlavero(),
-                GCMParameterSpec(TAG_BITS, envuelta, 0, IV)
-            )
-            val bytes = cifrado.doFinal(envuelta, IV, envuelta.size - IV)
-            javax.crypto.spec.SecretKeySpec(bytes, "AES")
+            cifrado.init(Cipher.ENCRYPT_MODE, clave)
+            Base64.encodeToString(cifrado.iv + cifrado.doFinal(blobClaro.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
         } catch (t: Throwable) {
             null
         }
     }
 
-    /** Devuelve el bloque cifrado en base64, o null si no hay llave. */
-    fun cifrar(context: Context, claro: String): String? {
-        val llave = llaveDatos(context) ?: return null
+    /** Abre un bloque del servidor. Devuelve null si no se puede (cerrado o bloque raro). */
+    fun descifrar(blob: String): String? {
+        val clave = llave ?: return null
         return try {
-            val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
-            cifrado.init(Cipher.ENCRYPT_MODE, llave)
-            val salida = cifrado.iv + cifrado.doFinal(claro.toByteArray(Charsets.UTF_8))
-            Base64.encodeToString(salida, Base64.NO_WRAP)
-        } catch (t: Throwable) {
-            null
-        }
-    }
-
-    fun descifrar(context: Context, blob: String): String? {
-        val llave = llaveDatos(context) ?: return null
-        return try {
-            val datos = Base64.decode(blob, Base64.NO_WRAP)
-            if (datos.size <= IV) {
+            val bruto = Base64.decode(blob, Base64.NO_WRAP)
+            if (bruto.size <= IV) {
                 return null
             }
             val cifrado = Cipher.getInstance("AES/GCM/NoPadding")
-            cifrado.init(
-                Cipher.DECRYPT_MODE,
-                llave,
-                GCMParameterSpec(TAG_BITS, datos, 0, IV)
-            )
-            String(cifrado.doFinal(datos, IV, datos.size - IV), Charsets.UTF_8)
+            cifrado.init(Cipher.DECRYPT_MODE, clave, GCMParameterSpec(TAG_BITS, bruto, 0, IV))
+            String(cifrado.doFinal(bruto, IV, bruto.size - IV), Charsets.UTF_8)
         } catch (t: Throwable) {
             null
         }

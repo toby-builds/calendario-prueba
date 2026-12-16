@@ -1,43 +1,48 @@
-// Hace de "Instinct": crea y modifica un evento cifrado contra el servidor de la prueba,
-// con la misma llave que el emulador. Comprueba el camino completo: llave en mano,
-// bloque cerrado en el servidor, y la app lo lee y lo pinta.
+// Hace de "Instinct": crea, modifica y borra un evento cifrado contra el servidor de la prueba,
+// con la misma llave que el emulador. La llave sale de la contrasena y de la sal del telefono,
+// con Argon2id, igual que en la app.
 //
-// Uso: node ci/escribir.mjs <codigo> <crear|editar> <id>
+// Uso: node ci/escribir.mjs <contrasena> <crear|editar|borrar> [id]
+// Entorno: SAL (la sal del telefono, en base64)
 import crypto from 'node:crypto';
+import { argon2id } from 'hash-wasm';
 
 const ALFABETO = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const [codigo, modo, id] = process.argv.slice(2);
+const [contrasena, modo, id] = process.argv.slice(2);
 const BASE = 'http://127.0.0.1:8787';
 const TOKEN = 'prueba';
+const sal = Buffer.from(process.env.SAL || '', 'base64');
 
-function llaveDe(texto) {
-  let buffer = 0;
-  let bits = 0;
-  const salida = [];
-  for (const letra of texto.toUpperCase().replace(/[^0-9A-Z]/g, '')) {
-    const valor = ALFABETO.indexOf(letra);
-    if (valor < 0) continue;
-    buffer = (buffer << 5) | valor;
-    bits += 5;
-    if (bits >= 8) {
-      bits -= 8;
-      salida.push((buffer >> bits) & 0xff);
-    }
-  }
-  return Buffer.from(salida.slice(0, 32));
+if (!contrasena) {
+  console.error('FALLO: falta la contrasena');
+  process.exit(1);
+}
+if (sal.length < 16) {
+  console.error('FALLO: falta la sal del telefono (SAL)');
+  process.exit(1);
 }
 
-function cifrar(llave, claro) {
+const llave = Buffer.from(
+  await argon2id({
+    password: contrasena,
+    salt: sal,
+    parallelism: 2,
+    iterations: 3,
+    memorySize: 64 * 1024,
+    hashLength: 32,
+    outputType: 'binary',
+  })
+);
+
+function cifrar(claro) {
   const iv = crypto.randomBytes(12);
-  const cifrador = crypto.createCipheriv('aes-256-gcm', llave, iv);
-  const cuerpo = Buffer.concat([cifrador.update(JSON.stringify(claro), 'utf8'), cifrador.final()]);
-  return Buffer.concat([iv, cuerpo, cifrador.getAuthTag()]).toString('base64');
+  const c = crypto.createCipheriv('aes-256-gcm', llave, iv);
+  const cuerpo = Buffer.concat([c.update(JSON.stringify(claro), 'utf8'), c.final()]);
+  return Buffer.concat([iv, cuerpo, c.getAuthTag()]).toString('base64');
 }
 
-const llave = llaveDe(codigo);
 const ahora = Date.now();
 
-// Borrar desde fuera: se manda el id y el servidor deja una lapida, sin contenido.
 if (modo === 'borrar') {
   const respuesta = await fetch(BASE + '/api/events/delete', {
     method: 'POST',
@@ -53,11 +58,12 @@ if (modo === 'borrar') {
   console.log(id);
   process.exit(0);
 }
+
 const claro = modo === 'editar'
   ? { startTS: ahora + 3600e3, endTS: ahora + 5400e3, title: 'Instinct edito este', location: 'Oficina', description: 'editado', category: 'Futbol', reminderMinutes: 15, flags: 0, scene: '' }
   : { startTS: ahora + 3600e3, endTS: ahora + 5400e3, title: 'Instinct creo este', location: 'Casa', description: 'creado desde fuera', category: 'Personal', reminderMinutes: 15, flags: 0, scene: '' };
 
-const evento = { id: id || '', enc: cifrar(llave, claro), deleted: false, updatedAt: ahora };
+const evento = { id: id || '', enc: cifrar(claro), deleted: false, updatedAt: ahora };
 const respuesta = await fetch(BASE + '/api/events', {
   method: 'POST',
   headers: { authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json' },
@@ -70,7 +76,6 @@ if (!respuesta.ok) {
 }
 const guardado = cuerpo.events[0];
 console.log('escrito', modo, 'id=' + guardado.id, 'cifrado=' + Boolean(guardado.enc), 'titulo_en_claro=' + JSON.stringify(guardado.title ?? null));
-// El servidor no puede devolver el titulo: lo unico que hay es el bloque.
 if (guardado.title) {
   console.error('FALLO: el servidor devolvio el titulo en claro');
   process.exit(1);
