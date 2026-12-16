@@ -6,13 +6,22 @@
 # 4) telefono limpio: se borran los datos, se entra con el CODIGO y se pone una contrasena nueva
 # 5) Instinct crea, edita y borra un evento cifrado desde fuera
 set -euo pipefail
-PACKAGE=com.calendario.propio.clon.debug
+PACKAGE="${PACKAGE:?falta PACKAGE: se lee del APK en el paso de precondiciones}"
 CLAVE="${CLAVE:?falta CLAVE de prueba}"
 CLAVE2="${CLAVE2:?falta CLAVE2 de prueba}"
+
+# Precondiciones: si falta algo, se para aqui en segundos y no al final.
+for f in ci/clave.py ci/pantalla.py ci/captura.py ci/mock.mjs ci/escribir.mjs; do
+  if [ ! -s "$PWD/$f" ]; then echo "FALLO: falta o esta vacio $PWD/$f"; exit 1; fi
+done
+APK=$(find "$PWD/apk" -name '*.apk' 2>/dev/null | head -1)
+if [ -z "$APK" ]; then echo "FALLO: no hay APK en $PWD/apk"; exit 1; fi
+echo "paquete de la prueba: $PACKAGE"
+echo "APK de la prueba: $APK"
 mkdir -p evidencia
 
 adb wait-for-device
-adb install apk/*.apk
+adb install "$APK"
 adb shell setprop persist.sys.timezone America/Caracas || true
 adb shell settings put system time_12_24 12 || true
 adb shell cmd locale set-app-locales "$PACKAGE" --locales es-ES || true

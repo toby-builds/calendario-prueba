@@ -15,6 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Comprobar precondiciones
+        run: |
+          fallo=0
+          for f in gradle.properties app/build.gradle.kts; do
+            if [ -s "$PWD/$f" ]; then echo "OK: $PWD/$f"; else echo "FALLO: falta o esta vacio $PWD/$f"; fallo=1; fi
+          done
+          VER=$(sed -n 's/^VERSION_CODE=//p' gradle.properties | tr -d '[:space:]')
+          if [ -z "$VER" ]; then echo "FALLO: no pude leer VERSION_CODE de gradle.properties"; fallo=1; fi
+          if [ "$fallo" != 0 ]; then echo "Precondiciones incumplidas: no se compila."; exit 1; fi
+          echo "VERSION_CODE leida del proyecto: $VER"
+          echo "VERSION_CODE=$VER" >> "$GITHUB_ENV"
+
       - name: JDK 17
         uses: actions/setup-java@v5
         with:
@@ -55,8 +67,12 @@ jobs:
         run: gradle assembleFossDebug --no-daemon -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: Comprobar el APK y su firma
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/firma/calendario.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
         run: |
-          APK=$(ls app/build/outputs/apk/foss/debug/*.apk)
+          APK=$(ls "$PWD"/app/build/outputs/apk/foss/debug/*.apk)
           echo "APK: $APK"
           rm -rf /tmp/apk && mkdir -p /tmp/apk && unzip -o -q "$APK" -d /tmp/apk
           if grep -qa "calendario-cifrado-v1" /tmp/apk/classes*.dex; then
@@ -74,6 +90,24 @@ jobs:
           else
             echo "FALLO: no lleva la pantalla de la contrasena"; exit 1
           fi
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort | tail -1)
+          "$AAPT" dump badging "$APK" > /tmp/badging.txt
+          PKG=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" /tmp/badging.txt | head -1)
+          VC=$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" /tmp/badging.txt | head -1)
+          echo "paquete leido del APK: $PKG"
+          echo "versionCode leido del APK: $VC (proyecto: $VERSION_CODE)"
+          if [ "$VC" != "$VERSION_CODE" ]; then echo "FALLO: el APK es la version $VC y el proyecto dice $VERSION_CODE"; exit 1; fi
+          # Huellas: cada herramienta las da a su manera, asi que se comparan normalizadas
+          # (minusculas y sin dos puntos), nunca como las imprime una de ellas.
+          FIRMA=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -1)
+          DEL_APK=$("$FIRMA" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          DEL_LLAVERO=$(keytool -list -v -keystore "$SIGNING_STORE_FILE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" | sed -n 's/.*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          echo "huella del APK:      $DEL_APK"
+          echo "huella del llavero:  $DEL_LLAVERO"
+          if [ -z "$DEL_APK" ] || [ "$DEL_APK" != "$DEL_LLAVERO" ]; then
+            echo "FALLO: el APK no esta firmado con el llavero del proyecto"; exit 1
+          fi
+          echo "OK: el APK esta firmado con el llavero del proyecto"
           echo "$(sha256sum "$APK")" | tee /tmp/sha.txt
 
       - name: Entregar el APK

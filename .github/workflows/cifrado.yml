@@ -2,6 +2,9 @@ name: PruebaCifrado
 
 # Dos trabajos a proposito: uno compila y publica el APK (minutos), y otro, aparte, arranca el
 # emulador y hace el recorrido. Si el recorrido falla, el APK ya quedo entregado.
+#
+# Regla de Toby: las precondiciones se comprueban antes de gastar minutos, y el paquete y la
+# version se leen del APK construido, no se escriben a mano aqui.
 on:
   workflow_dispatch:
 
@@ -13,6 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
+      - name: Comprobar precondiciones
+        run: |
+          fallo=0
+          for f in ci/prueba-cifrado.sh ci/clave.py ci/pantalla.py ci/captura.py ci/mock.mjs ci/escribir.mjs package.json gradle.properties; do
+            if [ -s "$PWD/$f" ]; then echo "OK: $PWD/$f"; else echo "FALLO: falta o esta vacio $PWD/$f"; fallo=1; fi
+          done
+          VER=$(sed -n 's/^VERSION_CODE=//p' gradle.properties | tr -d '[:space:]')
+          if [ -z "$VER" ]; then echo "FALLO: no pude leer VERSION_CODE de gradle.properties"; fallo=1; fi
+          if [ "$fallo" != 0 ]; then echo "Precondiciones incumplidas: no se compila."; exit 1; fi
+          echo "VERSION_CODE leida del proyecto: $VER"
+          echo "VERSION_CODE=$VER" >> "$GITHUB_ENV"
 
       - name: JDK 17
         uses: actions/setup-java@v5
@@ -37,10 +52,10 @@ jobs:
           SYNC_TOKEN: prueba
         run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
-      # No basta la captura: hay que ver el arreglo dentro del APK.
+      # No basta la captura: hay que ver el arreglo dentro del APK, y sacar de el su paquete y su version.
       - name: Comprobar dentro del APK
         run: |
-          APK=$(ls app/build/outputs/apk/foss/debug/*.apk)
+          APK=$(ls "$PWD"/app/build/outputs/apk/foss/debug/*.apk)
           echo "APK: $APK"
           rm -rf /tmp/apk && mkdir -p /tmp/apk && unzip -o -q "$APK" -d /tmp/apk
           fallo=0
@@ -59,14 +74,29 @@ jobs:
           else
             echo "FALLO: el APK no lleva Argon2id"; fallo=1
           fi
-          case "$APK" in *calendar-82-*) echo "OK: es la version 82";; *) echo "FALLO: no es la version 82: $APK"; fallo=1;; esac
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort | tail -1)
+          "$AAPT" dump badging "$APK" > /tmp/badging.txt
+          PKG=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" /tmp/badging.txt | head -1)
+          VC=$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" /tmp/badging.txt | head -1)
+          if [ -z "$PKG" ] || [ -z "$VC" ]; then
+            echo "FALLO: el APK no declara paquete o version"; fallo=1
+          fi
+          echo "paquete leido del APK: $PKG"
+          echo "versionCode leido del APK: $VC (proyecto: $VERSION_CODE)"
+          if [ "$VC" != "$VERSION_CODE" ]; then
+            echo "FALLO: el APK es la version $VC y el proyecto dice $VERSION_CODE"; fallo=1
+          fi
+          printf 'paquete=%s\nversionCode=%s\n' "$PKG" "$VC" > apk-datos.txt
+          cat apk-datos.txt
           exit $fallo
 
       - name: Entregar el APK
         uses: actions/upload-artifact@v4
         with:
           name: apk-prueba
-          path: app/build/outputs/apk/foss/debug/*.apk
+          path: |
+            app/build/outputs/apk/foss/debug/*.apk
+            apk-datos.txt
           if-no-files-found: error
 
   prueba:
@@ -75,17 +105,35 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Android SDK
-        run: |
-          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platform-tools"
-
       - name: Bajar el APK ya compilado
         uses: actions/download-artifact@v4
         with:
           name: apk-prueba
           path: apk
+
+      # Si falta algo, se para aqui en segundos y no se gastan diez minutos de emulador.
+      - name: Comprobar precondiciones
+        run: |
+          fallo=0
+          APK=$(ls "$PWD"/apk/app/build/outputs/apk/foss/debug/*.apk 2>/dev/null || true)
+          if [ -z "$APK" ]; then echo "FALLO: no bajo el APK"; fallo=1; else echo "OK: APK en $APK"; fi
+          for f in ci/prueba-cifrado.sh ci/clave.py ci/pantalla.py ci/captura.py ci/mock.mjs ci/escribir.mjs package.json; do
+            if [ -s "$PWD/$f" ]; then echo "OK: $PWD/$f"; else echo "FALLO: falta o esta vacio $PWD/$f"; fallo=1; fi
+          done
+          DATOS="$PWD/apk/apk-datos.txt"
+          if [ ! -s "$DATOS" ]; then echo "FALLO: no vino apk-datos.txt"; fallo=1; fi
+          PAQUETE=$(sed -n 's/^paquete=//p' "$DATOS" 2>/dev/null | head -1)
+          VERSION_APK=$(sed -n 's/^versionCode=//p' "$DATOS" 2>/dev/null | head -1)
+          if [ -z "$PAQUETE" ] || [ -z "$VERSION_APK" ]; then echo "FALLO: apk-datos.txt no trae paquete o version"; fallo=1; fi
+          if [ "$fallo" != 0 ]; then echo "Precondiciones incumplidas: no se arranca el emulador."; exit 1; fi
+          echo "paquete leido del APK: $PAQUETE (version $VERSION_APK)"
+          echo "PACKAGE=$PAQUETE" >> "$GITHUB_ENV"
+
+      - name: Android SDK
+        run: |
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools"
 
       - name: Dependencias de los guiones de prueba
         run: npm install --no-audit --no-fund
@@ -112,6 +160,7 @@ jobs:
           # Llave de prueba: no es la de Toby, sirve solo para este emulador.
           CLAVE: "prueba-calendario-2026"
           CLAVE2: "prueba-calendario-nueva-2026"
+          PACKAGE: ${{ env.PACKAGE }}
         with:
           api-level: 34
           disk-size: 512M
