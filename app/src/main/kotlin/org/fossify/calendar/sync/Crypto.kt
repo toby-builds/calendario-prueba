@@ -375,15 +375,20 @@ object Crypto {
     }
 
     private fun subirSobres(context: Context) {
-        try {
-            if (SyncApi.guardarClave(sobres(context))) {
-                Log.i(ETIQUETA, "sobres guardados en el servidor")
-            } else {
-                Log.w(ETIQUETA, "no se pudieron guardar los sobres en el servidor")
+        // En segundo plano: esto se llama desde el dialogo, y Android no deja usar la red en el hilo principal.
+        val application = context.applicationContext
+        val cuerpo = sobres(application)
+        Thread {
+            try {
+                if (SyncApi.guardarClave(cuerpo)) {
+                    Log.i(ETIQUETA, "sobres guardados en el servidor")
+                } else {
+                    Log.w(ETIQUETA, "no se pudieron guardar los sobres en el servidor")
+                }
+            } catch (t: Throwable) {
+                Log.w(ETIQUETA, "sin red para guardar los sobres: " + t.message)
             }
-        } catch (t: Throwable) {
-            Log.w(ETIQUETA, "sin red para guardar los sobres: " + t.message)
-        }
+        }.start()
     }
 
     /** Un telefono nuevo: trae los sobres del servidor. Devuelve true si habia. */

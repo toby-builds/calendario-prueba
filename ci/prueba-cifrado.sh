@@ -51,7 +51,7 @@ timeout 180 python3 ci/captura.py evidencia/2-codigo-recuperacion.png "codigo de
 python3 - <<'PY' | tee evidencia/codigo.txt
 import re, sys
 xml = open('evidencia/codigo.xml', errors='replace').read()
-m = re.search(r'text="([0-9A-Z]{5}(?:-[0-9A-Z]{5}){9,})"', xml)
+m = re.search(r'text="([0-9A-Z]{5}(?:-[0-9A-Z]{5}){9,}(?:-[0-9A-Z]{1,5})?)"', xml)
 if not m:
     print("FALLO: la app no mostro el codigo de recuperacion")
     sys.exit(1)
