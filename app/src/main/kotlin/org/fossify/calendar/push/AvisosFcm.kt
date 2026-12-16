@@ -5,6 +5,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import org.fossify.calendar.BuildConfig
 import org.fossify.calendar.sync.RemoteEvent
 import org.fossify.calendar.sync.SyncApi
 import org.fossify.calendar.sync.SyncRunner
@@ -58,7 +59,7 @@ class AvisosFcm : FirebaseMessagingService() {
 
     companion object {
         /** Tema al que se apunta la app. El servidor manda los avisos a este tema. */
-        const val TEMA = "calendario"
+        val TEMA: String = BuildConfig.SYNC_TOPIC
 
         private const val PREFS = "fcm"
         private const val CLAVE_TOKEN = "token"

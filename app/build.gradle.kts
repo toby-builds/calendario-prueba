@@ -52,8 +52,12 @@ android {
         versionName = project.property("VERSION_NAME").toString()
         val syncUrl = System.getenv("SYNC_BASE_URL") ?: ""
         val syncToken = System.getenv("SYNC_TOKEN") ?: ""
+        // El tema de Firebase es configurable para probar los avisos en un tema aparte,
+        // sin mandarle un aviso de prueba al telefono de nadie.
+        val syncTopic = System.getenv("SYNC_TOPIC") ?: "calendario"
         buildConfigField("String", "SYNC_BASE_URL", "\"$syncUrl\"")
         buildConfigField("String", "SYNC_TOKEN", "\"$syncToken\"")
+        buildConfigField("String", "SYNC_TOPIC", "\"$syncTopic\"")
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ksp {

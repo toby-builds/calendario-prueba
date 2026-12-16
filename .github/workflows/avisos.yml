@@ -31,20 +31,22 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Comprobar que hay llave de Firebase
+      - name: Comprobar que hay Worker al que pedirle el aviso
         env:
-          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
         run: |
-          if [ -z "$FCM_SERVICE_ACCOUNT" ]; then
-            echo "FALLO: falta el secreto FCM_SERVICE_ACCOUNT. Sin la llave de la cuenta de servicio no se puede mandar un aviso real y esta prueba no vale."
+          if [ -z "$WORKER_URL" ] || [ -z "$WORKER_TOKEN" ]; then
+            echo "FALLO: faltan WORKER_URL o WORKER_TOKEN. Sin ellos no hay quien mande el aviso de verdad."
             exit 1
           fi
-          echo "OK: hay llave de la cuenta de servicio"
+          echo "OK: hay Worker con su token"
 
       - name: Compilar contra el servidor de mentira
         env:
           SYNC_BASE_URL: http://10.0.2.2:8787
           SYNC_TOKEN: prueba
+          SYNC_TOPIC: calendario-prueba
         run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: Preparar el APK y el servidor de mentira
@@ -69,7 +71,9 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
           CODIGO: "0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJK"
-          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+          TEMA: calendario-prueba
         with:
           api-level: 34
           disk-size: 1024M
