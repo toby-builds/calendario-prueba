@@ -109,12 +109,34 @@ def tocar(texto, intentos=6):
     return 1
 
 
+def tocar_desc(descripcion, intentos=6):
+    """Toca un boton por su nombre accesible (content-desc), sin coordenadas fijas."""
+    for intento in range(intentos):
+        xml = volcar()
+        for nodo in ET.fromstring(xml).iter("node"):
+            etiqueta = (nodo.get("content-desc") or "").strip().lower()
+            if etiqueta != descripcion.strip().lower():
+                continue
+            punto = centro(nodo)
+            if punto is None:
+                continue
+            print("tocando:", descripcion)
+            subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True, timeout=30)
+            time.sleep(2)
+            return 0
+        time.sleep(3)
+    print("FALLO: no aparecio el boton con nombre:", descripcion)
+    return 1
+
+
 if __name__ == "__main__":
     orden = sys.argv[1]
     if orden == "cerrar-avisos":
         sys.exit(cerrar_avisos())
     if orden == "esperar":
         sys.exit(esperar(sys.argv[2], sys.argv[3]))
+    if orden == "tocar-desc":
+        sys.exit(tocar_desc(sys.argv[2]))
     if orden == "tocar":
         sys.exit(tocar(sys.argv[2]))
     if orden == "volcar":

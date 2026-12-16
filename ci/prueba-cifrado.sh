@@ -87,6 +87,25 @@ assert n >= 20 and t >= 20, "la app no tiene los eventos con su titulo"
 print("OK: la app los lee descifrados")
 PY
 
+
+echo "== 4b. el codigo se puede volver a ver dentro de la app"
+timeout 120 python3 ci/pantalla.py tocar-desc "Mas opciones" || timeout 120 python3 ci/pantalla.py tocar-desc "More options" || true
+timeout 120 python3 ci/pantalla.py tocar "Ver mi codigo de recuperacion" || true
+timeout 120 python3 ci/pantalla.py volcar > evidencia/codigo-en-la-app.xml || true
+python3 - <<'PY2' | tee evidencia/codigo-visible.txt
+import re, sys
+xml = open('evidencia/codigo-en-la-app.xml', errors='replace').read()
+m = re.search(r'text="([0-9A-Z]{5}(?:-[0-9A-Z]{5}){9,})"', xml)
+if not m:
+    print("FALLO: la app no muestra el codigo de recuperacion")
+    sys.exit(1)
+print("codigo mostrado en pantalla,", len(m.group(1).replace('-', '')), "caracteres")
+print("OK: se puede volver a ver el codigo dentro de la app")
+PY2
+timeout 180 python3 ci/captura.py evidencia/7-codigo-en-la-app.png "Codigo de recuperacion" || true
+adb shell input keyevent 4 || true
+sleep 1
+
 echo "== 5. telefono nuevo: se borran los datos y se restaura con el codigo"
 adb shell pm clear "$PACKAGE" >/dev/null
 for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDAR \

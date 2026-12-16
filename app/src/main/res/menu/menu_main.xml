@@ -68,4 +68,8 @@
         android:icon="@drawable/ic_google_play_vector"
         android:title="@string/more_fossify_apps"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/ver_codigo"
+        android:title="@string/ver_codigo"
+        app:showAsAction="never" />
 </menu>

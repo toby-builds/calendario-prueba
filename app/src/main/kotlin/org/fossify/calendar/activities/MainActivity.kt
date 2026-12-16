@@ -27,6 +27,7 @@ import org.fossify.calendar.adapters.QuickFilterCalendarAdapter
 import org.fossify.calendar.databases.EventsDatabase
 import org.fossify.calendar.databinding.ActivityMainBinding
 import org.fossify.calendar.dialogs.CodigoCifradoDialog
+import org.fossify.calendar.dialogs.VerCodigoDialog
 import org.fossify.calendar.dialogs.ManageHolidaysDialog
 import org.fossify.calendar.dialogs.SelectCalendarsDialog
 import org.fossify.calendar.dialogs.SetRemindersDialog
@@ -541,6 +542,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
             when (menuItem.itemId) {
                 R.id.buscar_dia -> binding.mainMenu.isSearchOpen = true
+                R.id.ver_codigo -> VerCodigoDialog.mostrar(this)
                 R.id.change_view -> showViewDialog()
                 R.id.go_to_today -> goToToday()
                 R.id.go_to_date -> showGoToDateDialog()

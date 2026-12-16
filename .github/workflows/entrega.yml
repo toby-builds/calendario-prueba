@@ -69,6 +69,11 @@ jobs:
           else
             echo "FALLO: no lleva el aviso del cifrado"; exit 1
           fi
+          if grep -qa "Ver mi codigo de recuperacion" /tmp/apk/classes*.dex; then
+            echo "OK: lleva la pantalla para volver a ver el codigo"
+          else
+            echo "FALLO: no lleva la pantalla del codigo"; exit 1
+          fi
           echo "$(sha256sum "$APK")" | tee /tmp/sha.txt
 
       - name: Entregar el APK

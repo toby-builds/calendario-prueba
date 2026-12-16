@@ -54,7 +54,7 @@ jobs:
           else
             echo "FALLO: el APK no lleva la pantalla del codigo"; fallo=1
           fi
-          case "$APK" in *calendar-79-*) echo "OK: es la version 79";; *) echo "FALLO: no es la version 79: $APK"; fallo=1;; esac
+          case "$APK" in *calendar-80-*) echo "OK: es la version 80";; *) echo "FALLO: no es la version 80: $APK"; fallo=1;; esac
           exit $fallo
 
       - name: Entregar el APK
