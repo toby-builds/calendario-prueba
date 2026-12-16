@@ -79,7 +79,8 @@ internal object SyncRunner {
             }
         }
         // Sube lo pendiente: al abrir, solo si un envío anterior quedó a medias (sin red).
-        migrarACifrado(ctx)
+        // El cifrado de lo que ya estaba en claro NO se hace aqui: lo decide el usuario con
+        // el boton "Cifrar ahora" (ver CifrarTodoDialog).
         pushLocal(ctx)
         ctx.updateWidgets()
     }
@@ -255,50 +256,59 @@ internal object SyncRunner {
         }
     }
 
-    /**
-     * Migracion de una sola vez: todo lo que ya estaba en el servidor en claro se vuelve a
-     * subir cifrado, en tandas de 40. Si una tanda falla no se marca como hecha y se reintenta
-     * en la siguiente pasada; volver a subir lo mismo no duplica nada porque el id manda.
-     */
-    private fun migrarACifrado(context: Context) {
-        try {
-            if (Crypto.migracionHecha(context)) {
-                Log.i(ETIQUETA, "migracion: ya estaba hecha")
-                return
-            }
-            if (!Crypto.hayClave(context)) {
-                Log.w(ETIQUETA, "migracion: sin llave")
-                return
-            }
-            val todos = context.eventsDB.getAllEvents().filter { it.serverId.isNotEmpty() }
-            Log.i(ETIQUETA, "migracion: eventos con id de servidor = " + todos.size)
-            if (todos.isEmpty()) {
-                return
-            }
-            var subidos = 0
-            var i = 0
-            while (i < todos.size) {
-                val tanda = todos.subList(i, minOf(i + 40, todos.size))
-                val sobres = tanda.mapNotNull { local -> sobreDe(context, local) }
-                Log.i(ETIQUETA, "migracion: tanda de " + tanda.size + ", sobres " + sobres.size)
-                if (sobres.isNotEmpty()) {
-                    try {
-                        SyncApi.pushMany(sobres)
-                        subidos += sobres.size
-                    } catch (e: Exception) {
-                        Log.e(ETIQUETA, "migracion: fallo el envio: " + e.message)
-                        return
-                    }
-                }
-                i += 40
-            }
-            if (subidos >= todos.size) {
-                Crypto.marcarMigracionHecha(context)
-                Log.i(ETIQUETA, "migracion: terminada, " + subidos + " eventos cifrados")
-            }
-        } catch (t: Throwable) {
-            Log.e(ETIQUETA, "migracion: excepcion " + t.message)
+    /** Cuantos eventos del servidor siguen sin cifrar. Cero si ya se cifro todo o no hay llave. */
+    fun cuantosSinCifrar(context: Context): Int {
+        val ctx = context.applicationContext
+        if (!Crypto.hayClave(ctx) || Crypto.migracionHecha(ctx)) {
+            return 0
         }
+        return try {
+            ctx.eventsDB.getAllEvents().count { it.serverId.isNotEmpty() }
+        } catch (t: Throwable) {
+            0
+        }
+    }
+
+    data class ResultadoCifrado(val cifrados: Int, val fallidos: Int, val pendientes: Int)
+
+    /**
+     * Cifra lo que ya estaba en el servidor en claro, en tandas de 40, y solo cuando el usuario
+     * lo pide desde el boton. Devuelve el resumen. Si queda algo a medias no se marca como
+     * hecho, para poder reintentarlo; volver a subir lo mismo no duplica nada porque el id manda.
+     */
+    fun cifrarTodo(context: Context, progreso: (hechos: Int, total: Int) -> Unit = { _, _ -> }): ResultadoCifrado {
+        val ctx = context.applicationContext
+        if (!Crypto.hayClave(ctx)) {
+            Log.w(ETIQUETA, "cifrar todo: sin llave")
+            return ResultadoCifrado(0, 0, cuantosSinCifrar(ctx))
+        }
+        val todos = ctx.eventsDB.getAllEvents().filter { it.serverId.isNotEmpty() }
+        val total = todos.size
+        Log.i(ETIQUETA, "cifrar todo: eventos con id de servidor = " + total)
+        var subidos = 0
+        var fallidos = 0
+        var i = 0
+        while (i < total) {
+            val tanda = todos.subList(i, minOf(i + 40, total))
+            val sobres = tanda.mapNotNull { local -> sobreDe(ctx, local) }
+            if (sobres.isNotEmpty()) {
+                try {
+                    SyncApi.pushMany(sobres)
+                    subidos += sobres.size
+                } catch (e: Exception) {
+                    Log.e(ETIQUETA, "cifrar todo: fallo el envio: " + e.message)
+                    fallidos += tanda.size
+                }
+            }
+            i += 40
+            progreso(subidos, total)
+        }
+        val pendientes = total - subidos
+        if (total > 0 && subidos == total) {
+            Crypto.marcarMigracionHecha(ctx)
+        }
+        Log.i(ETIQUETA, "cifrar todo: terminado, cifrados=" + subidos + " fallidos=" + fallidos + " pendientes=" + pendientes)
+        return ResultadoCifrado(subidos, fallidos, pendientes)
     }
 
     private fun resolveCalendarId(context: Context, category: String): Long {

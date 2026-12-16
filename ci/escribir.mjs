@@ -36,6 +36,23 @@ function cifrar(llave, claro) {
 
 const llave = llaveDe(codigo);
 const ahora = Date.now();
+
+// Borrar desde fuera: se manda el id y el servidor deja una lapida, sin contenido.
+if (modo === 'borrar') {
+  const respuesta = await fetch(BASE + '/api/events/delete', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + TOKEN, 'content-type': 'application/json' },
+    body: JSON.stringify({ ids: [id] }),
+  });
+  const cuerpo = await respuesta.json();
+  if (!respuesta.ok) {
+    console.error('FALLO al borrar:', respuesta.status, JSON.stringify(cuerpo).slice(0, 200));
+    process.exit(1);
+  }
+  console.log('borrado id=' + id + ' deleted=' + cuerpo.deleted);
+  console.log(id);
+  process.exit(0);
+}
 const claro = modo === 'editar'
   ? { startTS: ahora + 3600e3, endTS: ahora + 5400e3, title: 'Instinct edito este', location: 'Oficina', description: 'editado', category: 'Futbol', reminderMinutes: 15, flags: 0, scene: '' }
   : { startTS: ahora + 3600e3, endTS: ahora + 5400e3, title: 'Instinct creo este', location: 'Casa', description: 'creado desde fuera', category: 'Personal', reminderMinutes: 15, flags: 0, scene: '' };

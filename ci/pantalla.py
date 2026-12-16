@@ -86,10 +86,38 @@ def esperar(texto, segundos):
     return 1
 
 
+def tocar(texto, intentos=6):
+    """Toca un boton por su texto, sin coordenadas fijas. Reintenta si no aparece."""
+    for intento in range(intentos):
+        xml = volcar()
+        for nodo in ET.fromstring(xml).iter("node"):
+            visible = (nodo.get("text") or "").strip().lower()
+            clase = (nodo.get("class") or "").strip()
+            if visible != texto.strip().lower():
+                continue
+            if nodo.get("clickable") != "true" and not clase.endswith("Button"):
+                continue
+            punto = centro(nodo)
+            if punto is None:
+                continue
+            print("tocando:", texto)
+            subprocess.run(["adb", "shell", "input", "tap", str(punto[0]), str(punto[1])], capture_output=True, timeout=30)
+            time.sleep(2)
+            return 0
+        time.sleep(3)
+    print("FALLO: no aparecio el boton:", texto)
+    return 1
+
+
 if __name__ == "__main__":
     orden = sys.argv[1]
     if orden == "cerrar-avisos":
         sys.exit(cerrar_avisos())
     if orden == "esperar":
         sys.exit(esperar(sys.argv[2], sys.argv[3]))
+    if orden == "tocar":
+        sys.exit(tocar(sys.argv[2]))
+    if orden == "volcar":
+        print(volcar())
+        sys.exit(0)
     sys.exit("orden desconocida: " + orden)

@@ -26,6 +26,7 @@ import org.fossify.calendar.adapters.EventListAdapter
 import org.fossify.calendar.adapters.QuickFilterCalendarAdapter
 import org.fossify.calendar.databases.EventsDatabase
 import org.fossify.calendar.databinding.ActivityMainBinding
+import org.fossify.calendar.dialogs.CifrarTodoDialog
 import org.fossify.calendar.dialogs.CodigoCifradoDialog
 import org.fossify.calendar.dialogs.ManageHolidaysDialog
 import org.fossify.calendar.dialogs.SelectCalendarsDialog
@@ -66,6 +67,7 @@ import org.fossify.calendar.helpers.DayIcon
 import org.fossify.calendar.sync.LiveSync
 import org.fossify.calendar.sync.Crypto
 import org.fossify.calendar.sync.SyncApi
+import org.fossify.calendar.sync.SyncRunner
 import org.fossify.calendar.sync.SyncScheduler
 import org.fossify.calendar.helpers.Formatter.DAYCODE_PATTERN
 import org.fossify.calendar.helpers.HolidayHelper
@@ -306,6 +308,8 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     private val eventosCambiados = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             refreshViewPager()
+            // Ya bajaron los eventos: si estan sin cifrar, se ofrece cifrarlos.
+            ofrecerCifradoSiFalta()
         }
     }
 
@@ -334,7 +338,31 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             return
         }
         pidiendoCodigo = true
-        CodigoCifradoDialog.mostrar(this) { pidiendoCodigo = false }
+        CodigoCifradoDialog.mostrar(this) {
+            pidiendoCodigo = false
+            ofrecerCifradoSiFalta()
+        }
+    }
+
+    private var ofreciendoCifrado = false
+
+    /**
+     * El cifrado de lo que ya estaba en claro lo decide el usuario. Si hay eventos sin cifrar
+     * se ofrece el boton, con la cuenta exacta; la app no cifra nada por su cuenta.
+     */
+    private fun ofrecerCifradoSiFalta() {
+        if (ofreciendoCifrado || !SyncApi.isConfigured() || !Crypto.hayClave(this)) {
+            return
+        }
+        val cuantos = SyncRunner.cuantosSinCifrar(this)
+        if (cuantos <= 0) {
+            return
+        }
+        ofreciendoCifrado = true
+        CifrarTodoDialog.mostrar(this, cuantos) {
+            ofreciendoCifrado = false
+            refreshViewPager()
+        }
     }
 
     private fun dejarDeEscucharEventos() {
@@ -354,6 +382,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         empezarAEscucharEventos()
         SyncScheduler.pullOnOpen(this)
         pedirCodigoSiFalta()
+        ofrecerCifradoSiFalta()
         // La conexion viva queda solo mientras la app esta abierta: con la app cerrada el
         // aviso llega por Firebase y ya no hace falta la notificacion permanente.
         LiveSync.start(this)
