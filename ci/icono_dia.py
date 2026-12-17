@@ -16,6 +16,15 @@ def correr(*a):
     return subprocess.run(list(a), capture_output=True, text=True).stdout
 
 
+def lanzadores():
+    """Todos los iconos que el lanzador ve de esta app, sean del dia o no."""
+    salida = correr("adb", "shell", "cmd", "package", "query-activities", "--brief",
+                    "-a", "android.intent.action.MAIN",
+                    "-c", "android.intent.category.LAUNCHER", PAQUETE)
+    vistos = [l.strip() for l in salida.splitlines() if l.strip().startswith(PAQUETE + "/")]
+    return sorted(set(vistos))
+
+
 def dias_encendidos():
     # query-activities solo devuelve lo que el lanzador puede abrir: lo encendido.
     salida = correr("adb", "shell", "cmd", "package", "query-activities", "--brief",
@@ -48,6 +57,11 @@ def main():
         return 1
     if despues[0] != hoy:
         print("FALLO: el icono encendido no es el del dia de hoy")
+        return 1
+    todos = lanzadores()
+    print("iconos de la app en el lanzador: " + (", ".join(todos) if todos else "ninguno"))
+    if len(todos) != 1 or not todos[0].endswith("Dia" + hoy):
+        print("FALLO: el lanzador ve mas de un icono de la app")
         return 1
     print("OK: un solo icono, el de hoy (" + despues[0] + ")")
 

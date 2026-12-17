@@ -668,7 +668,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0101"
             android:roundIcon="@mipmap/ic_dia_0101"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -684,7 +684,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0102"
             android:roundIcon="@mipmap/ic_dia_0102"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -700,7 +700,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0103"
             android:roundIcon="@mipmap/ic_dia_0103"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -716,7 +716,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0104"
             android:roundIcon="@mipmap/ic_dia_0104"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -732,7 +732,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0105"
             android:roundIcon="@mipmap/ic_dia_0105"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -748,7 +748,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0106"
             android:roundIcon="@mipmap/ic_dia_0106"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -764,7 +764,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0107"
             android:roundIcon="@mipmap/ic_dia_0107"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -780,7 +780,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0108"
             android:roundIcon="@mipmap/ic_dia_0108"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -796,7 +796,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0109"
             android:roundIcon="@mipmap/ic_dia_0109"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -812,7 +812,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0110"
             android:roundIcon="@mipmap/ic_dia_0110"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -828,7 +828,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0111"
             android:roundIcon="@mipmap/ic_dia_0111"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -844,7 +844,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0112"
             android:roundIcon="@mipmap/ic_dia_0112"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -860,7 +860,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0113"
             android:roundIcon="@mipmap/ic_dia_0113"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -876,7 +876,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0114"
             android:roundIcon="@mipmap/ic_dia_0114"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -892,7 +892,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0115"
             android:roundIcon="@mipmap/ic_dia_0115"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -908,7 +908,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0116"
             android:roundIcon="@mipmap/ic_dia_0116"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -924,7 +924,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0117"
             android:roundIcon="@mipmap/ic_dia_0117"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -940,7 +940,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0118"
             android:roundIcon="@mipmap/ic_dia_0118"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -956,7 +956,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0119"
             android:roundIcon="@mipmap/ic_dia_0119"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -972,7 +972,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0120"
             android:roundIcon="@mipmap/ic_dia_0120"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -988,7 +988,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0121"
             android:roundIcon="@mipmap/ic_dia_0121"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1004,7 +1004,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0122"
             android:roundIcon="@mipmap/ic_dia_0122"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1020,7 +1020,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0123"
             android:roundIcon="@mipmap/ic_dia_0123"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1036,7 +1036,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0124"
             android:roundIcon="@mipmap/ic_dia_0124"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1052,7 +1052,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0125"
             android:roundIcon="@mipmap/ic_dia_0125"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1068,7 +1068,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0126"
             android:roundIcon="@mipmap/ic_dia_0126"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1084,7 +1084,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0127"
             android:roundIcon="@mipmap/ic_dia_0127"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1100,7 +1100,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0128"
             android:roundIcon="@mipmap/ic_dia_0128"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1116,7 +1116,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0129"
             android:roundIcon="@mipmap/ic_dia_0129"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1132,7 +1132,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0130"
             android:roundIcon="@mipmap/ic_dia_0130"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1148,7 +1148,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0131"
             android:roundIcon="@mipmap/ic_dia_0131"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1164,7 +1164,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0201"
             android:roundIcon="@mipmap/ic_dia_0201"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1180,7 +1180,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0202"
             android:roundIcon="@mipmap/ic_dia_0202"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1196,7 +1196,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0203"
             android:roundIcon="@mipmap/ic_dia_0203"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1212,7 +1212,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0204"
             android:roundIcon="@mipmap/ic_dia_0204"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1228,7 +1228,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0205"
             android:roundIcon="@mipmap/ic_dia_0205"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1244,7 +1244,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0206"
             android:roundIcon="@mipmap/ic_dia_0206"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1260,7 +1260,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0207"
             android:roundIcon="@mipmap/ic_dia_0207"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1276,7 +1276,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0208"
             android:roundIcon="@mipmap/ic_dia_0208"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1292,7 +1292,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0209"
             android:roundIcon="@mipmap/ic_dia_0209"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1308,7 +1308,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0210"
             android:roundIcon="@mipmap/ic_dia_0210"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1324,7 +1324,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0211"
             android:roundIcon="@mipmap/ic_dia_0211"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1340,7 +1340,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0212"
             android:roundIcon="@mipmap/ic_dia_0212"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1356,7 +1356,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0213"
             android:roundIcon="@mipmap/ic_dia_0213"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1372,7 +1372,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0214"
             android:roundIcon="@mipmap/ic_dia_0214"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1388,7 +1388,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0215"
             android:roundIcon="@mipmap/ic_dia_0215"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1404,7 +1404,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0216"
             android:roundIcon="@mipmap/ic_dia_0216"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1420,7 +1420,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0217"
             android:roundIcon="@mipmap/ic_dia_0217"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1436,7 +1436,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0218"
             android:roundIcon="@mipmap/ic_dia_0218"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1452,7 +1452,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0219"
             android:roundIcon="@mipmap/ic_dia_0219"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1468,7 +1468,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0220"
             android:roundIcon="@mipmap/ic_dia_0220"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1484,7 +1484,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0221"
             android:roundIcon="@mipmap/ic_dia_0221"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1500,7 +1500,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0222"
             android:roundIcon="@mipmap/ic_dia_0222"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1516,7 +1516,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0223"
             android:roundIcon="@mipmap/ic_dia_0223"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1532,7 +1532,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0224"
             android:roundIcon="@mipmap/ic_dia_0224"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1548,7 +1548,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0225"
             android:roundIcon="@mipmap/ic_dia_0225"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1564,7 +1564,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0226"
             android:roundIcon="@mipmap/ic_dia_0226"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1580,7 +1580,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0227"
             android:roundIcon="@mipmap/ic_dia_0227"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1596,7 +1596,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0228"
             android:roundIcon="@mipmap/ic_dia_0228"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1612,7 +1612,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0229"
             android:roundIcon="@mipmap/ic_dia_0229"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1628,7 +1628,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0230"
             android:roundIcon="@mipmap/ic_dia_0230"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1644,7 +1644,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0231"
             android:roundIcon="@mipmap/ic_dia_0231"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1660,7 +1660,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0301"
             android:roundIcon="@mipmap/ic_dia_0301"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1676,7 +1676,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0302"
             android:roundIcon="@mipmap/ic_dia_0302"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1692,7 +1692,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0303"
             android:roundIcon="@mipmap/ic_dia_0303"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1708,7 +1708,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0304"
             android:roundIcon="@mipmap/ic_dia_0304"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1724,7 +1724,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0305"
             android:roundIcon="@mipmap/ic_dia_0305"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1740,7 +1740,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0306"
             android:roundIcon="@mipmap/ic_dia_0306"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1756,7 +1756,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0307"
             android:roundIcon="@mipmap/ic_dia_0307"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1772,7 +1772,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0308"
             android:roundIcon="@mipmap/ic_dia_0308"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1788,7 +1788,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0309"
             android:roundIcon="@mipmap/ic_dia_0309"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1804,7 +1804,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0310"
             android:roundIcon="@mipmap/ic_dia_0310"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1820,7 +1820,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0311"
             android:roundIcon="@mipmap/ic_dia_0311"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1836,7 +1836,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0312"
             android:roundIcon="@mipmap/ic_dia_0312"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1852,7 +1852,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0313"
             android:roundIcon="@mipmap/ic_dia_0313"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1868,7 +1868,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0314"
             android:roundIcon="@mipmap/ic_dia_0314"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1884,7 +1884,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0315"
             android:roundIcon="@mipmap/ic_dia_0315"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1900,7 +1900,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0316"
             android:roundIcon="@mipmap/ic_dia_0316"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1916,7 +1916,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0317"
             android:roundIcon="@mipmap/ic_dia_0317"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1932,7 +1932,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0318"
             android:roundIcon="@mipmap/ic_dia_0318"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1948,7 +1948,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0319"
             android:roundIcon="@mipmap/ic_dia_0319"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1964,7 +1964,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0320"
             android:roundIcon="@mipmap/ic_dia_0320"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1980,7 +1980,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0321"
             android:roundIcon="@mipmap/ic_dia_0321"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -1996,7 +1996,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0322"
             android:roundIcon="@mipmap/ic_dia_0322"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2012,7 +2012,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0323"
             android:roundIcon="@mipmap/ic_dia_0323"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2028,7 +2028,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0324"
             android:roundIcon="@mipmap/ic_dia_0324"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2044,7 +2044,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0325"
             android:roundIcon="@mipmap/ic_dia_0325"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2060,7 +2060,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0326"
             android:roundIcon="@mipmap/ic_dia_0326"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2076,7 +2076,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0327"
             android:roundIcon="@mipmap/ic_dia_0327"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2092,7 +2092,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0328"
             android:roundIcon="@mipmap/ic_dia_0328"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2108,7 +2108,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0329"
             android:roundIcon="@mipmap/ic_dia_0329"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2124,7 +2124,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0330"
             android:roundIcon="@mipmap/ic_dia_0330"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2140,7 +2140,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0331"
             android:roundIcon="@mipmap/ic_dia_0331"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2156,7 +2156,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0401"
             android:roundIcon="@mipmap/ic_dia_0401"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2172,7 +2172,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0402"
             android:roundIcon="@mipmap/ic_dia_0402"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2188,7 +2188,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0403"
             android:roundIcon="@mipmap/ic_dia_0403"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2204,7 +2204,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0404"
             android:roundIcon="@mipmap/ic_dia_0404"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2220,7 +2220,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0405"
             android:roundIcon="@mipmap/ic_dia_0405"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2236,7 +2236,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0406"
             android:roundIcon="@mipmap/ic_dia_0406"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2252,7 +2252,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0407"
             android:roundIcon="@mipmap/ic_dia_0407"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2268,7 +2268,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0408"
             android:roundIcon="@mipmap/ic_dia_0408"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2284,7 +2284,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0409"
             android:roundIcon="@mipmap/ic_dia_0409"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2300,7 +2300,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0410"
             android:roundIcon="@mipmap/ic_dia_0410"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2316,7 +2316,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0411"
             android:roundIcon="@mipmap/ic_dia_0411"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2332,7 +2332,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0412"
             android:roundIcon="@mipmap/ic_dia_0412"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2348,7 +2348,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0413"
             android:roundIcon="@mipmap/ic_dia_0413"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2364,7 +2364,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0414"
             android:roundIcon="@mipmap/ic_dia_0414"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2380,7 +2380,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0415"
             android:roundIcon="@mipmap/ic_dia_0415"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2396,7 +2396,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0416"
             android:roundIcon="@mipmap/ic_dia_0416"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2412,7 +2412,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0417"
             android:roundIcon="@mipmap/ic_dia_0417"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2428,7 +2428,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0418"
             android:roundIcon="@mipmap/ic_dia_0418"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2444,7 +2444,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0419"
             android:roundIcon="@mipmap/ic_dia_0419"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2460,7 +2460,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0420"
             android:roundIcon="@mipmap/ic_dia_0420"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2476,7 +2476,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0421"
             android:roundIcon="@mipmap/ic_dia_0421"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2492,7 +2492,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0422"
             android:roundIcon="@mipmap/ic_dia_0422"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2508,7 +2508,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0423"
             android:roundIcon="@mipmap/ic_dia_0423"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2524,7 +2524,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0424"
             android:roundIcon="@mipmap/ic_dia_0424"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2540,7 +2540,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0425"
             android:roundIcon="@mipmap/ic_dia_0425"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2556,7 +2556,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0426"
             android:roundIcon="@mipmap/ic_dia_0426"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2572,7 +2572,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0427"
             android:roundIcon="@mipmap/ic_dia_0427"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2588,7 +2588,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0428"
             android:roundIcon="@mipmap/ic_dia_0428"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2604,7 +2604,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0429"
             android:roundIcon="@mipmap/ic_dia_0429"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2620,7 +2620,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0430"
             android:roundIcon="@mipmap/ic_dia_0430"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2636,7 +2636,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0431"
             android:roundIcon="@mipmap/ic_dia_0431"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2652,7 +2652,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0501"
             android:roundIcon="@mipmap/ic_dia_0501"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2668,7 +2668,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0502"
             android:roundIcon="@mipmap/ic_dia_0502"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2684,7 +2684,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0503"
             android:roundIcon="@mipmap/ic_dia_0503"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2700,7 +2700,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0504"
             android:roundIcon="@mipmap/ic_dia_0504"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2716,7 +2716,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0505"
             android:roundIcon="@mipmap/ic_dia_0505"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2732,7 +2732,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0506"
             android:roundIcon="@mipmap/ic_dia_0506"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2748,7 +2748,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0507"
             android:roundIcon="@mipmap/ic_dia_0507"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2764,7 +2764,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0508"
             android:roundIcon="@mipmap/ic_dia_0508"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2780,7 +2780,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0509"
             android:roundIcon="@mipmap/ic_dia_0509"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2796,7 +2796,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0510"
             android:roundIcon="@mipmap/ic_dia_0510"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2812,7 +2812,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0511"
             android:roundIcon="@mipmap/ic_dia_0511"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2828,7 +2828,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0512"
             android:roundIcon="@mipmap/ic_dia_0512"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2844,7 +2844,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0513"
             android:roundIcon="@mipmap/ic_dia_0513"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2860,7 +2860,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0514"
             android:roundIcon="@mipmap/ic_dia_0514"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2876,7 +2876,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0515"
             android:roundIcon="@mipmap/ic_dia_0515"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2892,7 +2892,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0516"
             android:roundIcon="@mipmap/ic_dia_0516"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2908,7 +2908,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0517"
             android:roundIcon="@mipmap/ic_dia_0517"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2924,7 +2924,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0518"
             android:roundIcon="@mipmap/ic_dia_0518"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2940,7 +2940,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0519"
             android:roundIcon="@mipmap/ic_dia_0519"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2956,7 +2956,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0520"
             android:roundIcon="@mipmap/ic_dia_0520"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2972,7 +2972,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0521"
             android:roundIcon="@mipmap/ic_dia_0521"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -2988,7 +2988,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0522"
             android:roundIcon="@mipmap/ic_dia_0522"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3004,7 +3004,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0523"
             android:roundIcon="@mipmap/ic_dia_0523"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3020,7 +3020,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0524"
             android:roundIcon="@mipmap/ic_dia_0524"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3036,7 +3036,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0525"
             android:roundIcon="@mipmap/ic_dia_0525"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3052,7 +3052,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0526"
             android:roundIcon="@mipmap/ic_dia_0526"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3068,7 +3068,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0527"
             android:roundIcon="@mipmap/ic_dia_0527"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3084,7 +3084,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0528"
             android:roundIcon="@mipmap/ic_dia_0528"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3100,7 +3100,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0529"
             android:roundIcon="@mipmap/ic_dia_0529"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3116,7 +3116,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0530"
             android:roundIcon="@mipmap/ic_dia_0530"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3132,7 +3132,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0531"
             android:roundIcon="@mipmap/ic_dia_0531"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3148,7 +3148,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0601"
             android:roundIcon="@mipmap/ic_dia_0601"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3164,7 +3164,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0602"
             android:roundIcon="@mipmap/ic_dia_0602"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3180,7 +3180,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0603"
             android:roundIcon="@mipmap/ic_dia_0603"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3196,7 +3196,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0604"
             android:roundIcon="@mipmap/ic_dia_0604"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3212,7 +3212,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0605"
             android:roundIcon="@mipmap/ic_dia_0605"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3228,7 +3228,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0606"
             android:roundIcon="@mipmap/ic_dia_0606"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3244,7 +3244,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0607"
             android:roundIcon="@mipmap/ic_dia_0607"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3260,7 +3260,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0608"
             android:roundIcon="@mipmap/ic_dia_0608"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3276,7 +3276,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0609"
             android:roundIcon="@mipmap/ic_dia_0609"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3292,7 +3292,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0610"
             android:roundIcon="@mipmap/ic_dia_0610"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3308,7 +3308,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0611"
             android:roundIcon="@mipmap/ic_dia_0611"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3324,7 +3324,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0612"
             android:roundIcon="@mipmap/ic_dia_0612"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3340,7 +3340,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0613"
             android:roundIcon="@mipmap/ic_dia_0613"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3356,7 +3356,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0614"
             android:roundIcon="@mipmap/ic_dia_0614"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3372,7 +3372,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0615"
             android:roundIcon="@mipmap/ic_dia_0615"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3388,7 +3388,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0616"
             android:roundIcon="@mipmap/ic_dia_0616"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3404,7 +3404,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0617"
             android:roundIcon="@mipmap/ic_dia_0617"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3420,7 +3420,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0618"
             android:roundIcon="@mipmap/ic_dia_0618"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3436,7 +3436,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0619"
             android:roundIcon="@mipmap/ic_dia_0619"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3452,7 +3452,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0620"
             android:roundIcon="@mipmap/ic_dia_0620"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3468,7 +3468,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0621"
             android:roundIcon="@mipmap/ic_dia_0621"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3484,7 +3484,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0622"
             android:roundIcon="@mipmap/ic_dia_0622"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3500,7 +3500,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0623"
             android:roundIcon="@mipmap/ic_dia_0623"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3516,7 +3516,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0624"
             android:roundIcon="@mipmap/ic_dia_0624"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3532,7 +3532,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0625"
             android:roundIcon="@mipmap/ic_dia_0625"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3548,7 +3548,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0626"
             android:roundIcon="@mipmap/ic_dia_0626"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3564,7 +3564,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0627"
             android:roundIcon="@mipmap/ic_dia_0627"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3580,7 +3580,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0628"
             android:roundIcon="@mipmap/ic_dia_0628"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3596,7 +3596,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0629"
             android:roundIcon="@mipmap/ic_dia_0629"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3612,7 +3612,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0630"
             android:roundIcon="@mipmap/ic_dia_0630"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3628,7 +3628,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0631"
             android:roundIcon="@mipmap/ic_dia_0631"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3644,7 +3644,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0701"
             android:roundIcon="@mipmap/ic_dia_0701"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3660,7 +3660,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0702"
             android:roundIcon="@mipmap/ic_dia_0702"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3676,7 +3676,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0703"
             android:roundIcon="@mipmap/ic_dia_0703"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3692,7 +3692,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0704"
             android:roundIcon="@mipmap/ic_dia_0704"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3708,7 +3708,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0705"
             android:roundIcon="@mipmap/ic_dia_0705"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3724,7 +3724,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0706"
             android:roundIcon="@mipmap/ic_dia_0706"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3740,7 +3740,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0707"
             android:roundIcon="@mipmap/ic_dia_0707"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3756,7 +3756,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0708"
             android:roundIcon="@mipmap/ic_dia_0708"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3772,7 +3772,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0709"
             android:roundIcon="@mipmap/ic_dia_0709"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3788,7 +3788,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0710"
             android:roundIcon="@mipmap/ic_dia_0710"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3804,7 +3804,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0711"
             android:roundIcon="@mipmap/ic_dia_0711"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3820,7 +3820,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0712"
             android:roundIcon="@mipmap/ic_dia_0712"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3836,7 +3836,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0713"
             android:roundIcon="@mipmap/ic_dia_0713"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3852,7 +3852,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0714"
             android:roundIcon="@mipmap/ic_dia_0714"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3868,7 +3868,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0715"
             android:roundIcon="@mipmap/ic_dia_0715"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3884,7 +3884,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0716"
             android:roundIcon="@mipmap/ic_dia_0716"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3900,7 +3900,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0717"
             android:roundIcon="@mipmap/ic_dia_0717"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3916,7 +3916,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0718"
             android:roundIcon="@mipmap/ic_dia_0718"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3932,7 +3932,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0719"
             android:roundIcon="@mipmap/ic_dia_0719"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3948,7 +3948,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0720"
             android:roundIcon="@mipmap/ic_dia_0720"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3964,7 +3964,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0721"
             android:roundIcon="@mipmap/ic_dia_0721"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3980,7 +3980,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0722"
             android:roundIcon="@mipmap/ic_dia_0722"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -3996,7 +3996,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0723"
             android:roundIcon="@mipmap/ic_dia_0723"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4012,7 +4012,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0724"
             android:roundIcon="@mipmap/ic_dia_0724"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4028,7 +4028,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0725"
             android:roundIcon="@mipmap/ic_dia_0725"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4044,7 +4044,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0726"
             android:roundIcon="@mipmap/ic_dia_0726"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4060,7 +4060,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0727"
             android:roundIcon="@mipmap/ic_dia_0727"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4076,7 +4076,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0728"
             android:roundIcon="@mipmap/ic_dia_0728"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4092,7 +4092,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0729"
             android:roundIcon="@mipmap/ic_dia_0729"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4108,7 +4108,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0730"
             android:roundIcon="@mipmap/ic_dia_0730"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4124,7 +4124,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0731"
             android:roundIcon="@mipmap/ic_dia_0731"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4140,7 +4140,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0801"
             android:roundIcon="@mipmap/ic_dia_0801"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4156,7 +4156,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0802"
             android:roundIcon="@mipmap/ic_dia_0802"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4172,7 +4172,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0803"
             android:roundIcon="@mipmap/ic_dia_0803"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4188,7 +4188,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0804"
             android:roundIcon="@mipmap/ic_dia_0804"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4204,7 +4204,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0805"
             android:roundIcon="@mipmap/ic_dia_0805"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4220,7 +4220,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0806"
             android:roundIcon="@mipmap/ic_dia_0806"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4236,7 +4236,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0807"
             android:roundIcon="@mipmap/ic_dia_0807"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4252,7 +4252,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0808"
             android:roundIcon="@mipmap/ic_dia_0808"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4268,7 +4268,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0809"
             android:roundIcon="@mipmap/ic_dia_0809"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4284,7 +4284,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0810"
             android:roundIcon="@mipmap/ic_dia_0810"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4300,7 +4300,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0811"
             android:roundIcon="@mipmap/ic_dia_0811"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4316,7 +4316,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0812"
             android:roundIcon="@mipmap/ic_dia_0812"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4332,7 +4332,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0813"
             android:roundIcon="@mipmap/ic_dia_0813"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4348,7 +4348,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0814"
             android:roundIcon="@mipmap/ic_dia_0814"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4364,7 +4364,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0815"
             android:roundIcon="@mipmap/ic_dia_0815"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4380,7 +4380,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0816"
             android:roundIcon="@mipmap/ic_dia_0816"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4396,7 +4396,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0817"
             android:roundIcon="@mipmap/ic_dia_0817"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4412,7 +4412,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0818"
             android:roundIcon="@mipmap/ic_dia_0818"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4428,7 +4428,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0819"
             android:roundIcon="@mipmap/ic_dia_0819"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4444,7 +4444,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0820"
             android:roundIcon="@mipmap/ic_dia_0820"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4460,7 +4460,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0821"
             android:roundIcon="@mipmap/ic_dia_0821"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4476,7 +4476,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0822"
             android:roundIcon="@mipmap/ic_dia_0822"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4492,7 +4492,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0823"
             android:roundIcon="@mipmap/ic_dia_0823"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4508,7 +4508,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0824"
             android:roundIcon="@mipmap/ic_dia_0824"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4524,7 +4524,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0825"
             android:roundIcon="@mipmap/ic_dia_0825"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4540,7 +4540,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0826"
             android:roundIcon="@mipmap/ic_dia_0826"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4556,7 +4556,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0827"
             android:roundIcon="@mipmap/ic_dia_0827"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4572,7 +4572,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0828"
             android:roundIcon="@mipmap/ic_dia_0828"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4588,7 +4588,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0829"
             android:roundIcon="@mipmap/ic_dia_0829"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4604,7 +4604,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0830"
             android:roundIcon="@mipmap/ic_dia_0830"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4620,7 +4620,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0831"
             android:roundIcon="@mipmap/ic_dia_0831"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4636,7 +4636,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0901"
             android:roundIcon="@mipmap/ic_dia_0901"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4652,7 +4652,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0902"
             android:roundIcon="@mipmap/ic_dia_0902"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4668,7 +4668,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0903"
             android:roundIcon="@mipmap/ic_dia_0903"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4684,7 +4684,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0904"
             android:roundIcon="@mipmap/ic_dia_0904"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4700,7 +4700,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0905"
             android:roundIcon="@mipmap/ic_dia_0905"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4716,7 +4716,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0906"
             android:roundIcon="@mipmap/ic_dia_0906"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4732,7 +4732,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0907"
             android:roundIcon="@mipmap/ic_dia_0907"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4748,7 +4748,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0908"
             android:roundIcon="@mipmap/ic_dia_0908"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4764,7 +4764,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0909"
             android:roundIcon="@mipmap/ic_dia_0909"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4780,7 +4780,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0910"
             android:roundIcon="@mipmap/ic_dia_0910"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4796,7 +4796,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0911"
             android:roundIcon="@mipmap/ic_dia_0911"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4812,7 +4812,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0912"
             android:roundIcon="@mipmap/ic_dia_0912"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4828,7 +4828,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0913"
             android:roundIcon="@mipmap/ic_dia_0913"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4844,7 +4844,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0914"
             android:roundIcon="@mipmap/ic_dia_0914"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4860,7 +4860,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0915"
             android:roundIcon="@mipmap/ic_dia_0915"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4876,7 +4876,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0916"
             android:roundIcon="@mipmap/ic_dia_0916"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4892,7 +4892,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0917"
             android:roundIcon="@mipmap/ic_dia_0917"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4908,7 +4908,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0918"
             android:roundIcon="@mipmap/ic_dia_0918"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4924,7 +4924,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0919"
             android:roundIcon="@mipmap/ic_dia_0919"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4940,7 +4940,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0920"
             android:roundIcon="@mipmap/ic_dia_0920"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4956,7 +4956,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0921"
             android:roundIcon="@mipmap/ic_dia_0921"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4972,7 +4972,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0922"
             android:roundIcon="@mipmap/ic_dia_0922"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -4988,7 +4988,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0923"
             android:roundIcon="@mipmap/ic_dia_0923"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5004,7 +5004,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0924"
             android:roundIcon="@mipmap/ic_dia_0924"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5020,7 +5020,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0925"
             android:roundIcon="@mipmap/ic_dia_0925"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5036,7 +5036,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0926"
             android:roundIcon="@mipmap/ic_dia_0926"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5052,7 +5052,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0927"
             android:roundIcon="@mipmap/ic_dia_0927"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5068,7 +5068,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0928"
             android:roundIcon="@mipmap/ic_dia_0928"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5084,7 +5084,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0929"
             android:roundIcon="@mipmap/ic_dia_0929"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5100,7 +5100,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0930"
             android:roundIcon="@mipmap/ic_dia_0930"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5116,7 +5116,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_0931"
             android:roundIcon="@mipmap/ic_dia_0931"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5132,7 +5132,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1001"
             android:roundIcon="@mipmap/ic_dia_1001"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5148,7 +5148,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1002"
             android:roundIcon="@mipmap/ic_dia_1002"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5164,7 +5164,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1003"
             android:roundIcon="@mipmap/ic_dia_1003"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5180,7 +5180,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1004"
             android:roundIcon="@mipmap/ic_dia_1004"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5196,7 +5196,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1005"
             android:roundIcon="@mipmap/ic_dia_1005"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5212,7 +5212,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1006"
             android:roundIcon="@mipmap/ic_dia_1006"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5228,7 +5228,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1007"
             android:roundIcon="@mipmap/ic_dia_1007"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5244,7 +5244,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1008"
             android:roundIcon="@mipmap/ic_dia_1008"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5260,7 +5260,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1009"
             android:roundIcon="@mipmap/ic_dia_1009"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5276,7 +5276,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1010"
             android:roundIcon="@mipmap/ic_dia_1010"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5292,7 +5292,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1011"
             android:roundIcon="@mipmap/ic_dia_1011"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5308,7 +5308,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1012"
             android:roundIcon="@mipmap/ic_dia_1012"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5324,7 +5324,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1013"
             android:roundIcon="@mipmap/ic_dia_1013"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5340,7 +5340,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1014"
             android:roundIcon="@mipmap/ic_dia_1014"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5356,7 +5356,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1015"
             android:roundIcon="@mipmap/ic_dia_1015"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5372,7 +5372,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1016"
             android:roundIcon="@mipmap/ic_dia_1016"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5388,7 +5388,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1017"
             android:roundIcon="@mipmap/ic_dia_1017"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5404,7 +5404,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1018"
             android:roundIcon="@mipmap/ic_dia_1018"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5420,7 +5420,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1019"
             android:roundIcon="@mipmap/ic_dia_1019"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5436,7 +5436,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1020"
             android:roundIcon="@mipmap/ic_dia_1020"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5452,7 +5452,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1021"
             android:roundIcon="@mipmap/ic_dia_1021"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5468,7 +5468,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1022"
             android:roundIcon="@mipmap/ic_dia_1022"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5484,7 +5484,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1023"
             android:roundIcon="@mipmap/ic_dia_1023"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5500,7 +5500,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1024"
             android:roundIcon="@mipmap/ic_dia_1024"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5516,7 +5516,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1025"
             android:roundIcon="@mipmap/ic_dia_1025"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5532,7 +5532,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1026"
             android:roundIcon="@mipmap/ic_dia_1026"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5548,7 +5548,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1027"
             android:roundIcon="@mipmap/ic_dia_1027"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5564,7 +5564,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1028"
             android:roundIcon="@mipmap/ic_dia_1028"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5580,7 +5580,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1029"
             android:roundIcon="@mipmap/ic_dia_1029"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5596,7 +5596,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1030"
             android:roundIcon="@mipmap/ic_dia_1030"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5612,7 +5612,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1031"
             android:roundIcon="@mipmap/ic_dia_1031"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5628,7 +5628,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1101"
             android:roundIcon="@mipmap/ic_dia_1101"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5644,7 +5644,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1102"
             android:roundIcon="@mipmap/ic_dia_1102"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5660,7 +5660,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1103"
             android:roundIcon="@mipmap/ic_dia_1103"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5676,7 +5676,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1104"
             android:roundIcon="@mipmap/ic_dia_1104"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5692,7 +5692,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1105"
             android:roundIcon="@mipmap/ic_dia_1105"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5708,7 +5708,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1106"
             android:roundIcon="@mipmap/ic_dia_1106"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5724,7 +5724,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1107"
             android:roundIcon="@mipmap/ic_dia_1107"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5740,7 +5740,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1108"
             android:roundIcon="@mipmap/ic_dia_1108"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5756,7 +5756,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1109"
             android:roundIcon="@mipmap/ic_dia_1109"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5772,7 +5772,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1110"
             android:roundIcon="@mipmap/ic_dia_1110"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5788,7 +5788,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1111"
             android:roundIcon="@mipmap/ic_dia_1111"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5804,7 +5804,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1112"
             android:roundIcon="@mipmap/ic_dia_1112"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5820,7 +5820,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1113"
             android:roundIcon="@mipmap/ic_dia_1113"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5836,7 +5836,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1114"
             android:roundIcon="@mipmap/ic_dia_1114"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5852,7 +5852,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1115"
             android:roundIcon="@mipmap/ic_dia_1115"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5868,7 +5868,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1116"
             android:roundIcon="@mipmap/ic_dia_1116"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5884,7 +5884,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1117"
             android:roundIcon="@mipmap/ic_dia_1117"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5900,7 +5900,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1118"
             android:roundIcon="@mipmap/ic_dia_1118"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5916,7 +5916,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1119"
             android:roundIcon="@mipmap/ic_dia_1119"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5932,7 +5932,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1120"
             android:roundIcon="@mipmap/ic_dia_1120"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5948,7 +5948,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1121"
             android:roundIcon="@mipmap/ic_dia_1121"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5964,7 +5964,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1122"
             android:roundIcon="@mipmap/ic_dia_1122"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5980,7 +5980,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1123"
             android:roundIcon="@mipmap/ic_dia_1123"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -5996,7 +5996,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1124"
             android:roundIcon="@mipmap/ic_dia_1124"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6012,7 +6012,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1125"
             android:roundIcon="@mipmap/ic_dia_1125"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6028,7 +6028,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1126"
             android:roundIcon="@mipmap/ic_dia_1126"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6044,7 +6044,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1127"
             android:roundIcon="@mipmap/ic_dia_1127"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6060,7 +6060,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1128"
             android:roundIcon="@mipmap/ic_dia_1128"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6076,7 +6076,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1129"
             android:roundIcon="@mipmap/ic_dia_1129"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6092,7 +6092,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1130"
             android:roundIcon="@mipmap/ic_dia_1130"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6108,7 +6108,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1131"
             android:roundIcon="@mipmap/ic_dia_1131"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6124,7 +6124,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1201"
             android:roundIcon="@mipmap/ic_dia_1201"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6140,7 +6140,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1202"
             android:roundIcon="@mipmap/ic_dia_1202"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6156,7 +6156,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1203"
             android:roundIcon="@mipmap/ic_dia_1203"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6172,7 +6172,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1204"
             android:roundIcon="@mipmap/ic_dia_1204"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6188,7 +6188,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1205"
             android:roundIcon="@mipmap/ic_dia_1205"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6204,7 +6204,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1206"
             android:roundIcon="@mipmap/ic_dia_1206"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6220,7 +6220,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1207"
             android:roundIcon="@mipmap/ic_dia_1207"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6236,7 +6236,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1208"
             android:roundIcon="@mipmap/ic_dia_1208"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6252,7 +6252,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1209"
             android:roundIcon="@mipmap/ic_dia_1209"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6268,7 +6268,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1210"
             android:roundIcon="@mipmap/ic_dia_1210"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6284,7 +6284,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1211"
             android:roundIcon="@mipmap/ic_dia_1211"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6300,7 +6300,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1212"
             android:roundIcon="@mipmap/ic_dia_1212"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6316,7 +6316,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1213"
             android:roundIcon="@mipmap/ic_dia_1213"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6332,7 +6332,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1214"
             android:roundIcon="@mipmap/ic_dia_1214"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6348,7 +6348,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1215"
             android:roundIcon="@mipmap/ic_dia_1215"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6364,7 +6364,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1216"
             android:roundIcon="@mipmap/ic_dia_1216"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6380,7 +6380,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1217"
             android:roundIcon="@mipmap/ic_dia_1217"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6396,7 +6396,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1218"
             android:roundIcon="@mipmap/ic_dia_1218"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6412,7 +6412,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1219"
             android:roundIcon="@mipmap/ic_dia_1219"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6428,7 +6428,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1220"
             android:roundIcon="@mipmap/ic_dia_1220"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6444,7 +6444,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1221"
             android:roundIcon="@mipmap/ic_dia_1221"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6460,7 +6460,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1222"
             android:roundIcon="@mipmap/ic_dia_1222"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6476,7 +6476,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1223"
             android:roundIcon="@mipmap/ic_dia_1223"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6492,7 +6492,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1224"
             android:roundIcon="@mipmap/ic_dia_1224"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6508,7 +6508,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1225"
             android:roundIcon="@mipmap/ic_dia_1225"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6524,7 +6524,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1226"
             android:roundIcon="@mipmap/ic_dia_1226"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6540,7 +6540,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1227"
             android:roundIcon="@mipmap/ic_dia_1227"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6556,7 +6556,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1228"
             android:roundIcon="@mipmap/ic_dia_1228"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6572,7 +6572,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1229"
             android:roundIcon="@mipmap/ic_dia_1229"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6588,7 +6588,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1230"
             android:roundIcon="@mipmap/ic_dia_1230"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>
@@ -6604,7 +6604,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_dia_1231"
             android:roundIcon="@mipmap/ic_dia_1231"
-            android:label="@string/app_launcher_name"
+            android:label="@string/app_nombre_marca"
             android:targetActivity=".activities.SplashActivity">
 
             <intent-filter>

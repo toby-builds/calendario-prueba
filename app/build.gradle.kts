@@ -43,7 +43,7 @@ android {
         // El clon de prueba va con su propio id para no pisar la app oficial en el telefono.
         val esClon = project.hasProperty("CLON")
         applicationId = if (esClon) "com.calendario.propio.clon" else "com.calendario.propio"
-        manifestPlaceholders["appLabel"] = if (esClon) "Toby Calendario" else "@string/app_launcher_name"
+        manifestPlaceholders["appLabel"] = if (esClon) "Toby Calendario" else "@string/app_nombre_marca"
         // Solo las compilaciones de prueba lo ponen en true: el APK de verdad no habla http en claro.
         manifestPlaceholders["cleartext"] = (project.findProperty("CLEARTEXT") ?: "false").toString()
         minSdk = project.libs.versions.app.build.minimumSDK.get().toInt()
