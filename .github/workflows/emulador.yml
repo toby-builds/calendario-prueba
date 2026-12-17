@@ -81,6 +81,12 @@ jobs:
           sleep 14
           # La app cifrada pide crear la contrasena al abrir; sin esto el dialogo tapa todo.
           python3 ci/clave.py crear "prueba-toby-2026" | tee evidencia/clave.txt || true
+          # AJUSTES: la seccion nueva del cifrado, que es donde Toby la busca.
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SettingsActivity" || true
+          sleep 7
+          adb exec-out screencap -p > evidencia/v7-ajustes.png
+          adb shell uiautomator dump /sdcard/ui7.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui7.xml > evidencia/ui7-ajustes.xml || true
           # 1 y 2: agenda del mes (chip con nombre y un solo "+").
           adb exec-out screencap -p > evidencia/v1-mes.png
           # 4, 5 y 6: vista del dia, rejilla limpia con dos eventos de dos horas.
