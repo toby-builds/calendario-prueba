@@ -11,6 +11,7 @@ import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import org.fossify.calendar.R
 import org.fossify.calendar.databinding.ActivitySettingsBinding
+import org.fossify.calendar.dialogs.ClaveDialog
 import org.fossify.calendar.dialogs.ExportEventsDialog
 import org.fossify.calendar.dialogs.ManageAutomaticBackupsDialog
 import org.fossify.calendar.dialogs.ManageSyncedCalendarsDialog
@@ -169,6 +170,13 @@ class SettingsActivity : SimpleActivity() {
             scrollingView = binding.settingsNestedScrollview,
             topAppBar = binding.settingsAppbar
         )
+
+        binding.settingsCambiarClaveHolder.setOnClickListener {
+            ClaveDialog.cambiar(this) { }
+        }
+        binding.settingsVerCodigoHolder.setOnClickListener {
+            ClaveDialog.verCodigo(this) { }
+        }
     }
 
     override fun onResume() {
