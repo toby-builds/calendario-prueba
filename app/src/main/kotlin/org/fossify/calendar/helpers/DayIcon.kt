@@ -34,9 +34,11 @@ object DayIcon {
             val info = pm.getPackageInfo(context.packageName, PackageManager.GET_ACTIVITIES or PackageManager.MATCH_DISABLED_COMPONENTS)
             val activities = info.activities ?: emptyArray()
 
-            // Cuales estan encendidos DE VERDAD. No sirve activity.enabled: eso devuelve lo que
-            // dice el manifiesto (todos los dias vienen apagados) y no el cambio hecho en
-            // caliente. Por eso el dia anterior no se apagaba y cada dia quedaba un icono mas.
+            // Cuales estan encendidos DE VERDAD: hay que mirar el cambio hecho en caliente, no
+            // solo el manifiesto. Casi todos los dias vienen apagados en el manifiesto y se
+            // encienden al vuelo, asi que mirar solo activity.enabled dejaba el de ayer puesto
+            // y cada dia aparecia un icono mas. Y el que el manifiesto trae encendido de fabrica
+            // (Dia1210) tampoco puede quedarse: cuenta como encendido y se apaga igual.
             val encendidos = ArrayList<String>()
             for (activity in activities) {
                 val name = activity.name ?: continue
@@ -48,7 +50,12 @@ object DayIcon {
                 } catch (t: Throwable) {
                     PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
                 }
-                if (estado == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                // Un alias cuenta como encendido si se encendio en caliente o si nadie lo ha
+                // tocado y el manifiesto ya lo trae encendido (Dia1210 viene asi de fabrica,
+                // y era el que se quedaba pegado en el cajon junto al de hoy).
+                val encendido = estado == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                    (estado == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && activity.enabled)
+                if (encendido) {
                     encendidos.add(name)
                 }
             }
