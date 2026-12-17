@@ -130,6 +130,13 @@ else
   echo "FALLO: el aplazo no muestra el tiempo ni la hora" | tee -a evidencia/aplazo.txt evidencia/fallos.txt
 fi
 
+# Un solo icono del calendario: se enciende un dia viejo y la app tiene que apagarlo.
+if python3 ci/icono_dia.py; then
+  echo "icono del dia: OK" | tee -a evidencia/icono.txt
+else
+  echo "FALLO: quedo mas de un icono del calendario" | tee -a evidencia/icono.txt evidencia/fallos.txt
+fi
+
 # Avisos de Google: el paquete instalado tiene que llevar el servicio de Firebase y la app
 # tiene que haber pedido su token al arrancar. Sin eso el aviso no llega al telefono.
 {

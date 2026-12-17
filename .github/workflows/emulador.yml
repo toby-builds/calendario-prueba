@@ -118,6 +118,10 @@ jobs:
           adb shell cat /sdcard/ui4b.xml > evidencia/ui4b-titulo.xml || true
           # El aplazo: cuanto se aplazo y a que hora vuelve.
           python3 ci/aplazo.py | tee evidencia/aplazo.txt
+          # Un solo icono del calendario en el cajon: se enciende un dia viejo a mano,
+          # se abre la app y tiene que quedar solo el de hoy.
+          python3 ci/icono_dia.py | tee evidencia/icono.txt
+          adb exec-out screencap -p > evidencia/v6-cajon.png
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-formulario.xml || true
           # 8: selector de hora, tocando la hora de inicio del formulario.

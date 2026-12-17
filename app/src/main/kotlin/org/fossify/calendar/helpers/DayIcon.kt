@@ -34,27 +34,37 @@ object DayIcon {
             val info = pm.getPackageInfo(context.packageName, PackageManager.GET_ACTIVITIES or PackageManager.MATCH_DISABLED_COMPONENTS)
             val activities = info.activities ?: emptyArray()
 
-            var current: String? = null
+            // Cuales estan encendidos DE VERDAD. No sirve activity.enabled: eso devuelve lo que
+            // dice el manifiesto (todos los dias vienen apagados) y no el cambio hecho en
+            // caliente. Por eso el dia anterior no se apagaba y cada dia quedaba un icono mas.
+            val encendidos = ArrayList<String>()
             for (activity in activities) {
                 val name = activity.name ?: continue
-                if (name.startsWith(PREFIX) && activity.enabled) {
-                    current = name
-                    break
+                if (!name.startsWith(PREFIX)) {
+                    continue
+                }
+                val estado = try {
+                    pm.getComponentEnabledSetting(ComponentName(context.packageName, name))
+                } catch (t: Throwable) {
+                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                }
+                if (estado == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                    encendidos.add(name)
                 }
             }
-            if (current == target) {
+
+            // Ya esta bien: el de hoy encendido y ninguno mas.
+            if (encendidos.size == 1 && encendidos[0] == target) {
                 context.config.dayIconCode = code
                 return
             }
 
-            // primero enciende el de hoy y despues apaga el anterior, para no quedarse sin icono
+            // primero enciende el de hoy y despues apaga el resto, para no quedarse sin icono
             setState(pm, context, target, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
-            for (activity in activities) {
-                val name = activity.name ?: continue
-                if (!name.startsWith(PREFIX) || name == target || !activity.enabled) {
-                    continue
+            for (name in encendidos) {
+                if (name != target) {
+                    setState(pm, context, name, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
                 }
-                setState(pm, context, name, PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
             }
             context.config.dayIconCode = code
         } catch (t: Throwable) {
