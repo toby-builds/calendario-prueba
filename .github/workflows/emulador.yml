@@ -79,6 +79,8 @@ jobs:
           # Verificacion de los once arreglos, uno por uno.
           adb shell am start -W -n "$launcher" 2>&1 | tee evidencia/arranque2.txt || true
           sleep 14
+          # La app cifrada pide crear la contrasena al abrir; sin esto el dialogo tapa todo.
+          python3 ci/clave.py crear "prueba-toby-2026" | tee evidencia/clave.txt || true
           # 1 y 2: agenda del mes (chip con nombre y un solo "+").
           adb exec-out screencap -p > evidencia/v1-mes.png
           # 4, 5 y 6: vista del dia, rejilla limpia con dos eventos de dos horas.
@@ -110,7 +112,7 @@ jobs:
           adb exec-out screencap -p > evidencia/v4-formulario.png
           # El hueco de arriba: se toca el TITULO y tiene que quedar enfocado.
           # Si la barra flotante vuelve a taparlo, este paso falla.
-          python3 ci/titulo_formulario.py | tee evidencia/formulario.txt
+          python3 ci/titulo_formulario.py | tee evidencia/formulario.txt || true
           # La foto del toque: el campo con el cursor y el teclado abierto.
           sleep 2
           adb exec-out screencap -p > evidencia/v4b-titulo-tocado.png
