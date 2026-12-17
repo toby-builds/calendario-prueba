@@ -39,6 +39,8 @@ object Crypto {
     private const val SOBRE_A = "sobre_contrasena"
     private const val SAL_B = "sal_codigo"
     private const val SOBRE_B = "sobre_codigo"
+    private const val SAL_A_ANTERIOR = "sal_contrasena_anterior"
+    private const val SOBRE_A_ANTERIOR = "sobre_contrasena_anterior"
     private const val CODIGO_GUARDADO = "codigo_guardado"
     private const val KDF = "kdf"
     private const val MIGRACION = "migracion"
@@ -323,12 +325,30 @@ object Crypto {
 
     /** Abre con la contrasena (sobre A). */
     fun desbloquear(context: Context, contrasena: String): Boolean {
+        if (probarContrasena(context, contrasena, SAL_A, SOBRE_A)) {
+            return true
+        }
+        // Si el servidor trajo otros sobres, el bueno puede ser el que teniamos antes.
+        if (probarContrasena(context, contrasena, SAL_A_ANTERIOR, SOBRE_A_ANTERIOR)) {
+            val p = prefs(context)
+            p.edit()
+                .putString(SAL_A, p.getString(SAL_A_ANTERIOR, null))
+                .putString(SOBRE_A, p.getString(SOBRE_A_ANTERIOR, null))
+                .apply()
+            Log.i(ETIQUETA, "abierto con el sobre anterior, que era el bueno")
+            return true
+        }
+        return false
+    }
+
+    /** Prueba una contrasena contra un par sal/sobre concreto. No usa la red. */
+    private fun probarContrasena(context: Context, contrasena: String, claveSal: String, claveSobre: String): Boolean {
         val preferencias = prefs(context)
-        val salA = preferencias.getString(SAL_A, null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
-        val sobreA = preferencias.getString(SOBRE_A, null) ?: return false
+        val sal = preferencias.getString(claveSal, null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
+        val sobre = preferencias.getString(claveSobre, null) ?: return false
         return try {
-            val (llaveA, _) = derivar(contrasena, salA, kdfEnUso(context)) ?: return false
-            val llaveMaestra = desenvolver(llaveA, sobreA) ?: return false
+            val (llave, _) = derivar(contrasena, sal, kdfEnUso(context)) ?: return false
+            val llaveMaestra = desenvolver(llave, sobre) ?: return false
             maestra = llaveMaestra
             guardarSesion(context)
             Log.i(ETIQUETA, "calendario abierto con la contrasena, derivacion en " + ultimoTiempoKdfMs + " ms")
@@ -337,6 +357,58 @@ object Crypto {
             Log.e(ETIQUETA, "no se pudo abrir: " + t.message)
             false
         }
+    }
+
+    /**
+     * Trae los sobres del servidor y los adopta si son otros, para que una contrasena cambiada
+     * en otro sitio valga tambien aqui. Sin red, o si vienen incompletos, no se toca nada y se
+     * sigue con la copia local. Devuelve true cuando adopto unos sobres distintos.
+     *
+     * Esto hace red: llamarlo siempre desde un hilo de fondo.
+     */
+    fun sincronizarSobres(context: Context): Boolean {
+        val datos = try {
+            SyncApi.clave()
+        } catch (t: Throwable) {
+            Log.w(ETIQUETA, "sin red para traer los sobres: " + t.message)
+            null
+        } ?: return false
+        val json = try {
+            org.json.JSONObject(datos)
+        } catch (t: Throwable) {
+            Log.w(ETIQUETA, "los sobres del servidor no son un json valido")
+            return false
+        }
+        val salA = json.optString("salA")
+        val sobreA = json.optString("sobreA")
+        val salB = json.optString("salB")
+        val sobreB = json.optString("sobreB")
+        if (!sobreValido(salA, sobreA) || !sobreValido(salB, sobreB)) {
+            Log.w(ETIQUETA, "los sobres del servidor vienen incompletos: no se tocan los de aqui")
+            return false
+        }
+        val p = prefs(context)
+        val iguales = p.getString(SAL_A, null) == salA && p.getString(SOBRE_A, null) == sobreA
+        p.edit().putString(SAL_B, salB).putString(SOBRE_B, sobreB).apply()
+        if (iguales) {
+            return false
+        }
+        p.edit()
+            .putString(SAL_A_ANTERIOR, p.getString(SAL_A, null))
+            .putString(SOBRE_A_ANTERIOR, p.getString(SOBRE_A, null))
+            .putString(SAL_A, salA)
+            .putString(SOBRE_A, sobreA)
+            .putString(KDF, json.optString("kdf", KDF_ARGON))
+            .apply()
+        Log.i(ETIQUETA, "sobres del servidor adoptados")
+        return true
+    }
+
+    /** Comprobacion barata: que la sal y el sobre tengan la forma que espera el descifrado. */
+    private fun sobreValido(sal: String, sobre: String): Boolean = try {
+        Base64.decode(sal, Base64.NO_WRAP).size == LARGO_SAL && Base64.decode(sobre, Base64.NO_WRAP).size > IV
+    } catch (t: Throwable) {
+        false
     }
 
     /** Abre con el codigo de recuperacion (sobre B). Sirve para cuando olvido la contrasena. */

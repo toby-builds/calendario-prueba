@@ -335,6 +335,9 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         }
         // Si la app vuelve del segundo plano y la sesion sigue viva, no se pide nada.
         if (Crypto.abrirSesion(this)) {
+            // Con la sesion viva no se pide nada, pero los sobres se refrescan por si la
+            // contrasena se cambio en otro sitio. Si no hay red, se queda la copia local.
+            ensureBackgroundThread { Crypto.sincronizarSobres(this) }
             return
         }
         if (!Crypto.configurada(this)) {

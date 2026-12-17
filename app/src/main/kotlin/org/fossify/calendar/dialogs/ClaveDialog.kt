@@ -114,7 +114,22 @@ object ClaveDialog {
                     alListo()
                     SyncScheduler.pullNow(activity)
                 } else {
-                    clave.error = "Esa no es la contrasena"
+                    // Puede que la contrasena se haya cambiado en otro sitio: se miran los
+                    // sobres del servidor y se reintenta una vez.
+                    aviso.text = "Buscando si la contrasena cambio en otro sitio..."
+                    Thread {
+                        val otros = Crypto.sincronizarSobres(activity)
+                        activity.runOnUiThread {
+                            aviso.text = "Escribe la contrasena de tu calendario para abrirlo."
+                            if (otros && Crypto.desbloquear(activity, clave.text.toString())) {
+                                dialogo.dismiss()
+                                alListo()
+                                SyncScheduler.pullNow(activity)
+                            } else {
+                                clave.error = "Esa no es la contrasena"
+                            }
+                        }
+                    }.start()
                 }
             }
             dialogo.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
