@@ -147,6 +147,26 @@ jobs:
           adb logcat -d | grep -iE "AndroidRuntime|FATAL" | tail -40 > evidencia/log-crash.txt || true
           grep -o "campos llenos ts=[0-9]* total=[0-9]* ms camino=[a-z_]*" evidencia/log-captura.txt | head -1 | tee evidencia/tiempos.txt || true
           if grep -q "Deportivo Cali" evidencia/ui-confirmacion.xml; then echo "OK: el formulario trae el partido" | tee -a evidencia/tiempos.txt; else echo "AVISO: el formulario no muestra el partido" | tee -a evidencia/tiempos.txt; fi
+          # La ficha de un partido, que es lo que cambio: se siembran dos eventos de verdad
+          # (con su descripcion y su hora escrita) y se abre el primero.
+          adb shell am force-stop "$PACKAGE"
+          sleep 3
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-shm > /tmp/events.db-shm || true
+          SEMBRAR_CUALES=1,3 python3 ci/sembrar.py /tmp/events.db | tail -4 | tee evidencia/sembrar.txt || true
+          adb push /tmp/events.db /data/local/tmp/events.db
+          adb shell run-as "$PACKAGE" rm -f databases/events.db-wal databases/events.db-shm
+          adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 14
+          adb exec-out screencap -p > evidencia/4-lista.png
+          python3 ci/tocar.py "Colombia" || true
+          sleep 8
+          adb exec-out screencap -p > evidencia/5-ficha.png
+          adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
+          adb exec-out cat /sdcard/ui5.xml > evidencia/ui-ficha.xml || true
+          grep -o "7:00[^\"]*" evidencia/ui-ficha.xml | head -3 | tee evidencia/hora-ficha.txt || true
           echo 'Listo'
           CI_CHECK
 
