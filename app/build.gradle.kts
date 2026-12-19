@@ -42,8 +42,19 @@ android {
     defaultConfig {
         // El clon de prueba va con su propio id para no pisar la app oficial en el telefono.
         val esClon = project.hasProperty("CLON")
-        applicationId = if (esClon) "com.calendario.propio.clon" else "com.calendario.propio"
-        manifestPlaceholders["appLabel"] = if (esClon) "Toby Calendario" else "@string/app_nombre_marca"
+        // Copia de prueba con paquete propio y llave propia: entra al lado de cualquier otra
+        // copia, sin desinstalar nada, y las actualizaciones se instalan encima.
+        val esPruebaCaptura = project.hasProperty("PRUEBA_CAPTURA")
+        applicationId = when {
+            esPruebaCaptura -> "com.calendario.propio.prueba2"
+            esClon -> "com.calendario.propio.clon"
+            else -> "com.calendario.propio"
+        }
+        manifestPlaceholders["appLabel"] = when {
+            esPruebaCaptura -> "Calendario prueba 2"
+            esClon -> "Toby Calendario"
+            else -> "@string/app_nombre_marca"
+        }
         // Solo las compilaciones de prueba lo ponen en true: el APK de verdad no habla http en claro.
         manifestPlaceholders["cleartext"] = (project.findProperty("CLEARTEXT") ?: "false").toString()
         minSdk = project.libs.versions.app.build.minimumSDK.get().toInt()
@@ -71,6 +82,17 @@ android {
     }
 
     signingConfigs {
+        // Llave fija de la copia de prueba (va en el repositorio, no protege nada: es la app de
+        // prueba, sin datos). Asi cada compilacion nueva entra encima de la anterior.
+        val llavePrueba = rootProject.file("prueba-captura.jks")
+        if (llavePrueba.exists()) {
+            register("prueba") {
+                storeFile = llavePrueba
+                storePassword = "prueba123"
+                keyAlias = "prueba"
+                keyPassword = "prueba123"
+            }
+        }
         if (keystorePropertiesFile.exists()) {
             register("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
@@ -106,7 +128,9 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            if (keystorePropertiesFile.exists() || hasSigningVars()) {
+            if (project.hasProperty("PRUEBA_CAPTURA") && signingConfigs.findByName("prueba") != null) {
+                signingConfig = signingConfigs.getByName("prueba")
+            } else if (keystorePropertiesFile.exists() || hasSigningVars()) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }

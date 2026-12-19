@@ -42,7 +42,7 @@ jobs:
           VISION_BASE_URL: https://calendario-vision.avisos-prueba-zs2gdg.workers.dev
           VISION_TOKEN: ""
         run: |
-          gradle assembleFossDebug --no-daemon -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+          gradle assembleFossDebug --no-daemon -PCLON=1 -PPRUEBA_CAPTURA=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: Comprobar dentro del APK
         run: |
@@ -54,6 +54,7 @@ jobs:
           "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" > /tmp/manifiesto.txt
           if grep -q "android.intent.action.SEND" /tmp/manifiesto.txt; then echo "OK: se ofrece en el menu Compartir"; else echo "FALLO: no aparece en Compartir"; exit 1; fi
           "$AAPT" dump badging "$APK" | head -3
+          "$AAPT" dump badging "$APK" | grep -q "com.calendario.propio.prueba2" || { echo "FALLO: el paquete no es el de la copia de prueba nueva"; exit 1; }
           sha256sum "$APK" | tee apk-sha256.txt
 
       - name: Subir el APK
@@ -89,7 +90,7 @@ jobs:
           mkdir -p evidencia
           cat > prueba.sh <<'CI_CHECK'
           set -euo pipefail
-          PACKAGE=com.calendario.propio.clon.debug
+          PACKAGE=com.calendario.propio.prueba2.debug
           mkdir -p evidencia
           adb wait-for-device
           APKFILE=$(find apk -name '*.apk' | head -1)
