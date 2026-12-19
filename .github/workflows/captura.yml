@@ -50,8 +50,9 @@ jobs:
           echo "APK: $APK"
           rm -rf /tmp/apk && mkdir -p /tmp/apk && unzip -o -q "$APK" -d /tmp/apk
           if grep -qa "CapturaActivity" /tmp/apk/classes*.dex; then echo "OK: lleva la puerta de las capturas"; else echo "FALLO: no lleva CapturaActivity"; exit 1; fi
-          if grep -qa "android.intent.action.SEND" /tmp/apk/AndroidManifest.xml; then echo "OK: se ofrece en el menu Compartir"; else echo "FALLO: no aparece en Compartir"; exit 1; fi
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort | tail -1)
+          "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" > /tmp/manifiesto.txt
+          if grep -q "android.intent.action.SEND" /tmp/manifiesto.txt; then echo "OK: se ofrece en el menu Compartir"; else echo "FALLO: no aparece en Compartir"; exit 1; fi
           "$AAPT" dump badging "$APK" | head -3
           sha256sum "$APK" | tee apk-sha256.txt
 
