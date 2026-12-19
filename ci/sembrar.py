@@ -53,6 +53,7 @@ EVENTOS = [
         "escena": "fiesta_dic_dia",
         "calendario": "eventos",
         "descripcion": "🎄 Navidad\n🇨🇴 Festivo nacional\n📅 25 de diciembre",
+        "todo_el_dia": True,
     },
     {
         "titulo": "💵 Pago · 🔔 Deuda de Álvaro Plata · Cuota 2/12",
@@ -202,7 +203,7 @@ for numero, partido in enumerate(EVENTOS):
         'title': titulo,
         'description': partido["descripcion"], 'location': partido["lugar"],
         'color': 0xFFC2414F - 0x100000000, 'time_zone': 'America/Caracas',
-        'is_all_day': 0, 'flags': 0,
+        'is_all_day': 1 if partido.get('todo_el_dia') else 0, 'flags': 0,
         'event_type': categoria_de(partido.get("calendario"), categoria),
         'type': 0, 'status': 0,
         'availability': 0, 'access_level': 0, 'dirty': 0, 'server_id': '',
