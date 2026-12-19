@@ -107,12 +107,15 @@ jobs:
           adb shell dumpsys deviceidle whitelist +"$PACKAGE" || true
           # Una pasada para que la app cree su base y sus calendarios.
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
-          sleep 12
+          # Se le da tiempo a cargar el modelo de texto (es lo que hace al abrir la app).
+          sleep 25
           # Cerrar cualquier aviso del sistema que haya quedado encima (bateria, permisos).
           adb shell input keyevent 4 || true
           sleep 1
           adb shell input keyevent 4 || true
-          adb shell am force-stop "$PACKAGE"
+          # A la pantalla de inicio, sin matar el proceso: en el telefono la app queda viva
+          # despues de abrirla, y asi el modelo de texto ya esta cargado cuando comparte.
+          adb shell input keyevent 3 || true
           sleep 2
           # La captura de la programacion. Se deja dentro de la carpeta privada de la app y se
           # comparte como file://: es la unica forma de que adb pueda pasarle una imagen que la
