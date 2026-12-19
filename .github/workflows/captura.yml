@@ -171,4 +171,4 @@ jobs:
           git checkout -B salidas
           git add -A salidas
           git commit -m "Captura: APK de prueba y evidencia del emulador" || echo "sin cambios"
-          git push origin salidas
+          git push -f origin salidas
