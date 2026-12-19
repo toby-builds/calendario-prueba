@@ -1066,7 +1066,7 @@ class EventActivity : SimpleActivity() {
      * Si es de todo el dia lo dice, en la misma linea.
      */
     private fun horaRealDelEvento(): String {
-        if (mEvent.getIsAllDay()) return getString(org.fossify.commons.R.string.all_day)
+        if (mEvent.getIsAllDay()) return getString(R.string.all_day)
         if (!::mEventStartDateTime.isInitialized) return ""
         val inicio = Formatter.getTime(this, mEventStartDateTime)
         val fin = Formatter.getTime(this, mEventEndDateTime)
