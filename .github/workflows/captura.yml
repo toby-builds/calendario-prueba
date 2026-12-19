@@ -92,7 +92,9 @@ jobs:
           PACKAGE=com.calendario.propio.clon.debug
           mkdir -p evidencia
           adb wait-for-device
-          adb install apk/*.apk
+          APKFILE=$(find apk -name '*.apk' | head -1)
+          echo "instalando $APKFILE" | tee evidencia/apk.txt
+          adb install "$APKFILE"
           adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true
           adb shell cmd locale set-app-locales "$PACKAGE" --locales es-ES || true
@@ -160,8 +162,9 @@ jobs:
         if: always()
         run: |
           mkdir -p salidas
-          cp -r evidencia salidas/evidencia 2>/dev/null || true
-          cp apk/*.apk salidas/ 2>/dev/null || true
+          mkdir -p salidas/evidencia
+          cp -r evidencia/. salidas/evidencia/ 2>/dev/null || true
+          find apk -name '*.apk' -exec cp {} salidas/ \; 2>/dev/null || true
           cp apk/apk-sha256.txt salidas/ 2>/dev/null || true
           git config user.name "instinct"
           git config user.email "instinct@users.noreply.github.com"
