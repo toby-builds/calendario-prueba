@@ -44,8 +44,8 @@ object CapturaLector {
         return capacidades.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
-    fun configurado(): Boolean =
-        BuildConfig.VISION_BASE_URL.isNotBlank() && BuildConfig.VISION_TOKEN.isNotBlank()
+    // Basta con la direccion: el token es opcional (si el Worker no lo pide, va vacio).
+    fun configurado(): Boolean = BuildConfig.VISION_BASE_URL.isNotBlank()
 
     /** Saca el texto de la imagen en el propio telefono. Vacio si no hay nada legible. */
     fun textoDeImagen(bitmap: Bitmap): String {
