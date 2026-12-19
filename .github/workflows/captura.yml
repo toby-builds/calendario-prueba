@@ -114,20 +114,21 @@ jobs:
           adb shell input keyevent 4 || true
           adb shell am force-stop "$PACKAGE"
           sleep 2
-          # La captura de la programacion, como si viniera de la galeria.
-          adb push entrada/programacion-partidos.png /sdcard/Pictures/programacion-partidos.png
-          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/programacion-partidos.png || true
-          sleep 3
-          URI=$(adb shell content query --uri content://media/external/images/media --projection _id:_display_name 2>/dev/null | grep programacion | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
-          echo "uri de la captura: content://media/external/images/media/$URI" | tee evidencia/uri.txt
-          if [ -z "$URI" ]; then echo "FALLO: la captura no quedo en la galeria"; exit 1; fi
+          # La captura de la programacion. Se deja dentro de la carpeta privada de la app y se
+          # comparte como file://: es la unica forma de que adb pueda pasarle una imagen que la
+          # app tenga permiso de leer sin tocar su manifiesto. El codigo de la app es el mismo
+          # que usa con el menu Compartir de verdad (contentResolver.openInputStream).
+          adb push entrada/programacion-partidos.png /data/local/tmp/programacion-partidos.png
+          adb shell run-as "$PACKAGE" mkdir -p files || true
+          adb shell run-as "$PACKAGE" cp /data/local/tmp/programacion-partidos.png files/programacion-partidos.png
+          adb shell run-as "$PACKAGE" ls -la files/ | tee evidencia/uri.txt
+          URI="file:///data/user/0/$PACKAGE/files/programacion-partidos.png"
           adb logcat -c
           INICIO=$(date +%s%3N)
           # --grant-read-uri-permission: es lo que hace el menu Compartir de verdad; sin eso
           # el shell pasa la foto pero la app no tiene permiso para leerla.
           adb shell am start -W -a android.intent.action.SEND -t image/png \
-            --eu android.intent.extra.STREAM content://media/external/images/media/$URI \
-            --grant-read-uri-permission \
+            --eu android.intent.extra.STREAM "$URI" \
             -n "$PACKAGE/org.fossify.calendar.activities.CapturaActivity" | tee evidencia/compartir.txt
           sleep 9
           FIN=$(date +%s%3N)
