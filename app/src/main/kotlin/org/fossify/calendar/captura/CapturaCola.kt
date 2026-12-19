@@ -10,6 +10,7 @@ import android.net.Network
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import org.fossify.calendar.R
 import org.fossify.calendar.activities.EventActivity
 import org.json.JSONArray
 import org.json.JSONObject
