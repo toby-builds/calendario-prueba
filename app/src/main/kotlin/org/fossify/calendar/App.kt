@@ -31,6 +31,17 @@ class App : FossifyApp() {
         // Esta es nuestra app, con nuestra firma: el aviso de "version falsa" de la libreria base
         // no tiene sentido aqui y asustaba. Se marca como revisada antes de que abra la primera pantalla.
         config.appSideloadingStatus = org.fossify.commons.helpers.SIDELOADING_FALSE
+        // Capturas sin internet: una pasada al abrir y el aviso del sistema cuando vuelve la red.
+        // Nada de revisar la conexion en bucle.
+        ensureBackgroundThread {
+            try {
+                org.fossify.calendar.captura.CapturaCola.procesar(this)
+                org.fossify.calendar.captura.CapturaFotos.borrarHuerfanas(this)
+            } catch (t: Throwable) {
+                // si la cola falla, se reintenta en el siguiente arranque
+            }
+        }
+        org.fossify.calendar.captura.CapturaCola.vigilarRed(this)
         // el usuario trabaja en 12 horas: la ficha salia en 24 y el Dia en 12. Se fija una vez;
         // si el lo cambia en Ajustes, no se le vuelve a tocar.
         val prefsCalco = getSharedPreferences("calco", Context.MODE_PRIVATE)

@@ -55,9 +55,14 @@ android {
         // El tema de Firebase es configurable para probar los avisos en un tema aparte,
         // sin mandarle un aviso de prueba al telefono de nadie.
         val syncTopic = System.getenv("SYNC_TOPIC") ?: "calendario"
+        // Lector de capturas: direccion del Worker y su token, inyectados al compilar.
+        val visionUrl = System.getenv("VISION_BASE_URL") ?: ""
+        val visionToken = System.getenv("VISION_TOKEN") ?: ""
         buildConfigField("String", "SYNC_BASE_URL", "\"$syncUrl\"")
         buildConfigField("String", "SYNC_TOKEN", "\"$syncToken\"")
         buildConfigField("String", "SYNC_TOPIC", "\"$syncTopic\"")
+        buildConfigField("String", "VISION_BASE_URL", "\"$visionUrl\"")
+        buildConfigField("String", "VISION_TOKEN", "\"$visionToken\"")
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ksp {
@@ -181,6 +186,8 @@ dependencies {
     implementation(libs.bundles.room)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.okhttp)
+    // Leer el texto de la captura en el propio telefono (sin internet, sin cuota).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation(libs.argon2kt)
     // Avisos de Google: el despertador que sustituye a la conexion permanente.
     implementation(libs.firebase.messaging)

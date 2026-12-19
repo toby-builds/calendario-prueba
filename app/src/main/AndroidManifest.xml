@@ -73,6 +73,20 @@
             android:launchMode="singleTask"
             android:theme="@style/SplashTheme" />
 
+        <!-- Compartir una captura con el Calendario: abre el evento ya lleno. -->
+        <activity
+            android:name=".activities.CapturaActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".activities.RecordatoriosActivity"
             android:exported="false"

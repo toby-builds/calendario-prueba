@@ -14,6 +14,7 @@ import android.provider.ContactsContract.CommonDataKinds
 import android.provider.ContactsContract.CommonDataKinds.StructuredName
 import android.provider.ContactsContract.Data
 import android.text.TextUtils
+import android.util.Log
 import android.text.method.LinkMovementMethod
 import android.view.View
 import android.view.WindowManager
@@ -29,6 +30,11 @@ import com.google.android.material.timepicker.TimeFormat
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.fossify.calendar.R
+import org.fossify.calendar.captura.CapturaCola
+import org.fossify.calendar.captura.CapturaFechas
+import org.fossify.calendar.captura.CapturaFotos
+import org.fossify.calendar.captura.CapturaPuente
+import org.fossify.calendar.captura.EventoCaptura
 import org.fossify.calendar.adapters.AutoCompleteTextViewAdapter
 import org.fossify.calendar.databinding.ActivityEventBinding
 import org.fossify.calendar.databinding.ItemAttendeeBinding
@@ -212,6 +218,14 @@ class EventActivity : SimpleActivity() {
     private lateinit var mEventEndDateTime: DateTime
     private lateinit var mEvent: Event
 
+    // Captura compartida: la foto que la origino y los eventos que devolvio la lectura.
+    private var mCapturaFoto: java.io.File? = null
+    private var mCapturaEventos: List<EventoCaptura> = emptyList()
+    private var mCapturaIndice = 0
+    private var mCapturaMsInicio = 0L
+    private var mCapturaLeyendo = false
+    private var mCapturaOyente: ((CapturaPuente.Resultado) -> Unit)? = null
+
     private val binding by viewBinding(ActivityEventBinding::inflate)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -244,6 +258,11 @@ class EventActivity : SimpleActivity() {
         mWasContactsPermissionChecked = hasPermission(PERMISSION_READ_CONTACTS)
 
         val eventId = intent.getLongExtra(EVENT_ID, 0L)
+        mCapturaFoto = intent.getStringExtra("captura_foto")?.let { java.io.File(it) }?.takeIf { it.exists() }
+        mCapturaEventos = CapturaFotos.deJson(intent.getStringExtra("captura_eventos"))
+        mCapturaIndice = intent.getIntExtra("captura_indice", 0).coerceAtLeast(0)
+        mCapturaMsInicio = intent.getLongExtra("captura_ms_inicio", 0L)
+        mCapturaLeyendo = intent.getBooleanExtra("captura_leyendo", false)
         ensureBackgroundThread {
             val locations = eventsDB.getAllLocations()
 
@@ -276,6 +295,11 @@ class EventActivity : SimpleActivity() {
         setupTopAppBar()
         // La ilustracion se decide despues de onResume: se vuelve a ajustar aqui por si acaso.
         binding.root.post { ajustarBarraFlotante() }
+    }
+
+    override fun onDestroy() {
+        mCapturaOyente?.let { CapturaPuente.quitar(it) }
+        super.onDestroy()
     }
 
     /**
@@ -498,6 +522,7 @@ class EventActivity : SimpleActivity() {
             mEventOccurrenceTS = intent.getLongExtra(EVENT_OCCURRENCE_TS, 0L)
             if (savedInstanceState == null) {
                 setupEditEvent()
+                if (mCapturaEventos.isNotEmpty()) aplicarEventoCaptura(mCapturaIndice)
             }
 
             if (intent.getBooleanExtra(IS_DUPLICATE_INTENT, false)) {
@@ -533,6 +558,7 @@ class EventActivity : SimpleActivity() {
 
             if (savedInstanceState == null) {
                 setupNewEvent()
+                prepararCaptura()
             }
         }
 
@@ -747,6 +773,82 @@ class EventActivity : SimpleActivity() {
             first.email != second.email ||
                     first.status != second.status ||
                     first.relationship != second.relationship
+        }
+    }
+
+    /**
+     * La captura compartida: la foto se ve arriba y los campos se llenan en cuanto llega la
+     * lectura. La pantalla no espera a nadie: si la lectura tarda, el formulario ya esta abierto.
+     */
+    private fun prepararCaptura() {
+        if (mCapturaFoto != null) mostrarFotoCaptura()
+        if (mCapturaEventos.isNotEmpty()) {
+            aplicarEventoCaptura(mCapturaIndice)
+            return
+        }
+        if (!mCapturaLeyendo) return
+        val oyente: (CapturaPuente.Resultado) -> Unit = { resultado ->
+            if (resultado.eventos.isNotEmpty()) {
+                mCapturaEventos = resultado.eventos
+                mCapturaIndice = 0
+                aplicarEventoCaptura(0)
+                val ms = if (mCapturaMsInicio > 0) System.currentTimeMillis() - mCapturaMsInicio else resultado.ms
+                Log.i("CapturaCalendario", "campos llenos ts=" + System.currentTimeMillis() + " total=" + ms + " ms camino=" + resultado.camino)
+                val segundos = String.format(java.util.Locale.getDefault(), "%.1f", ms / 1000f)
+                toast("Captura leida en " + segundos + " s")
+                if (resultado.eventos.size > 1) {
+                    toast("La captura trae " + resultado.eventos.size + " eventos")
+                }
+            } else {
+                val motivo = when (resultado.error) {
+                    "sin_conexion" -> "Sin internet: guarda el evento a mano y la lectura queda en cola"
+                    "sin_servidor" -> "Esta compilacion no lleva el servidor de lectura"
+                    else -> "No pude leer la captura: llena el evento a mano"
+                }
+                toast(motivo)
+            }
+        }
+        mCapturaOyente = oyente
+        CapturaPuente.registrar(oyente)
+    }
+
+    private fun mostrarFotoCaptura() {
+        val foto = mCapturaFoto ?: return
+        val mapa = CapturaFotos.bitmap(foto) ?: return
+        binding.cuadroImagen.setImageBitmap(mapa)
+        binding.cuadroImagen.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+        binding.cuadroIlustracion.visibility = View.VISIBLE
+        ajustarBarraFlotante()
+    }
+
+    private fun aplicarEventoCaptura(indice: Int) {
+        val evento = mCapturaEventos.getOrNull(indice) ?: return
+        binding.eventTitle.setText(evento.titulo)
+        binding.eventLocation.setText(evento.lugar)
+        val inicio = CapturaFechas.millis(evento.fecha, evento.horaInicio)
+        if (inicio != null) {
+            mEventStartDateTime = Formatter.getDateTimeFromTS(inicio / 1000L)
+            val fin = CapturaFechas.fin(inicio, evento.horaFin, evento.fecha)
+            mEventEndDateTime = Formatter.getDateTimeFromTS(fin / 1000L)
+        }
+        if (evento.todoElDia && !binding.eventAllDay.isChecked) {
+            binding.eventAllDay.isChecked = true
+        }
+        updateTexts()
+    }
+
+    /** Si la captura traia varios partidos, despues de guardar uno se abre el siguiente. */
+    private fun abrirSiguienteCaptura() {
+        val siguiente = mCapturaIndice + 1
+        if (siguiente >= mCapturaEventos.size) return
+        runOnUiThread {
+            toast("Quedan " + (mCapturaEventos.size - siguiente) + " eventos en la captura")
+            startActivity(Intent(this, EventActivity::class.java).apply {
+                action = Intent.ACTION_INSERT
+                putExtra("captura_foto", mCapturaFoto?.absolutePath)
+                putExtra("captura_eventos", CapturaFotos.aJson(mCapturaEventos))
+                putExtra("captura_indice", siguiente)
+            })
         }
     }
 
@@ -2008,6 +2110,10 @@ class EventActivity : SimpleActivity() {
         if (mEvent.id == null) {
             eventsHelper.insertEvent(mEvent, addToCalDAV = true, showToasts = true) {
                 hideKeyboard()
+                // La captura queda pegada al evento que salio de ella.
+                CapturaFotos.asociar(applicationContext, mEvent.id, mCapturaFoto)
+                CapturaCola.asociarEvento(applicationContext, mCapturaFoto?.absolutePath, mEvent.id)
+                abrirSiguienteCaptura()
 
                 if (DateTime.now().isAfter(mEventStartDateTime.millis)) {
                     if (
