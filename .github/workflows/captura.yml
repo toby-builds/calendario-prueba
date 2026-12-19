@@ -123,8 +123,11 @@ jobs:
           if [ -z "$URI" ]; then echo "FALLO: la captura no quedo en la galeria"; exit 1; fi
           adb logcat -c
           INICIO=$(date +%s%3N)
+          # --grant-read-uri-permission: es lo que hace el menu Compartir de verdad; sin eso
+          # el shell pasa la foto pero la app no tiene permiso para leerla.
           adb shell am start -W -a android.intent.action.SEND -t image/png \
             --eu android.intent.extra.STREAM content://media/external/images/media/$URI \
+            --grant-read-uri-permission \
             -n "$PACKAGE/org.fossify.calendar.activities.CapturaActivity" | tee evidencia/compartir.txt
           sleep 9
           FIN=$(date +%s%3N)
