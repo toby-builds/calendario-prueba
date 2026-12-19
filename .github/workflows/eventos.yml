@@ -1,0 +1,34 @@
+name: Eventos
+# Solo lee los eventos que ya estan en el servidor y los deja como evidencia. No compila nada.
+on:
+  push:
+    branches: [eventos]
+  workflow_dispatch:
+
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar los eventos del servidor
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          mkdir -p evidencia-oficial
+          curl -sS -H "Authorization: Bearer $SYNC_TOKEN" \
+            "https://calendario-api.cesarronier.workers.dev/api/events?since=0" \
+            -o evidencia-oficial/eventos.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('evidencia-oficial/eventos.json'))
+          ev=d.get('events', d if isinstance(d,list) else [])
+          print('eventos:', len(ev))
+          print('llaves:', list(ev[0].keys()) if ev else 'vacio')
+          PY
+      - name: Dejarlos en la rama
+        run: |
+          git config user.name "captura"
+          git config user.email "captura@local"
+          git add evidencia-oficial/eventos.json
+          git commit -m "evidencia: eventos del servidor" || true
+          git push origin HEAD:eventos || true
