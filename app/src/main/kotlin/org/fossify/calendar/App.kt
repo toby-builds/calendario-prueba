@@ -35,6 +35,7 @@ class App : FossifyApp() {
         // Nada de revisar la conexion en bucle.
         ensureBackgroundThread {
             try {
+                org.fossify.calendar.captura.CapturaLector.calentar()
                 org.fossify.calendar.captura.CapturaCola.procesar(this)
                 org.fossify.calendar.captura.CapturaFotos.borrarHuerfanas(this)
             } catch (t: Throwable) {

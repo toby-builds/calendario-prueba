@@ -47,6 +47,29 @@ object CapturaLector {
     // Basta con la direccion: el token es opcional (si el Worker no lo pide, va vacio).
     fun configurado(): Boolean = BuildConfig.VISION_BASE_URL.isNotBlank()
 
+    /**
+     * Carga el modelo de texto antes de que haga falta. En un telefono normal el primer OCR
+     * tarda un par de segundos en cargar el modelo; eso no puede caerle encima al que acaba de
+     * darle Compartir. Se hace una sola vez, al abrir la app, con una imagen diminuta.
+     */
+    fun calentar() {
+        try {
+            val lienzo = Bitmap.createBitmap(120, 40, Bitmap.Config.ARGB_8888)
+            val lapiz = android.graphics.Canvas(lienzo)
+            lapiz.drawColor(android.graphics.Color.WHITE)
+            val pincel = android.graphics.Paint().apply {
+                color = android.graphics.Color.BLACK
+                textSize = 18f
+            }
+            lapiz.drawText("12:30", 4f, 26f, pincel)
+            textoDeImagen(lienzo)
+            lienzo.recycle()
+            Log.i(ETIQUETA, "modelo de texto cargado")
+        } catch (t: Throwable) {
+            Log.i(ETIQUETA, "no se pudo calentar el modelo de texto: ${t.message}")
+        }
+    }
+
     /** Saca el texto de la imagen en el propio telefono. Vacio si no hay nada legible. */
     fun textoDeImagen(bitmap: Bitmap): String {
         val inicio = System.currentTimeMillis()
