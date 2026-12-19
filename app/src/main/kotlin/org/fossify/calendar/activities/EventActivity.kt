@@ -783,6 +783,7 @@ class EventActivity : SimpleActivity() {
     private fun prepararCaptura() {
         if (mCapturaFoto != null) mostrarFotoCaptura()
         if (mCapturaEventos.isNotEmpty()) {
+            ordenarCaptura()
             aplicarEventoCaptura(mCapturaIndice)
             return
         }
@@ -790,6 +791,7 @@ class EventActivity : SimpleActivity() {
         val oyente: (CapturaPuente.Resultado) -> Unit = { resultado ->
             if (resultado.eventos.isNotEmpty()) {
                 mCapturaEventos = resultado.eventos
+                ordenarCaptura()
                 mCapturaIndice = 0
                 aplicarEventoCaptura(0)
                 val ms = if (mCapturaMsInicio > 0) System.currentTimeMillis() - mCapturaMsInicio else resultado.ms
@@ -810,6 +812,17 @@ class EventActivity : SimpleActivity() {
         }
         mCapturaOyente = oyente
         CapturaPuente.registrar(oyente)
+    }
+
+    /**
+     * El primero de la lista tiene que ser el primero de la captura. Si el modelo los devolvio
+     * en otro orden, se ordenan por fecha y hora: en una programacion eso es el orden de arriba
+     * abajo, y el primero es el partido que viene.
+     */
+    private fun ordenarCaptura() {
+        mCapturaEventos = mCapturaEventos.sortedWith(
+            compareBy({ it.fecha }, { it.horaInicio })
+        )
     }
 
     private fun mostrarFotoCaptura() {
