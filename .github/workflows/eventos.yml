@@ -22,13 +22,15 @@ jobs:
           import json
           d=json.load(open('evidencia-oficial/eventos.json'))
           ev=d.get('events', d if isinstance(d,list) else [])
-          print('eventos:', len(ev))
-          print('llaves:', list(ev[0].keys()) if ev else 'vacio')
+          open('evidencia-oficial/eventos-resumen.txt','w').write(
+              'bytes=%d\neventos=%d\nllaves=%s\n' % (
+                  len(open('evidencia-oficial/eventos.json','rb').read()), len(ev),
+                  list(ev[0].keys()) if ev else 'vacio'))
           PY
       - name: Dejarlos en la rama
         run: |
           git config user.name "captura"
           git config user.email "captura@local"
-          git add evidencia-oficial/eventos.json
+          git add -f evidencia-oficial/eventos.json evidencia-oficial/eventos-resumen.txt
           git commit -m "evidencia: eventos del servidor" || true
           git push origin HEAD:eventos || true
