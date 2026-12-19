@@ -1001,8 +1001,13 @@ class EventActivity : SimpleActivity() {
             return
         }
 
-        binding.horaDescripcion.beVisibleIf(agrupada.hora.isNotEmpty())
-        binding.horaDescripcion.text = agrupada.hora
+        // La hora de la cabecera es la del evento de verdad, la que ya esta guardada. El renglon
+        // con horas que traiga la descripcion queda como dato extra (sirve para la segunda zona
+        // horaria), nunca como la unica fuente: antes, si la descripcion no lo traia, no se veia
+        // ninguna hora aunque el evento la tuviera.
+        val horaReal = horaRealDelEvento()
+        binding.horaDescripcion.beVisibleIf(horaReal.isNotEmpty())
+        binding.horaDescripcion.text = horaReal
         binding.grupoDescripcion.beVisibleIf(agrupada.grupo.isNotEmpty())
         binding.grupoDescripcion.text = agrupada.grupo
         binding.partidoDescripcion.beVisibleIf(agrupada.tienePartido)
@@ -1021,8 +1026,14 @@ class EventActivity : SimpleActivity() {
                 binding.escudoB.setImageResource(escudoB)
             }
         }
-        binding.detalleDescripcion.beVisibleIf(agrupada.detalle.isNotEmpty())
-        binding.detalleDescripcion.text = agrupada.detalle.joinToString("\n")
+        val extraHora = if (agrupada.hora.isNotEmpty() && !agrupada.hora.contains(horaReal)) {
+            listOf(agrupada.hora)
+        } else {
+            emptyList()
+        }
+        val detalle = extraHora + agrupada.detalle
+        binding.detalleDescripcion.beVisibleIf(detalle.isNotEmpty())
+        binding.detalleDescripcion.text = detalle.joinToString("\n")
 
         bloque.visibility = View.VISIBLE
         binding.textoDescripcion.visibility = View.GONE
@@ -1048,6 +1059,18 @@ class EventActivity : SimpleActivity() {
                 pintarDescripcion(binding.eventDescription.text.toString(), mEvent.location)
             }
         }
+    }
+
+    /**
+     * La hora que se pinta en la ficha: la del evento guardado, no la del texto.
+     * Si es de todo el dia lo dice, en la misma linea.
+     */
+    private fun horaRealDelEvento(): String {
+        if (mEvent.getIsAllDay()) return getString(org.fossify.commons.R.string.all_day)
+        if (!::mEventStartDateTime.isInitialized) return ""
+        val inicio = Formatter.getTime(this, mEventStartDateTime)
+        val fin = Formatter.getTime(this, mEventEndDateTime)
+        return "$inicio – $fin"
     }
 
     /** Franja de arriba del detalle: los dos emojis de la categoria y su nombre, en su color. */
