@@ -4,6 +4,8 @@ name: Oficial
 # Mismo paquete que la app que Toby usa (com.calendario.propio.clon.debug) y firmado con la
 # llave fija del proyecto, que vive en los secretos del repositorio, nunca en el codigo.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
