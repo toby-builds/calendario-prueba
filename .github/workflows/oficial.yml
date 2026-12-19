@@ -160,13 +160,28 @@ jobs:
           adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 14
-          adb exec-out screencap -p > evidencia/4-lista.png
-          python3 ci/tocar.py "Colombia" || true
-          sleep 8
-          adb exec-out screencap -p > evidencia/5-ficha.png
-          adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
-          adb exec-out cat /sdcard/ui5.xml > evidencia/ui-ficha.xml || true
-          grep -o "7:00[^\"]*" evidencia/ui-ficha.xml | head -3 | tee evidencia/hora-ficha.txt || true
+          adb exec-out screencap -p > evidencia/4-arranque.png
+          # El calendario pide su contrasena al abrir: aqui no la sabemos, se entra con "Ahora no".
+          python3 ci/tocar.py "Ahora no" || true
+          sleep 6
+          adb exec-out screencap -p > evidencia/5-lista.png
+          # La ficha del partido (evento 2) y la del festivo de todo el dia (evento 1).
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id 2 || true
+          sleep 9
+          adb exec-out screencap -p > evidencia/6-ficha-partido.png
+          adb shell uiautomator dump /sdcard/ui6.xml >/dev/null 2>&1 || true
+          adb exec-out cat /sdcard/ui6.xml > evidencia/ui-ficha-partido.xml || true
+          adb shell am force-stop "$PACKAGE"
+          sleep 3
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.EventActivity" --el event_id 1 || true
+          sleep 9
+          adb exec-out screencap -p > evidencia/7-ficha-festivo.png
+          adb shell uiautomator dump /sdcard/ui7.xml >/dev/null 2>&1 || true
+          adb exec-out cat /sdcard/ui7.xml > evidencia/ui-ficha-festivo.xml || true
+          for f in evidencia/ui-ficha-partido.xml evidencia/ui-ficha-festivo.xml; do
+            echo "== $f"
+            grep -o 'text="[^"]*"' "$f" | sed 's/text="//; s/"$//' | grep -v '^$' | head -25
+          done | tee evidencia/hora-ficha.txt || true
           echo 'Listo'
           CI_CHECK
 
