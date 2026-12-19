@@ -103,9 +103,15 @@ jobs:
             adb shell pm grant "$PACKAGE" "$permiso" || true
           done
           adb shell cmd appops set "$PACKAGE" RUN_IN_BACKGROUND allow || true
+          # Que no salga el aviso de "dejar correr en segundo plano": se tapa solo la pantalla.
+          adb shell dumpsys deviceidle whitelist +"$PACKAGE" || true
           # Una pasada para que la app cree su base y sus calendarios.
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 12
+          # Cerrar cualquier aviso del sistema que haya quedado encima (bateria, permisos).
+          adb shell input keyevent 4 || true
+          sleep 1
+          adb shell input keyevent 4 || true
           adb shell am force-stop "$PACKAGE"
           sleep 2
           # La captura de la programacion, como si viniera de la galeria.
@@ -126,6 +132,8 @@ jobs:
           adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
           adb exec-out cat /sdcard/ui.xml > evidencia/ui-confirmacion.xml || true
           adb logcat -d -s CapturaCalendario:* > evidencia/log-captura.txt || true
+          adb logcat -d -b crash > evidencia/crash.txt || true
+          adb logcat -d | grep -iE "AndroidRuntime|fossify.calendar|com.calendario" | tail -60 > evidencia/log-app.txt || true
           echo "compartir->captura: $((FIN - INICIO)) ms" | tee evidencia/tiempos.txt
           grep -o "captura recibida ts=[0-9]*" evidencia/log-captura.txt | head -1 | tee -a evidencia/tiempos.txt || true
           grep -o "campos llenos ts=[0-9]* total=[0-9]* ms camino=[a-z_]*" evidencia/log-captura.txt | head -1 | tee -a evidencia/tiempos.txt || true

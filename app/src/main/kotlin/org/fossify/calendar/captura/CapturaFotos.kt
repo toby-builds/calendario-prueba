@@ -27,7 +27,10 @@ object CapturaFotos {
     /** Decodifica el URI compartido y guarda una copia comprimida. Null si no se pudo leer. */
     fun guardar(context: Context, uri: Uri): File? = try {
         val crudo = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-            ?: return null
+            ?: run {
+                android.util.Log.i("CapturaCalendario", "no pude abrir la imagen compartida: $uri")
+                return null
+            }
         val reducido = escalar(crudo, 1600)
         val destino = File(carpeta(context), "captura-" + System.currentTimeMillis() + ".jpg")
         FileOutputStream(destino).use { salida ->
@@ -36,6 +39,7 @@ object CapturaFotos {
         if (reducido !== crudo) crudo.recycle()
         destino
     } catch (t: Throwable) {
+        android.util.Log.i("CapturaCalendario", "fallo leyendo la imagen: ${t.message}")
         null
     }
 
