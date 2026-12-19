@@ -37,12 +37,14 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
+      # Sin -PCLON: el plugin de Google Services solo conoce los paquetes del clon viejo y
+      # tumbaria la compilacion por el paquete nuevo. Los avisos no hacen falta aqui.
       - name: Compilar la copia de prueba con el lector de capturas
         env:
           VISION_BASE_URL: https://calendario-vision.avisos-prueba-zs2gdg.workers.dev
           VISION_TOKEN: ""
         run: |
-          gradle assembleFossDebug --no-daemon -PCLON=1 -PPRUEBA_CAPTURA=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+          gradle assembleFossDebug --no-daemon -PPRUEBA_CAPTURA=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: Comprobar dentro del APK
         run: |
