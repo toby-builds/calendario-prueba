@@ -114,6 +114,12 @@ jobs:
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-mes.xml || true
           adb exec-out screencap -p > evidencia/s4-mes.png
+          # Un dia con partido (6 de diciembre): la vista del dia tiene que listarlo.
+          adb shell input tap 835 365 || true
+          sleep 8
+          adb exec-out screencap -p > evidencia/s5-dia.png
+          adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
           sleep 6
           adb exec-out screencap -p > evidencia/s3-lista.png
