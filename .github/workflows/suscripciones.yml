@@ -1,7 +1,8 @@
 name: Suscripciones
 
-# Prueba de la 1.6.86 en el emulador: migracion de la base y capturas pantalla por pantalla.
-# Usa los APK ya publicados, para probar exactamente los bytes que se entregan.
+# Prueba de las suscripciones a calendarios de fuera: compila, instala en el emulador CON red,
+# agrega una suscripcion real (el calendario del Real Madrid) y deja capturas de la pantalla,
+# de la lista y de los eventos ya metidos en el calendario.
 on:
   workflow_dispatch:
 
@@ -14,14 +15,29 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Bajar los APK publicados
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Android SDK
         run: |
-          mkdir -p evidencia
-          curl -sSL --max-time 300 -o /tmp/calendario-1.6.85.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.85.apk
-          curl -sSL --max-time 300 -o /tmp/calendario-1.6.86.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.86.apk
-          curl -sSL --max-time 300 -o /tmp/calendario-1.6.87.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.87.apk
-          ls -l /tmp/calendario-*.apk | tee evidencia/apks.txt
-          sha256sum /tmp/calendario-*.apk | tee -a evidencia/apks.txt
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Compilar contra el servidor de mentira, en el tema de prueba
+        env:
+          SYNC_BASE_URL: http://10.0.2.2:8787
+          SYNC_TOKEN: prueba
+          SYNC_TOPIC: calendario-prueba
+        run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
 
       - name: KVM
         run: |
@@ -30,30 +46,126 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           if test -c /dev/kvm; then sudo chmod 666 /dev/kvm; fi
 
-      - name: Preparar
+      - name: Preparar la prueba
         run: |
+          mkdir -p evidencia apk
+          cp app/build/outputs/apk/foss/debug/*.apk apk/
           cat > prueba.sh <<'CI_CHECK'
-          set -uo pipefail
+          set -euo pipefail
+          set -x
           PACKAGE=com.calendario.propio.clon.debug
           mkdir -p evidencia
-          curl -sL --max-time 30 https://pub.fotmob.com/prod/pub/api/v2/calendar/team/8633.ics -o /tmp/real-madrid.ics || true
-          ls -l /tmp/real-madrid.ics | tee evidencia/feed.txt || true
-          (cd /tmp && nohup python3 -m http.server 8787 >/tmp/http.log 2>&1 &)
-          sleep 2
+          # El .ics de verdad, bajado aqui, para saber que la direccion responde.
+          curl -sL --max-time 30 https://ics.fixtur.es/v2/real-madrid.ics -o /tmp/real-madrid.ics || true
+          ls -l /tmp/real-madrid.ics | tee evidencia/feed-real.txt || true
           adb wait-for-device
+          adb install apk/*.apk
           adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true
+          adb shell cmd locale set-app-locales "$PACKAGE" --locales es-ES || true
+          for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDAR \
+                        android.permission.POST_NOTIFICATIONS android.permission.READ_CONTACTS; do
+            adb shell pm grant "$PACKAGE" "$permiso" || true
+          done
+          # Aqui la red va ENCENDIDA a proposito: la suscripcion se baja de internet de verdad.
           adb shell svc wifi enable || true
+          adb shell svc data enable || true
           adb shell settings put global airplane_mode_on 0 || true
           sleep 3
-          timeout 900 python3 ci/captura_187.py
-          CODIGO=$?
-          adb logcat -d -b crash > evidencia/crash-final.txt || true
-          echo "codigo: $CODIGO" | tee -a evidencia/resumen.txt
-          exit $CODIGO
+          adb shell "ping -c 1 -W 4 8.8.8.8" 2>&1 | tee evidencia/red.txt || true
+          adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee -a evidencia/red.txt || true
+          adb shell dumpsys connectivity 2>/dev/null | grep -m3 -i "NetworkAgentInfo\|Active default" | tee -a evidencia/red.txt || true
+
+          # En la compilacion de prueba la pantalla si esta exportada (src/debug), asi que
+          # se abre directo, sin depender de menus ni del aviso de version falsa.
+          # 1) Abrir una vez para que se cree la base y las preferencias, y poner la contrasena
+          #    del calendario (sin ella el dialogo de creacion tapa la vista del mes).
+          timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 12
+          adb shell am force-stop "$PACKAGE"
+          sleep 2
+
+          # 2) Sacar base y preferencias, sembrar la suscripcion y devolverlas.
+          adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs3.xml || true
+          cp /tmp/Prefs3.xml evidencia/Prefs.xml || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
+          adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs.xml || true
+          ls -l /tmp/events.db /tmp/Prefs.xml | tee evidencia/archivos.txt || true
+          python3 ci/sembrar_suscripcion.py /tmp/events.db /tmp/Prefs.xml | tee -a evidencia/archivos.txt
+          adb push /tmp/events.db /data/local/tmp/events.db >/dev/null
+          adb push /tmp/Prefs.xml /data/local/tmp/Prefs.xml >/dev/null
+          adb shell run-as "$PACKAGE" rm -f databases/events.db-wal databases/events.db-shm
+          adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
+          adb shell run-as "$PACKAGE" cp /data/local/tmp/Prefs.xml shared_prefs/Prefs.xml
+
+          # 3) Abrir la app: al arrancar baja la suscripcion y mete los eventos.
+          timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 20
+          # La app pide crear la contrasena del calendario al abrir: sin eso el dialogo tapa el mes.
+          python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
+          sleep 4
+          # Despues de crear la contrasena sale el codigo de recuperacion: se cierra.
+          python3 ci/tocar_exacto.py "Entendido" || python3 ci/tocar.py "Entendido" || true
+          sleep 6
+          # Volver a abrir para que la vista se redibuje con la base ya sembrada.
+          adb shell am force-stop "$PACKAGE"
+          sleep 2
+          timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 12
+          adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui4.xml > evidencia/ui4-mes.xml || true
+          adb exec-out screencap -p > evidencia/s4-mes.png
+          # Un dia con partido. Se pone el reloj del emulador en el 2 de diciembre a media
+          # manana: la vista de dia abre en "hoy" y el partido de las 14:00 queda a la vista.
+          adb root >/dev/null 2>&1 || true
+          sleep 2
+          adb shell settings put global auto_time 0 || true
+          adb shell date 120216302026.00 || true
+          adb shell date | tee evidencia/diag_reloj.txt || true
+          adb shell am force-stop "$PACKAGE" || true
+          sleep 2
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 9
+          adb shell input swipe 400 1300 400 800 700 || true
+          sleep 4
+          adb exec-out screencap -p > evidencia/s5-dia.png
+          adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
+          adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
+          sleep 6
+          adb exec-out screencap -p > evidencia/s3-lista.png
+
+          # Los eventos tienen que estar ya en el calendario, junto a los suyos.
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" 2>&1 | tee evidencia/arranque2.txt || true
+          sleep 10
+          adb exec-out screencap -p > evidencia/s4-mes.png
+
+          # Lo que quedo guardado, para comprobarlo sin creerle a la pantalla.
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
+          python3 - <<'PY' | tee evidencia/base.txt || true
+          import sqlite3
+          c = sqlite3.connect('/tmp/events.db')
+          try:
+              print('calendarios:', list(c.execute('select id,title,color from event_types')))
+              print('eventos de fuera:', c.execute("select count(*) from events where source='suscripcion'").fetchone())
+              for fila in c.execute("select datetime(start_ts,'unixepoch','-4 hours'), title, location from events where source='suscripcion' order by start_ts limit 5"):
+                  print('  ', fila)
+              print('subidos al servidor (no debe haber):', c.execute("select count(*) from events where source='suscripcion' and (dirty=1 or server_id!='')").fetchone())
+              print('eventos por calendario:', list(c.execute('select event_type, count(*) from events group by 1')))
+              print('fila cruda:', c.execute("select id,event_type,start_ts,end_ts,repeat_interval,flags,source,dirty,server_id from events where source='suscripcion' limit 1").fetchone())
+          except Exception as e:
+              print('no se pudo leer la base:', e)
+          PY
+          adb logcat -d -b crash > evidencia/crash.txt || true
+          adb logcat -d 2>/dev/null | grep -i -E "suscrip|calendario.propio" | tail -40 > evidencia/log.txt || true
+          echo 'Capturas listas'
           CI_CHECK
 
-      - name: Emulador
+      - name: Capturar
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 34
@@ -62,14 +174,14 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -accel auto
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -accel auto -writable-system
           script: bash prueba.sh
           profile: pixel_6
 
-      - name: Guardar
+      - name: Guardar capturas
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidencia-187
-          path: evidencia/
+          name: evidencia-suscripciones
+          path: evidencia/*
           if-no-files-found: warn
