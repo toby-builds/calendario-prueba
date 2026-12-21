@@ -71,7 +71,7 @@ jobs:
           grep -q "android.intent.action.SEND" /tmp/m.txt || { echo "FALLO: no aparece en Compartir"; exit 1; }
           rm -rf /tmp/apk && mkdir /tmp/apk && unzip -o -q "$APK" -d /tmp/apk
           grep -qa "CapturaActivity" /tmp/apk/classes*.dex || { echo "FALLO: sin la puerta de capturas"; exit 1; }
-          grep -qa "calendario-vision" /tmp/apk/classes*.dex || { echo "FALLO: sin lector de capturas"; exit 1; }
+          grep -qa "calendario-lector" /tmp/apk/classes*.dex || { echo "FALLO: sin lector de capturas"; exit 1; }
           grep -qa "calendario-api.cesarronier" /tmp/apk/classes*.dex || { echo "FALLO: sin la direccion del servidor"; exit 1; }
           FIRMA=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | grep -v '\.bat$' | sort | tail -1)
           "$FIRMA" verify --print-certs "$APK" | head -4
