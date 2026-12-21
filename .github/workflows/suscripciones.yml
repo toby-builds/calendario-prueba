@@ -86,6 +86,11 @@ jobs:
           # asi que buscarlo por texto es mala idea). Si ya no esta, el toque cae en el vacio.
           python3 ci/tocar_exacto.py "De acuerdo" || true
           sleep 3
+          # Si el aviso mando al navegador, se vuelve y se abre la pantalla otra vez.
+          adb shell input keyevent 4 || true
+          sleep 2
+          timeout 60 adb shell am start -W -n "$SUSC" 2>&1 | tee -a evidencia/arranque.txt || true
+          sleep 5
           adb exec-out screencap -p > evidencia/s1-vacio.png
 
           python3 ci/tocar_exacto.py "Añadir suscripción" || python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar_xy.py 540 2280
