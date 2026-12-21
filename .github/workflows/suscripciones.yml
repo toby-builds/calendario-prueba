@@ -106,6 +106,13 @@ jobs:
           # Despues de crear la contrasena sale el codigo de recuperacion: se cierra.
           python3 ci/tocar_exacto.py "Entendido" || python3 ci/tocar.py "Entendido" || true
           sleep 6
+          # Volver a abrir para que la vista se redibuje con la base ya sembrada.
+          adb shell am force-stop "$PACKAGE"
+          sleep 2
+          timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 12
+          adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui4.xml > evidencia/ui4-mes.xml || true
           adb exec-out screencap -p > evidencia/s4-mes.png
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
           sleep 6
