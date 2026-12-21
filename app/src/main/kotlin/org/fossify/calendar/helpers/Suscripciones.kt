@@ -25,6 +25,8 @@ data class Suscripcion(
     val ultimaLectura: Long = 0L,
     val ultimoError: String = "",
     val eventos: Int = 0,
+    /** Apagada: se queda guardada pero no se baja ni muestra sus eventos. */
+    val activa: Boolean = true,
 )
 
 /**
@@ -72,6 +74,7 @@ object Suscripciones {
                     ultimaLectura = o.optLong("ultimaLectura"),
                     ultimoError = o.optString("ultimoError"),
                     eventos = o.optInt("eventos"),
+                    activa = o.optBoolean("activa", true),
                 )
             }.filter { it.id > 0 && it.url.isNotBlank() }
         } catch (t: Throwable) {
@@ -91,6 +94,7 @@ object Suscripciones {
                     .put("ultimaLectura", s.ultimaLectura)
                     .put("ultimoError", s.ultimoError)
                     .put("eventos", s.eventos)
+                    .put("activa", s.activa)
             )
         }
         context.config.suscripcionesJson = array.toString()
@@ -136,6 +140,41 @@ object Suscripciones {
         guardar(context, lista)
         asegurarVisible(context, calId)
         return nueva
+    }
+
+    /**
+     * Enciende o apaga una suscripcion sin borrarla. Al apagarla se quitan sus eventos de la
+     * app (para que no ensucien el calendario) pero se queda guardada, con su calendario, y al
+     * encenderla se vuelve a bajar entera.
+     */
+    fun activar(context: Context, id: Long, activa: Boolean) {
+        val lista = todas(context).toMutableList()
+        val posicion = lista.indexOfFirst { it.id == id }
+        if (posicion < 0) {
+            return
+        }
+        val s = lista[posicion]
+        if (s.activa == activa) {
+            return
+        }
+        lista[posicion] = s.copy(
+            activa = activa,
+            ultimaLectura = if (activa) 0L else s.ultimaLectura,
+            ultimoError = "",
+        )
+        guardar(context, lista)
+        if (!activa) {
+            val eventos = context.eventsDB.getEventAndTasksIdsByCalendar(id)
+            if (eventos.isNotEmpty()) {
+                context.eventsDB.deleteEvents(eventos)
+            }
+            try {
+                context.sendBroadcast(Intent(ACTION_EVENTS_CHANGED).setPackage(context.packageName))
+            } catch (t: Throwable) {
+                // sin pantalla abierta no hay a quien avisar
+            }
+            context.updateWidgets()
+        }
     }
 
     fun quitar(context: Context, id: Long) {
@@ -202,6 +241,11 @@ object Suscripciones {
         val nuevaLista = ArrayList<Suscripcion>()
 
         for (s in lista) {
+            if (!s.activa) {
+                // Apagada: ni se baja ni se toca. Sigue guardada por si la vuelve a encender.
+                nuevaLista.add(s)
+                continue
+            }
             if (soloId != null && s.id != soloId) {
                 nuevaLista.add(s)
                 continue
@@ -252,7 +296,10 @@ object Suscripciones {
                 title = e.titulo.ifBlank { "(sin titulo)" },
                 location = e.lugar,
                 description = e.descripcion,
-                reminder1Minutes = REMINDER_OFF,
+                // El aviso que trae el .ics (su VALARM) se agenda tal cual. Si el archivo no
+                // trae ninguno, el evento entra sin aviso: no nos inventamos alarmas.
+                reminder1Minutes = e.minutosAviso,
+                reminder1Type = REMINDER_NOTIFICATION,
                 reminder2Minutes = REMINDER_OFF,
                 reminder3Minutes = REMINDER_OFF,
                 flags = if (e.todoElDia) FLAG_ALL_DAY else 0,

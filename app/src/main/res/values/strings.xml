@@ -361,6 +361,7 @@
     <string name="suscripciones_quitar">Quitar suscripción</string>
     <string name="suscripciones_quitar_confirmar">¿Quitar %s? Sus eventos desaparecen de la app.</string>
     <string name="suscripciones_nunca">sin leer todavía</string>
+    <string name="suscripciones_apagada">Apagada · no se baja ni se muestra</string>
     <string name="suscripciones_estado_ok">%1$d eventos · leído %2$s</string>
     <string name="suscripciones_estado_error">Error: %1$s · %2$s</string>
     <string name="suscripciones_solo_lectura">Calendario de fuera · solo lectura</string>

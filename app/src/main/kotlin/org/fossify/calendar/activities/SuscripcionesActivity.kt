@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -165,6 +166,17 @@ class SuscripcionesActivity : SimpleActivity() {
         }
     }
 
+    /** Enciende o apaga la suscripcion desde el interruptor de su fila. */
+    fun cambiarActiva(suscripcion: Suscripcion, activa: Boolean) {
+        ensureBackgroundThread {
+            Suscripciones.activar(applicationContext, suscripcion.id, activa)
+            runOnUiThread { cargar() }
+            if (activa) {
+                actualizarUna(suscripcion.id)
+            }
+        }
+    }
+
     fun confirmarBorrado(suscripcion: Suscripcion) {
         AlertDialog.Builder(this)
             .setTitle(R.string.suscripciones_quitar)
@@ -184,6 +196,7 @@ class SuscripcionesActivity : SimpleActivity() {
         val nombre: TextView = TextView(vista.context)
         val detalle: TextView = TextView(vista.context)
         val estado: TextView = TextView(vista.context)
+        val interruptor: Switch = Switch(vista.context)
     }
 
     private class Adaptador(private val actividad: SuscripcionesActivity) : RecyclerView.Adapter<Fila>() {
@@ -199,9 +212,20 @@ class SuscripcionesActivity : SimpleActivity() {
             fila.nombre.textSize = 18f
             fila.detalle.textSize = 13f
             fila.estado.textSize = 13f
-            caja.addView(fila.nombre)
-            caja.addView(fila.detalle)
-            caja.addView(fila.estado)
+            // Los textos a la izquierda y el interruptor a la derecha: encender y apagar
+            // sin borrar nada.
+            val textos = LinearLayout(parent.context).apply { orientation = LinearLayout.VERTICAL }
+            textos.addView(fila.nombre)
+            textos.addView(fila.detalle)
+            textos.addView(fila.estado)
+            val renglon = LinearLayout(parent.context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            renglon.addView(textos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            renglon.addView(fila.interruptor, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            caja.addView(renglon)
             return fila
         }
 
@@ -216,12 +240,20 @@ class SuscripcionesActivity : SimpleActivity() {
             } else {
                 actividad.getString(R.string.suscripciones_nunca)
             }
-            holder.estado.text = if (s.ultimoError.isBlank()) {
-                actividad.getString(R.string.suscripciones_estado_ok, s.eventos, cuando)
-            } else {
-                actividad.getString(R.string.suscripciones_estado_error, s.ultimoError, cuando)
+            holder.estado.text = when {
+                !s.activa -> actividad.getString(R.string.suscripciones_apagada)
+                s.ultimoError.isBlank() -> actividad.getString(R.string.suscripciones_estado_ok, s.eventos, cuando)
+                else -> actividad.getString(R.string.suscripciones_estado_error, s.ultimoError, cuando)
             }
             holder.estado.setTextColor(if (s.ultimoError.isBlank()) actividad.getProperTextColor() else 0xFFB03A46.toInt())
+            holder.interruptor.setOnCheckedChangeListener(null)
+            holder.interruptor.isChecked = s.activa
+            holder.interruptor.contentDescription = "interruptor_" + s.id
+            holder.interruptor.setOnCheckedChangeListener { _, marcado ->
+                if (marcado != s.activa) {
+                    actividad.cambiarActiva(s, marcado)
+                }
+            }
             holder.vista.setOnClickListener { actividad.actualizarUna(s.id) }
             holder.vista.setOnLongClickListener {
                 actividad.confirmarBorrado(s)
