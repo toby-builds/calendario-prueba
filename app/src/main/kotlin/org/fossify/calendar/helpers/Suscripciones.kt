@@ -39,6 +39,8 @@ object Suscripciones {
     const val FUENTE = "suscripcion"
     private const val CLAVE = "suscripciones_json"
     const val REFRESCO_MS = 6 * 60 * 60 * 1000L
+    private const val LIMITE_DESCARGA_MS = 25000L
+    private const val TAMANO_MAXIMO = 10 * 1024 * 1024
 
     private val PALETA = intArrayOf(
         0xFF2F6BB8.toInt(),
@@ -166,6 +168,10 @@ object Suscripciones {
         if (limpia.isEmpty()) {
             return null
         }
+        // webcal:// es lo que copian muchos sitios de calendarios: por debajo es https.
+        if (limpia.startsWith("webcal://", ignoreCase = true)) {
+            limpia = "https://" + limpia.substring("webcal://".length)
+        }
         if (!limpia.startsWith("http://") && !limpia.startsWith("https://")) {
             limpia = "https://$limpia"
         }
@@ -268,6 +274,9 @@ object Suscripciones {
     }
 
     private fun descargar(direccion: String): String {
+        // Tope para la descarga entera, no solo para cada lectura: un servidor que va
+        // soltando el archivo a cuentagotas no puede tener esto colgado sin fin.
+        val limite = System.currentTimeMillis() + LIMITE_DESCARGA_MS
         var conexion: HttpURLConnection? = null
         try {
             conexion = (URL(direccion).openConnection() as HttpURLConnection).apply {
@@ -286,12 +295,15 @@ object Suscripciones {
             val buffer = ByteArray(8192)
             var total = 0
             while (true) {
+                if (System.currentTimeMillis() > limite) {
+                    throw IllegalStateException("la descarga tardo demasiado")
+                }
                 val leidos = entrada.read(buffer)
                 if (leidos <= 0) {
                     break
                 }
                 total += leidos
-                if (total > 5 * 1024 * 1024) {
+                if (total > TAMANO_MAXIMO) {
                     throw IllegalStateException("archivo demasiado grande")
                 }
                 salida.write(buffer, 0, leidos)

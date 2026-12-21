@@ -116,14 +116,20 @@ class SuscripcionesActivity : SimpleActivity() {
             .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ ->
                 val nombre = campoNombre.text.toString()
                 val url = campoUrl.text.toString()
-                val nueva = Suscripciones.agregar(this, nombre, url)
-                if (nueva == null) {
-                    toast(R.string.suscripciones_url_mala)
-                    return@setPositiveButton
+                // El alta escribe en la base de datos: fuera del hilo principal, o la app
+                // se cae con "Cannot access database on the main thread".
+                ensureBackgroundThread {
+                    val nueva = Suscripciones.agregar(this, nombre, url)
+                    runOnUiThread {
+                        if (nueva == null) {
+                            toast(R.string.suscripciones_url_mala)
+                            return@runOnUiThread
+                        }
+                        cargar()
+                        org.fossify.calendar.sync.SuscripcionesScheduler.ensurePeriodic(applicationContext)
+                        actualizarUna(nueva.id)
+                    }
                 }
-                cargar()
-                org.fossify.calendar.sync.SuscripcionesScheduler.ensurePeriodic(applicationContext)
-                actualizarUna(nueva.id)
             }
             .setNegativeButton(org.fossify.commons.R.string.cancel, null)
             .show()
@@ -164,8 +170,11 @@ class SuscripcionesActivity : SimpleActivity() {
             .setTitle(R.string.suscripciones_quitar)
             .setMessage(getString(R.string.suscripciones_quitar_confirmar, suscripcion.nombre))
             .setPositiveButton(org.fossify.commons.R.string.yes) { _, _ ->
-                Suscripciones.quitar(applicationContext, suscripcion.id)
-                cargar()
+                // Quitar tambien toca la base: hilo aparte, y se refresca al volver.
+                ensureBackgroundThread {
+                    Suscripciones.quitar(applicationContext, suscripcion.id)
+                    runOnUiThread { cargar() }
+                }
             }
             .setNegativeButton(org.fossify.commons.R.string.no, null)
             .show()

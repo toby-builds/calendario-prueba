@@ -69,6 +69,11 @@ internal object SyncRunner {
             // Copias guardadas con fechas imposibles (unidades viejas): tambien obligan a
             // una bajada completa, sin depender de acordarse de subir el numero de version.
             val hayFechasAbsurdas = ctx.eventsDB.getAllEvents().any { e ->
+                // Lo que viene de un calendario de fuera no cuenta aqui: si un .ics trae una
+                // fecha rara, no puede obligar a bajar todo el calendario propio cada vez.
+                if (deSuscripcion.contains(e.calendarId)) {
+                    return@any false
+                }
                 val anio = Formatter.getDateTimeFromTS(e.startTS).year
                 anio > 2100 || anio < 1900
             }

@@ -182,80 +182,21 @@ jobs:
             echo "== $f"
             grep -o 'text="[^"]*"' "$f" | sed 's/text="//; s/"$//' | grep -v '^$' | head -25
           done | tee evidencia/hora-ficha.txt || true
-          # SUSCRIPCIONES: el boton tiene que verse por encima de la barra de navegacion,
-          # y una suscripcion de verdad tiene que dejar sus eventos en el calendario.
+          # SUSCRIPCIONES: el camino de verdad, de Ajustes hasta quitar la suscripcion.
+          # Nada de ganchos: se navega la app como lo hace una persona.
           adb shell svc wifi enable || true
           adb shell svc data enable || true
           adb shell settings put global airplane_mode_on 0 || true
           sleep 4
           adb shell "ping -c 1 -W 4 8.8.8.8" 2>&1 | tee evidencia/s0-red.txt || true
-          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/antes.db || true
-          ANTES=$(python3 -c "import sqlite3;print(sqlite3.connect('/tmp/antes.db').execute('select count(*) from events').fetchone()[0])" 2>/dev/null || echo 0)
-          echo "eventos antes: $ANTES" | tee evidencia/s0-cuenta.txt
-          SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
-          adb shell am force-stop "$PACKAGE"
-          adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/s-arranque.txt || true
-          if ! grep -q "Status: ok" evidencia/s-arranque.txt; then
-            adb shell run-as "$PACKAGE" am start -W -n "$SUSC" 2>&1 | tee -a evidencia/s-arranque.txt || true
-          fi
-          sleep 8
-          adb exec-out screencap -p > evidencia/s1-boton.png
-          adb shell uiautomator dump /sdcard/s1.xml >/dev/null 2>&1 || true
-          adb exec-out cat /sdcard/s1.xml > evidencia/s1-boton.xml || true
-          python3 - <<'PY2' | tee evidencia/s1-boton-posicion.txt || true
-          import re
-          xml = open('evidencia/s1-boton.xml', encoding='utf-8', errors='ignore').read()
-          m = re.search(r'text="([^"]*[Aa]gregar suscripci[^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
-          raiz = re.search(r'bounds="\[0,0\]\[(\d+),(\d+)\]"', xml)
-          if not m:
-              print('FALLO: no encuentro el boton de agregar suscripcion')
-          else:
-              l, t, r, b = (int(v) for v in m.groups()[1:])
-              alto = int(raiz.group(2)) if raiz else 0
-              print('boton: %d,%d-%d,%d alto=%d' % (l, t, r, b, alto))
-              print('OK: el boton queda dentro de la pantalla' if b <= alto else 'FALLO: el boton se sale por abajo')
-          PY2
-          python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar_xy.py 540 2150 || true
-          sleep 4
-          adb exec-out screencap -p > evidencia/s2-dialogo.png
-          adb shell uiautomator dump /sdcard/s2.xml >/dev/null 2>&1 || true
-          adb exec-out cat /sdcard/s2.xml > evidencia/s2-dialogo.xml || true
-          python3 ci/tocar.py "campo_nombre" || python3 ci/tocar_xy.py 540 1000 || true
-          sleep 1
-          adb shell input text "Festivos%sColombia"
-          sleep 1
-          python3 ci/tocar.py "campo_url" || python3 ci/tocar_xy.py 540 1150 || true
-          sleep 1
-          adb shell input text "https://raw.githubusercontent.com/toby-builds/calendario-prueba/main/app/src/main/assets/holidays/CO/public.ics"
+          adb shell "ping -c 1 -W 4 pub.fotmob.com" 2>&1 | tee -a evidencia/s0-red.txt || true
+          # El mismo .ics real, guardado y servido desde el runner por si el emulador no sale.
+          curl -sL --max-time 30 "https://pub.fotmob.com/prod/pub/api/v2/calendar/team/8633.ics" -o /tmp/real-madrid.ics || true
+          ls -l /tmp/real-madrid.ics | tee -a evidencia/s0-red.txt || true
+          (cd /tmp && nohup python3 -m http.server 8787 >/tmp/http.log 2>&1 &)
           sleep 2
-          adb exec-out screencap -p > evidencia/s3-relleno.png
-          python3 ci/tocar.py "Aceptar" || python3 ci/tocar.py "OK" || python3 ci/tocar_xy.py 880 1450 || true
-          sleep 30
-          adb exec-out screencap -p > evidencia/s4-lista.png
-          adb shell uiautomator dump /sdcard/s4.xml >/dev/null 2>&1 || true
-          adb exec-out cat /sdcard/s4.xml > evidencia/s4-lista.xml || true
-          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/despues.db || true
-          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/despues.db-wal || true
-          python3 - <<'PY3' | tee evidencia/s5-base.txt || true
-          import sqlite3
-          try:
-              c = sqlite3.connect('/tmp/despues.db')
-              total = c.execute('select count(*) from events').fetchone()[0]
-              fuera = c.execute("select count(*) from events where source='suscripcion'").fetchone()[0]
-              print('eventos despues:', total)
-              print('eventos de la suscripcion:', fuera)
-              for fila in c.execute("select datetime(start_ts,'unixepoch','-4 hours'), title from events where source='suscripcion' order by start_ts limit 3"):
-                  print('  ', fila)
-              print('calendarios:', list(c.execute('select id,title from event_types')))
-          except Exception as e:
-              print('no se pudo leer la base:', e)
-          PY3
-          adb shell am force-stop "$PACKAGE"
-          sleep 2
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
-          sleep 12
-          adb exec-out screencap -p > evidencia/s6-mes.png
-          adb logcat -d -b crash > evidencia/s7-crash.txt || true
+          curl -s -o /dev/null -w 'servidor local: %{http_code}\n' http://127.0.0.1:8787/real-madrid.ics | tee -a evidencia/s0-red.txt || true
+          python3 ci/camino_suscripciones.py
           echo 'Listo'
           CI_CHECK
 

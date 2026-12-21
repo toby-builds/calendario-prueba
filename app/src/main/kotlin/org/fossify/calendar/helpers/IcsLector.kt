@@ -25,7 +25,7 @@ object IcsLector {
 
     private data class Prop(val cabeza: String, val valor: String)
 
-    fun leer(texto: String, desde: Long, hasta: Long, maximo: Int = 600): List<EventoExterno> {
+    fun leer(texto: String, desde: Long, hasta: Long, maximo: Int = 1500): List<EventoExterno> {
         val salida = ArrayList<EventoExterno>()
         var dentro = false
         var props = ArrayList<Prop>()
@@ -188,6 +188,11 @@ object IcsLector {
             return null
         }
         val anio = v.substring(0, 4).toIntOrNull() ?: return null
+        // Un anio imposible no entra: ademas de no servir para nada, hacia que la
+        // sincronizacion del calendario propio se bajara todo otra vez en cada pasada.
+        if (anio < 1900 || anio > 2100) {
+            return null
+        }
         val mes = v.substring(4, 6).toIntOrNull() ?: return null
         val dia = v.substring(6, 8).toIntOrNull() ?: return null
         if (mes !in 1..12 || dia !in 1..31) {
