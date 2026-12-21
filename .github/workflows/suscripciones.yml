@@ -79,6 +79,34 @@ jobs:
           adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee -a evidencia/red.txt || true
           adb shell dumpsys connectivity 2>/dev/null | grep -m3 -i "NetworkAgentInfo\|Active default" | tee -a evidencia/red.txt || true
 
+          # 1) La ruta de verdad: Ajustes -> Administrar calendarios -> menu de tres puntos.
+          MANE="$PACKAGE/org.fossify.calendar.activities.ManageCalendarsActivity"
+          adb shell am start -W -n "$MANE" 2>&1 | tee evidencia/m0-arranque.txt || true
+          if ! grep -q "Status: ok" evidencia/m0-arranque.txt; then
+            adb shell run-as "$PACKAGE" am start -W -n "$MANE" 2>&1 | tee -a evidencia/m0-arranque.txt || true
+          fi
+          sleep 6
+          adb exec-out screencap -p > evidencia/m1-administrar.png
+          adb shell uiautomator dump /sdcard/m1.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/m1.xml > evidencia/m1-administrar.xml || true
+          # El boton de tres puntos: se busca por su nombre accesible, no por coordenadas fijas.
+          python3 - <<'PY2' | tee evidencia/m2-punto.txt || true
+          import re, subprocess
+          xml = open('evidencia/m1-administrar.xml', encoding='utf-8', errors='ignore').read()
+          m = re.search(r'<node[^>]*content-desc="(More options|Más opciones)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+          if not m:
+              print('no encontre el boton de tres puntos')
+          else:
+              l, t, r, b = (int(v) for v in m.groups()[1:])
+              x, y = (l + r) // 2, (t + b) // 2
+              print('tres puntos en %d,%d' % (x, y))
+              subprocess.run(['adb', 'shell', 'input', 'tap', str(x), str(y)])
+          PY2
+          sleep 3
+          adb exec-out screencap -p > evidencia/m2-menu.png
+          adb shell uiautomator dump /sdcard/m2.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/m2.xml > evidencia/m2-menu.xml || true
+
           SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
           # La pantalla no esta exportada (y hace bien): se abre con el uid de la propia app.
           adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/arranque.txt || true
