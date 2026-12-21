@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo para las compilaciones de prueba (buildType debug).
+  La pantalla de suscripciones se deja exportada aqui para que la prueba automatica pueda
+  abrirla con "am start" sin pasar por Ajustes. En la compilacion de verdad sigue sin
+  exportarse, que es lo correcto.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity
+            android:name=".activities.SuscripcionesActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>

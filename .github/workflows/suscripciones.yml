@@ -76,23 +76,10 @@ jobs:
           adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee -a evidencia/red.txt || true
           adb shell dumpsys connectivity 2>/dev/null | grep -m3 -i "NetworkAgentInfo\|Active default" | tee -a evidencia/red.txt || true
 
-          # Camino de verdad: Ajustes (exportado) -> Calendarios -> menu -> Suscripciones.
-          AJUSTES="$PACKAGE/org.fossify.calendar.activities.SettingsActivity"
-          timeout 60 adb shell am start -W -n "$AJUSTES" 2>&1 | tee evidencia/arranque.txt || true
-          sleep 8
-          # El aviso de "version falsa" de la libreria base tapa todo: se cierra primero.
-          python3 ci/tocar.py "De acuerdo" || python3 ci/tocar_xy.py 540 918 || true
-          sleep 3
-          adb exec-out screencap -p > evidencia/s0-ajustes.png
-
-          python3 ci/tocar.py "Gestionar calendarios" || python3 ci/tocar.py "Calendarios" || python3 ci/tocar_xy.py 400 1024
-          sleep 7
-          adb exec-out screencap -p > evidencia/s0b-calendarios.png
-
-          python3 ci/tocar.py "Más opciones" || python3 ci/tocar.py "More options" || python3 ci/tocar_xy.py 1000 150
-          sleep 3
-          adb exec-out screencap -p > evidencia/s0c-menu.png
-          python3 ci/tocar.py "Suscripciones"
+          # En la compilacion de prueba la pantalla si esta exportada (src/debug), asi que
+          # se abre directo, sin depender de menus ni del aviso de version falsa.
+          SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
+          timeout 60 adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/arranque.txt || true
           sleep 8
           adb exec-out screencap -p > evidencia/s1-vacio.png
 
