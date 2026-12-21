@@ -25,11 +25,14 @@ object CapturaFechas {
         }
     }
 
-    /** La hora de fin; si no vino, dos horas despues del inicio. */
-    fun fin(inicio: Long, horaFin: String, fechaFin: String?): Long {
-        if (horaFin.isNotBlank()) {
-            millis(fechaFin ?: "", horaFin)?.let { return it }
-        }
-        return inicio + 2 * 3600_000L
+    /**
+     * La hora de fin, solo si la imagen la trae y es posterior al inicio. Devuelve null cuando
+     * no hay fin utilizable (vacio, "00:00" o anterior al inicio): asi no se inventan duraciones.
+     */
+    fun finSiVino(inicio: Long, horaFin: String, fechaFin: String?): Long? {
+        if (horaFin.isBlank()) return null
+        val fin = millis(fechaFin ?: "", horaFin) ?: return null
+        if (fin <= inicio) return null
+        return fin
     }
 }
