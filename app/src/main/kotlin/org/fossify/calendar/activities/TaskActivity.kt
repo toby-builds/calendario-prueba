@@ -147,7 +147,7 @@ class TaskActivity : SimpleActivity() {
             return
         }
 
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.taskNestedScrollview))
+        setupEdgeToEdge(padBottomSystem = listOf(binding.taskNestedScrollview))
         setupMaterialScrollListener(binding.taskNestedScrollview, binding.taskAppbar)
 
         val intent = intent ?: return
