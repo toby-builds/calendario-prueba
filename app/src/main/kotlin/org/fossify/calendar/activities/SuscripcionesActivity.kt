@@ -73,7 +73,7 @@ class SuscripcionesActivity : SimpleActivity() {
         raiz.addView(boton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(raiz)
 
-        adaptador = Adaptador()
+        adaptador = Adaptador(this)
         lista.adapter = adaptador
         cargar()
     }
@@ -94,10 +94,13 @@ class SuscripcionesActivity : SimpleActivity() {
         val campoNombre = EditText(this).apply {
             hint = getString(R.string.suscripciones_nombre)
             inputType = InputType.TYPE_CLASS_TEXT
+            // Sirve para que las pruebas automaticas encuentren el campo sin adivinar coordenadas.
+            contentDescription = "campo_nombre"
         }
         val campoUrl = EditText(this).apply {
             hint = getString(R.string.suscripciones_url)
             inputType = InputType.TYPE_TEXT_VARIATION_URI
+            contentDescription = "campo_url"
         }
         caja.addView(campoNombre)
         caja.addView(campoUrl)
@@ -121,7 +124,7 @@ class SuscripcionesActivity : SimpleActivity() {
             .show()
     }
 
-    private fun actualizarUna(id: Long) {
+    fun actualizarUna(id: Long) {
         toast(R.string.suscripciones_actualizando)
         ensureBackgroundThread {
             val resumen = Suscripciones.actualizar(applicationContext, forzar = true, soloId = id)
@@ -151,7 +154,7 @@ class SuscripcionesActivity : SimpleActivity() {
         }
     }
 
-    private fun confirmarBorrado(suscripcion: Suscripcion) {
+    fun confirmarBorrado(suscripcion: Suscripcion) {
         AlertDialog.Builder(this)
             .setTitle(R.string.suscripciones_quitar)
             .setMessage(getString(R.string.suscripciones_quitar_confirmar, suscripcion.nombre))
@@ -163,14 +166,14 @@ class SuscripcionesActivity : SimpleActivity() {
             .show()
     }
 
-    private inner class Adaptador : RecyclerView.Adapter<Adaptador.Fila>() {
-        var datos: List<Suscripcion> = emptyList()
+    private class Fila(val vista: LinearLayout) : RecyclerView.ViewHolder(vista) {
+        val nombre: TextView = TextView(vista.context)
+        val detalle: TextView = TextView(vista.context)
+        val estado: TextView = TextView(vista.context)
+    }
 
-        inner class Fila(val vista: LinearLayout) : RecyclerView.ViewHolder(vista) {
-            val nombre: TextView = TextView(vista.context)
-            val detalle: TextView = TextView(vista.context)
-            val estado: TextView = TextView(vista.context)
-        }
+    private class Adaptador(private val actividad: SuscripcionesActivity) : RecyclerView.Adapter<Fila>() {
+        var datos: List<Suscripcion> = emptyList()
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Fila {
             val caja = LinearLayout(parent.context).apply {
@@ -193,21 +196,21 @@ class SuscripcionesActivity : SimpleActivity() {
             holder.nombre.text = s.nombre
             holder.nombre.setTextColor(s.color)
             holder.detalle.text = s.url
-            holder.detalle.setTextColor(getProperTextColor())
+            holder.detalle.setTextColor(actividad.getProperTextColor())
             val cuando = if (s.ultimaLectura > 0) {
                 DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(s.ultimaLectura))
             } else {
-                getString(R.string.suscripciones_nunca)
+                actividad.getString(R.string.suscripciones_nunca)
             }
             holder.estado.text = if (s.ultimoError.isBlank()) {
-                getString(R.string.suscripciones_estado_ok, s.eventos, cuando)
+                actividad.getString(R.string.suscripciones_estado_ok, s.eventos, cuando)
             } else {
-                getString(R.string.suscripciones_estado_error, s.ultimoError, cuando)
+                actividad.getString(R.string.suscripciones_estado_error, s.ultimoError, cuando)
             }
-            holder.estado.setTextColor(if (s.ultimoError.isBlank()) getProperTextColor() else 0xFFB03A46.toInt())
-            holder.vista.setOnClickListener { actualizarUna(s.id) }
+            holder.estado.setTextColor(if (s.ultimoError.isBlank()) actividad.getProperTextColor() else 0xFFB03A46.toInt())
+            holder.vista.setOnClickListener { actividad.actualizarUna(s.id) }
             holder.vista.setOnLongClickListener {
-                confirmarBorrado(s)
+                actividad.confirmarBorrado(s)
                 true
             }
         }

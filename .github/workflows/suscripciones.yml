@@ -1,0 +1,131 @@
+name: Suscripciones
+
+# Prueba de las suscripciones a calendarios de fuera: compila, instala en el emulador CON red,
+# agrega una suscripcion real (el calendario del Real Madrid) y deja capturas de la pantalla,
+# de la lista y de los eventos ya metidos en el calendario.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  suscripciones:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Android SDK
+        run: |
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Compilar contra el servidor de mentira, en el tema de prueba
+        env:
+          SYNC_BASE_URL: http://10.0.2.2:8787
+          SYNC_TOKEN: prueba
+          SYNC_TOPIC: calendario-prueba
+        run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+
+      - name: Preparar la prueba
+        run: |
+          mkdir -p evidencia apk
+          cp app/build/outputs/apk/foss/debug/*.apk apk/
+          cat > prueba.sh <<'CI_CHECK'
+          set -euo pipefail
+          PACKAGE=com.calendario.propio.clon.debug
+          mkdir -p evidencia
+          adb wait-for-device
+          adb install apk/*.apk
+          adb shell setprop persist.sys.timezone America/Caracas || true
+          adb shell settings put system time_12_24 12 || true
+          adb shell cmd locale set-app-locales "$PACKAGE" --locales es-ES || true
+          for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDAR \
+                        android.permission.POST_NOTIFICATIONS android.permission.READ_CONTACTS; do
+            adb shell pm grant "$PACKAGE" "$permiso" || true
+          done
+          # Aqui la red va ENCENDIDA a proposito: la suscripcion se baja de internet de verdad.
+          adb shell svc wifi enable || true
+          adb shell svc data enable || true
+          adb shell settings put global airplane_mode_on 0 || true
+          sleep 3
+          adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee evidencia/red.txt || true
+
+          SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
+          adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/arranque.txt || true
+          sleep 6
+          adb exec-out screencap -p > evidencia/s1-vacio.png
+
+          python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar_xy.py 540 2280
+          sleep 4
+          python3 ci/tocar.py "campo_nombre" || python3 ci/tocar_xy.py 540 1000
+          sleep 1
+          adb shell input text "Real%sMadrid"
+          sleep 1
+          python3 ci/tocar.py "campo_url" || python3 ci/tocar_xy.py 540 1150
+          sleep 1
+          adb shell input text "https://ics.fixtur.es/v2/real-madrid.ics"
+          sleep 2
+          adb exec-out screencap -p > evidencia/s2-dialogo.png
+          python3 ci/tocar.py "Aceptar" || python3 ci/tocar.py "OK" || python3 ci/tocar_xy.py 880 1450
+          sleep 15
+          adb exec-out screencap -p > evidencia/s3-lista.png
+          adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui3.xml > evidencia/s3-lista.xml || true
+
+          # Los eventos tienen que estar ya en el calendario, junto a los suyos.
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" 2>&1 | tee evidencia/arranque2.txt || true
+          sleep 10
+          adb exec-out screencap -p > evidencia/s4-mes.png
+
+          # Lo que quedo guardado, para comprobarlo sin creerle a la pantalla.
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
+          python3 - <<'PY' | tee evidencia/base.txt || true
+          import sqlite3
+          c = sqlite3.connect('/tmp/events.db')
+          try:
+              print('calendarios:', list(c.execute('select id,title,color from event_types')))
+              print('eventos de fuera:', c.execute("select count(*) from events where source='suscripcion'").fetchone())
+              for fila in c.execute("select datetime(start_ts,'unixepoch','-4 hours'), title, location from events where source='suscripcion' order by start_ts limit 5"):
+                  print('  ', fila)
+              print('subidos al servidor (no debe haber):', c.execute("select count(*) from events where source='suscripcion' and (dirty=1 or server_id!='')").fetchone())
+          except Exception as e:
+              print('no se pudo leer la base:', e)
+          PY
+          adb logcat -d -b crash > evidencia/crash.txt || true
+          echo 'Capturas listas'
+          CI_CHECK
+
+      - name: Capturar
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          disk-size: 512M
+          emulator-boot-timeout: 420
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -accel auto -writable-system
+          script: bash prueba.sh
+          profile: pixel_6
+
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-suscripciones
+          path: evidencia/*
+          if-no-files-found: warn
