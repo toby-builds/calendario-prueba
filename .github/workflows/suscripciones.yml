@@ -115,8 +115,14 @@ jobs:
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-mes.xml || true
           adb exec-out screencap -p > evidencia/s4-mes.png
           # Un dia con partido (6 de diciembre): la vista del dia tiene que listarlo.
-          adb shell input tap 835 365 || true
-          sleep 8
+          # La app abre en vista de dia; deslizar a la izquierda avanza un dia.
+          adb shell input swipe 640 700 90 700 250 || true
+          sleep 4
+          # Subir a la manana, donde esta el partido de las 11:15.
+          adb shell input swipe 400 420 400 1250 250 || true
+          sleep 1
+          adb shell input swipe 400 420 400 1250 250 || true
+          sleep 4
           adb exec-out screencap -p > evidencia/s5-dia.png
           adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
