@@ -81,9 +81,12 @@ jobs:
           SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
           timeout 60 adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/arranque.txt || true
           sleep 8
+          # El aviso de "version falsa" de la libreria base sale al abrir: se cierra antes de tocar nada.
+          python3 ci/tocar.py "De acuerdo" || true
+          sleep 3
           adb exec-out screencap -p > evidencia/s1-vacio.png
 
-          python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar_xy.py 540 2280
+          python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar.py "AÑADIR SUSCRIPCIÓN" || python3 ci/tocar_xy.py 540 2280
           sleep 4
           python3 ci/tocar.py "campo_nombre" || python3 ci/tocar_xy.py 540 1000
           sleep 1
