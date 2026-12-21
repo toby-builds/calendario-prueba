@@ -76,21 +76,26 @@ jobs:
           adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee -a evidencia/red.txt || true
           adb shell dumpsys connectivity 2>/dev/null | grep -m3 -i "NetworkAgentInfo\|Active default" | tee -a evidencia/red.txt || true
 
-          # En la compilacion de prueba la pantalla si esta exportada (src/debug), asi que
-          # se abre directo, sin depender de menus ni del aviso de version falsa.
-          # 1) Abrir una vez para que se cree la base y las preferencias, y poner la contrasena
-          #    del calendario (sin ella el dialogo de creacion tapa la vista del mes).
+          # 1) Abrir una vez para que se cree la base, las preferencias y la contrasena.
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
-          sleep 12
+          sleep 20
+          python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
+          sleep 4
+          python3 ci/tocar_exacto.py "Entendido" || python3 ci/tocar.py "Entendido" || true
+          sleep 6
           adb shell am force-stop "$PACKAGE"
-          sleep 2
+          sleep 3
 
-          # 2) Sacar base y preferencias, sembrar la suscripcion y devolverlas.
-          adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs3.xml || true
-          cp /tmp/Prefs3.xml evidencia/Prefs.xml || true
-          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
-          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
+          # 2) Sacar base y preferencias, ya con la base creada, sembrar la suscripcion y devolverlas.
+          for intento in 1 2 3 4; do
+            adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
+            tam=$(stat -c %s /tmp/events.db 2>/dev/null || echo 0)
+            echo "intento $intento: events.db $tam bytes"
+            if [ "$tam" -gt 8000 ]; then break; fi
+            sleep 6
+          done
           adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs.xml || true
+          cp /tmp/Prefs.xml evidencia/Prefs.xml || true
           ls -l /tmp/events.db /tmp/Prefs.xml | tee evidencia/archivos.txt || true
           python3 ci/sembrar_suscripcion.py /tmp/events.db /tmp/Prefs.xml | tee -a evidencia/archivos.txt
           adb push /tmp/events.db /data/local/tmp/events.db >/dev/null
@@ -99,38 +104,30 @@ jobs:
           adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
           adb shell run-as "$PACKAGE" cp /data/local/tmp/Prefs.xml shared_prefs/Prefs.xml
 
-          # 3) Abrir la app: al arrancar baja la suscripcion y mete los eventos.
+          # 3) Abrir: al arrancar baja la suscripcion y mete los eventos. Pide la contrasena.
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 20
-          # La app pide crear la contrasena del calendario al abrir: sin eso el dialogo tapa el mes.
-          python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
-          sleep 4
-          # Despues de crear la contrasena sale el codigo de recuperacion: se cierra.
-          python3 ci/tocar_exacto.py "Entendido" || python3 ci/tocar.py "Entendido" || true
+          python3 ci/clave.py abrir "prueba-toby-2026" || python3 ci/clave.py crear "prueba-toby-2026" || true
           sleep 6
-          # Volver a abrir para que la vista se redibuje con la base ya sembrada.
-          adb shell am force-stop "$PACKAGE"
-          sleep 2
-          timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
-          sleep 12
+          python3 ci/tocar_exacto.py "Entendido" || true
+          sleep 15
+          adb exec-out screencap -p > evidencia/s4-mes.png
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-mes.xml || true
-          adb exec-out screencap -p > evidencia/s4-mes.png
-          # Vista de dia del 2 de diciembre: la app ya esta abierta, el intent la lleva ahi
-          # y el partido de las 14:00 (Real Sociedad - Real Madrid) tiene que salir dibujado.
+
+          # 4) Vista de dia del 2 de diciembre: el partido de las 14:00 tiene que salir dibujado.
           adb shell am start -a android.intent.action.VIEW -d "content://com.android.calendar/time/1796320800000" -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 10
           adb exec-out screencap -p > evidencia/s5-dia.png
           adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
+
+          # 5) La pantalla de suscripciones.
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
           sleep 6
           adb exec-out screencap -p > evidencia/s3-lista.png
-
-          # Los eventos tienen que estar ya en el calendario, junto a los suyos.
-          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" 2>&1 | tee evidencia/arranque2.txt || true
-          sleep 10
-          adb exec-out screencap -p > evidencia/s4-mes.png
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 3
 
           # Lo que quedo guardado, para comprobarlo sin creerle a la pantalla.
           adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
