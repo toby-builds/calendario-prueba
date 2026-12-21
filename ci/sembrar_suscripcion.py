@@ -63,5 +63,11 @@ else:
         '<set name="%s"><string>%d</string></set></map>' % (CLAVE_VISIBLES, calendario_id),
     )
 
+# Arrancar en vista de mes (1 = mes en esta app): es donde se ven los partidos de golpe.
+if 'name="view"' in texto:
+    texto = re.sub(r'<int name="view" value="\d+" />', '<int name="view" value="1" />', texto)
+else:
+    texto = texto.replace("</map>", '<int name="view" value="1" /></map>')
+
 open(prefs, "w", encoding="utf-8").write(texto)
 print("calendario de la suscripcion:", calendario_id)
