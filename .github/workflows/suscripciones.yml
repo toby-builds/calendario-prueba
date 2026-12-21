@@ -115,6 +115,7 @@ jobs:
               print('no se pudo leer la base:', e)
           PY
           adb logcat -d -b crash > evidencia/crash.txt || true
+          adb logcat -d 2>/dev/null | grep -i -E "suscrip|calendario.propio" | tail -40 > evidencia/log.txt || true
           echo 'Capturas listas'
           CI_CHECK
 

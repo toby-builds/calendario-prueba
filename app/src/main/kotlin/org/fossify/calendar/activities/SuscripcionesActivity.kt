@@ -88,8 +88,10 @@ class SuscripcionesActivity : SimpleActivity() {
         //   am start ... --es nombre "Real Madrid" --es url "https://.../calendario.ics"
         // Sirve para compartir un enlace con la app y para las pruebas automaticas.
         val urlDirecta = intent?.getStringExtra("url")
+        android.util.Log.i("Suscripciones", "arranque: url=" + urlDirecta + " nombre=" + intent?.getStringExtra("nombre"))
         if (!urlDirecta.isNullOrBlank()) {
             val nueva = Suscripciones.agregar(this, intent.getStringExtra("nombre") ?: "", urlDirecta)
+            android.util.Log.i("Suscripciones", "agregar devolvio " + (nueva?.id ?: "null"))
             if (nueva != null) {
                 cargar()
                 actualizarUna(nueva.id)
