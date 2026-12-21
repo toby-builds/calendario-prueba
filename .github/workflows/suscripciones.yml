@@ -84,13 +84,11 @@ jobs:
           # El aviso de "version falsa" de la libreria base sale al abrir. Se cierra tocando
           # el boton en su sitio exacto (el texto del aviso lleva un enlace que abre el navegador,
           # asi que buscarlo por texto es mala idea). Si ya no esta, el toque cae en el vacio.
-          adb shell input tap 811 1379 || true
-          sleep 2
-          adb shell input tap 811 1379 || true
+          python3 ci/tocar_exacto.py "De acuerdo" || true
           sleep 3
           adb exec-out screencap -p > evidencia/s1-vacio.png
 
-          python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar.py "AÑADIR SUSCRIPCIÓN" || python3 ci/tocar_xy.py 540 2280
+          python3 ci/tocar_exacto.py "Añadir suscripción" || python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar_xy.py 540 2280
           sleep 4
           python3 ci/tocar.py "campo_nombre" || python3 ci/tocar_xy.py 540 1000
           sleep 1
@@ -101,7 +99,7 @@ jobs:
           adb shell input text "https://ics.fixtur.es/v2/real-madrid.ics"
           sleep 2
           adb exec-out screencap -p > evidencia/s2-dialogo.png
-          python3 ci/tocar.py "Aceptar" || python3 ci/tocar.py "OK" || python3 ci/tocar_xy.py 880 1450
+          python3 ci/tocar_exacto.py "Aceptar" || python3 ci/tocar.py "Aceptar" || python3 ci/tocar_exacto.py "OK" || python3 ci/tocar_xy.py 880 1450
           sleep 20
           adb exec-out screencap -p > evidencia/s3-lista.png
           adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1 || true
