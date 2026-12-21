@@ -17,6 +17,7 @@ class Config(context: Context) : BaseConfig(context) {
         private const val ACENTO_SEMBRADO = "acento_sembrado"
         private const val ACENTO_V2_SEMBRADO = "acento_v2_sembrado"
         private const val ACENTO_V3_SEMBRADO = "acento_v3_sembrado"
+        private const val SUSCRIPCIONES_JSON = "suscripciones_json"
         const val ACENTO_VINO = 0xFFB03A46.toInt()
         fun newInstance(context: Context) = Config(context)
     }
@@ -35,6 +36,11 @@ class Config(context: Context) : BaseConfig(context) {
     var acentoV3Sembrado: Boolean
         get() = prefs.getBoolean(ACENTO_V3_SEMBRADO, false)
         set(v) = prefs.edit().putBoolean(ACENTO_V3_SEMBRADO, v).apply()
+
+    // Suscripciones a calendarios de fuera, en JSON: id del calendario, nombre, direccion y estado.
+    var suscripcionesJson: String
+        get() = prefs.getString(SUSCRIPCIONES_JSON, "") ?: ""
+        set(v) = prefs.edit().putString(SUSCRIPCIONES_JSON, v).apply()
 
     var showWeekNumbers: Boolean
         get() = prefs.getBoolean(WEEK_NUMBERS, false)

@@ -347,4 +347,22 @@
     <string name="recordatorios_pide_permiso">Allow reading reminders to see them here.</string>
     <string name="recordatorios_vacio">No pending reminders.</string>
     <string name="recordatorios_cuantos">%d pending reminders</string>
+
+    <!-- Suscripciones a calendarios de fuera -->
+    <string name="suscripciones">Suscripciones</string>
+    <string name="suscripciones_vacio">Todavía no hay calendarios de fuera.\nToca el botón de abajo y pega una dirección .ics.</string>
+    <string name="suscripciones_agregar">Añadir suscripción</string>
+    <string name="suscripciones_nombre">Nombre (por ejemplo, Real Madrid)</string>
+    <string name="suscripciones_url">Dirección .ics</string>
+    <string name="suscripciones_url_mala">Esa dirección no sirve</string>
+    <string name="suscripciones_actualizando">Actualizando…</string>
+    <string name="suscripciones_fallo">No se pudo actualizar</string>
+    <string name="suscripciones_listas">%d eventos de fuera</string>
+    <string name="suscripciones_quitar">Quitar suscripción</string>
+    <string name="suscripciones_quitar_confirmar">¿Quitar %s? Sus eventos desaparecen de la app.</string>
+    <string name="suscripciones_nunca">sin leer todavía</string>
+    <string name="suscripciones_estado_ok">%1$d eventos · leído %2$s</string>
+    <string name="suscripciones_estado_error">Error: %1$s · %2$s</string>
+    <string name="suscripciones_solo_lectura">Calendario de fuera · solo lectura</string>
+    <string name="suscripciones_no_editable">Los eventos de un calendario de fuera no se editan ni se borran.</string>
 </resources>

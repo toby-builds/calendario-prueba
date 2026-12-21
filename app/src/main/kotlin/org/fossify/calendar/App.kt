@@ -25,6 +25,8 @@ class App : FossifyApp() {
         try {
             SyncScheduler.cancelLegacyPeriodic(this)
             SyncScheduler.ensurePeriodic(this)
+            // Suscripciones de fuera: cada 6 horas, en su propio trabajo.
+            org.fossify.calendar.sync.SuscripcionesScheduler.ensurePeriodic(this)
         } catch (t: Throwable) {
             // la sincronizacion periodica se reintenta en el siguiente arranque
         }

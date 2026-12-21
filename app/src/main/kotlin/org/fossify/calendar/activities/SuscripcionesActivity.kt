@@ -1,0 +1,226 @@
+package org.fossify.calendar.activities
+
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.appbar.MaterialToolbar
+import org.fossify.calendar.R
+import org.fossify.calendar.helpers.Suscripcion
+import org.fossify.calendar.helpers.Suscripciones
+import org.fossify.commons.extensions.getProperBackgroundColor
+import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.toast
+import org.fossify.commons.helpers.ensureBackgroundThread
+import java.text.DateFormat
+import java.util.Date
+
+/**
+ * Suscripciones a calendarios de fuera: agregar una direccion .ics, ver como va cada una,
+ * actualizarla a mano y quitarla. Los eventos llegan solos cada 6 horas.
+ */
+class SuscripcionesActivity : SimpleActivity() {
+
+    private lateinit var lista: RecyclerView
+    private lateinit var vacio: TextView
+    private lateinit var adaptador: Adaptador
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val raiz = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(getProperBackgroundColor())
+        }
+
+        val barra = MaterialToolbar(this).apply {
+            title = getString(R.string.suscripciones)
+            setTitleTextColor(getProperTextColor())
+            setBackgroundColor(getProperBackgroundColor())
+            setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+            setNavigationOnClickListener { finish() }
+            navigationIcon?.setTint(getProperTextColor())
+        }
+
+        vacio = TextView(this).apply {
+            text = getString(R.string.suscripciones_vacio)
+            gravity = Gravity.CENTER
+            setPadding(48, 48, 48, 48)
+            setTextColor(getProperTextColor())
+            visibility = View.GONE
+        }
+
+        lista = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@SuscripcionesActivity)
+        }
+
+        val boton = Button(this).apply {
+            text = getString(R.string.suscripciones_agregar)
+            setOnClickListener { pedirDatos() }
+        }
+
+        raiz.addView(barra, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        raiz.addView(lista, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        raiz.addView(vacio, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        raiz.addView(boton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(raiz)
+
+        adaptador = Adaptador()
+        lista.adapter = adaptador
+        cargar()
+    }
+
+    private fun cargar() {
+        val suscripciones = Suscripciones.todas(this)
+        adaptador.datos = suscripciones
+        adaptador.notifyDataSetChanged()
+        lista.visibility = if (suscripciones.isEmpty()) View.GONE else View.VISIBLE
+        vacio.visibility = if (suscripciones.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun pedirDatos() {
+        val caja = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 0)
+        }
+        val campoNombre = EditText(this).apply {
+            hint = getString(R.string.suscripciones_nombre)
+            inputType = InputType.TYPE_CLASS_TEXT
+        }
+        val campoUrl = EditText(this).apply {
+            hint = getString(R.string.suscripciones_url)
+            inputType = InputType.TYPE_TEXT_VARIATION_URI
+        }
+        caja.addView(campoNombre)
+        caja.addView(campoUrl)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.suscripciones_agregar)
+            .setView(caja)
+            .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ ->
+                val nombre = campoNombre.text.toString()
+                val url = campoUrl.text.toString()
+                val nueva = Suscripciones.agregar(this, nombre, url)
+                if (nueva == null) {
+                    toast(R.string.suscripciones_url_mala)
+                    return@setPositiveButton
+                }
+                cargar()
+                org.fossify.calendar.sync.SuscripcionesScheduler.ensurePeriodic(applicationContext)
+                actualizarUna(nueva.id)
+            }
+            .setNegativeButton(org.fossify.commons.R.string.cancel, null)
+            .show()
+    }
+
+    private fun actualizarUna(id: Long) {
+        toast(R.string.suscripciones_actualizando)
+        ensureBackgroundThread {
+            val resumen = Suscripciones.actualizar(applicationContext, forzar = true, soloId = id)
+            runOnUiThread {
+                cargar()
+                if (resumen.fallidas > 0) {
+                    toast(resumen.errores.firstOrNull() ?: getString(R.string.suscripciones_fallo))
+                } else {
+                    toast(getString(R.string.suscripciones_listas, resumen.eventos))
+                }
+            }
+        }
+    }
+
+    private fun actualizarTodas() {
+        toast(R.string.suscripciones_actualizando)
+        ensureBackgroundThread {
+            val resumen = Suscripciones.actualizar(applicationContext, forzar = true)
+            runOnUiThread {
+                cargar()
+                if (resumen.fallidas > 0) {
+                    toast(resumen.errores.firstOrNull() ?: getString(R.string.suscripciones_fallo))
+                } else {
+                    toast(getString(R.string.suscripciones_listas, resumen.eventos))
+                }
+            }
+        }
+    }
+
+    private fun confirmarBorrado(suscripcion: Suscripcion) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.suscripciones_quitar)
+            .setMessage(getString(R.string.suscripciones_quitar_confirmar, suscripcion.nombre))
+            .setPositiveButton(org.fossify.commons.R.string.yes) { _, _ ->
+                Suscripciones.quitar(applicationContext, suscripcion.id)
+                cargar()
+            }
+            .setNegativeButton(org.fossify.commons.R.string.no, null)
+            .show()
+    }
+
+    private inner class Adaptador : RecyclerView.Adapter<Adaptador.Fila>() {
+        var datos: List<Suscripcion> = emptyList()
+
+        inner class Fila(val vista: LinearLayout) : RecyclerView.ViewHolder(vista) {
+            val nombre: TextView = TextView(vista.context)
+            val detalle: TextView = TextView(vista.context)
+            val estado: TextView = TextView(vista.context)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Fila {
+            val caja = LinearLayout(parent.context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(48, 32, 48, 32)
+                isClickable = true
+            }
+            val fila = Fila(caja)
+            fila.nombre.textSize = 18f
+            fila.detalle.textSize = 13f
+            fila.estado.textSize = 13f
+            caja.addView(fila.nombre)
+            caja.addView(fila.detalle)
+            caja.addView(fila.estado)
+            return fila
+        }
+
+        override fun onBindViewHolder(holder: Fila, position: Int) {
+            val s = datos[position]
+            holder.nombre.text = s.nombre
+            holder.nombre.setTextColor(s.color)
+            holder.detalle.text = s.url
+            holder.detalle.setTextColor(getProperTextColor())
+            val cuando = if (s.ultimaLectura > 0) {
+                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(s.ultimaLectura))
+            } else {
+                getString(R.string.suscripciones_nunca)
+            }
+            holder.estado.text = if (s.ultimoError.isBlank()) {
+                getString(R.string.suscripciones_estado_ok, s.eventos, cuando)
+            } else {
+                getString(R.string.suscripciones_estado_error, s.ultimoError, cuando)
+            }
+            holder.estado.setTextColor(if (s.ultimoError.isBlank()) getProperTextColor() else 0xFFB03A46.toInt())
+            holder.vista.setOnClickListener { actualizarUna(s.id) }
+            holder.vista.setOnLongClickListener {
+                confirmarBorrado(s)
+                true
+            }
+        }
+
+        override fun getItemCount(): Int = datos.size
+    }
+
+    override fun onResume() {
+        super.onResume()
+        cargar()
+        // Al entrar, una pasada rapida por si toca (cada 6 horas): no gasta nada si esta al dia.
+        ensureBackgroundThread {
+            Suscripciones.actualizar(applicationContext, forzar = false)
+        }
+    }
+}

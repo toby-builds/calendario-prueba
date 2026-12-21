@@ -60,6 +60,7 @@ import org.fossify.calendar.extensions.notifyEvent
 import org.fossify.calendar.extensions.seconds
 import org.fossify.calendar.extensions.shareEvents
 import org.fossify.calendar.extensions.showEventRepeatIntervalDialog
+import org.fossify.calendar.helpers.Suscripciones
 import org.fossify.calendar.helpers.ATTENDEES
 import org.fossify.calendar.helpers.AVAILABILITY
 import org.fossify.calendar.helpers.CALDAV
@@ -522,6 +523,7 @@ class EventActivity : SimpleActivity() {
             mEventOccurrenceTS = intent.getLongExtra(EVENT_OCCURRENCE_TS, 0L)
             if (savedInstanceState == null) {
                 setupEditEvent()
+                aplicarSoloLectura()
                 if (mCapturaEventos.isNotEmpty()) aplicarEventoCaptura(mCapturaIndice)
             }
 
@@ -659,6 +661,46 @@ class EventActivity : SimpleActivity() {
         updateIconColors()
         refreshMenuItems()
         showOrHideTimeZone()
+    }
+
+    /** Los eventos de un calendario de fuera se abren, pero no se tocan. */
+    private fun esSoloLectura(): Boolean =
+        ::mEvent.isInitialized && Suscripciones.esDeSuscripcion(this, mEvent.calendarId)
+
+    private fun aplicarSoloLectura() {
+        if (!esSoloLectura()) {
+            return
+        }
+        try {
+            binding.eventTitle.isEnabled = false
+            binding.eventTitle.isFocusable = false
+            binding.eventLocation.isEnabled = false
+            binding.eventLocation.isFocusable = false
+            binding.eventDescription.isEnabled = false
+            binding.eventDescription.isFocusable = false
+            binding.barraFlotante.visibility = View.GONE
+            binding.eventToolbar.menu.findItem(R.id.delete)?.isVisible = false
+            binding.eventToolbar.menu.findItem(R.id.save)?.isVisible = false
+            val filas = listOf(
+                binding.eventAllDayHolder, binding.eventStartDate, binding.eventStartTime,
+                binding.eventEndDate, binding.eventEndTime, binding.eventTimeZone,
+                binding.eventReminder1, binding.eventReminder1Type,
+                binding.eventReminder2, binding.eventReminder2Type,
+                binding.eventReminder3, binding.eventReminder3Type,
+                binding.eventRepetition, binding.eventRepetitionRule, binding.eventRepetitionLimit,
+                binding.eventCalendarHolder, binding.eventColorHolder,
+                binding.eventAttendeesHolder, binding.eventStatus, binding.eventAvailability,
+                binding.eventAccessLevel
+            )
+            for (fila in filas) {
+                fila.isEnabled = false
+                fila.isClickable = false
+                fila.alpha = 0.55f
+            }
+            binding.eventToolbar.subtitle = getString(R.string.suscripciones_solo_lectura)
+        } catch (t: Throwable) {
+            // si una fila no existe en esta version del formulario, lo demas sigue bloqueado
+        }
     }
 
     private fun refreshMenuItems() {
@@ -1951,6 +1993,10 @@ class EventActivity : SimpleActivity() {
         if (mEvent.id == null) {
             return
         }
+        if (esSoloLectura()) {
+            toast(R.string.suscripciones_no_editable)
+            return
+        }
 
         DeleteEventDialog(this, arrayListOf(mEvent.id!!), mEvent.repeatInterval > 0) {
             ensureBackgroundThread {
@@ -2002,6 +2048,10 @@ class EventActivity : SimpleActivity() {
     }
 
     private fun saveEvent() {
+        if (esSoloLectura()) {
+            toast(R.string.suscripciones_no_editable)
+            return
+        }
         val newTitle = binding.eventTitle.value
         if (newTitle.isEmpty()) {
             toast(R.string.title_empty)

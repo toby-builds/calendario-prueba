@@ -394,6 +394,14 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         super.onResume()
         empezarAEscucharEventos()
         SyncScheduler.pullOnOpen(this)
+        // Suscripciones de fuera: si pasaron 6 horas, se bajan en un hilo aparte.
+        org.fossify.commons.helpers.ensureBackgroundThread {
+            try {
+                org.fossify.calendar.helpers.Suscripciones.actualizar(applicationContext, forzar = false)
+            } catch (t: Throwable) {
+                // sin red o direccion caida: no pasa nada, se reintenta en la proxima
+            }
+        }
         pedirClaveSiFalta()
         // La conexion viva queda solo mientras la app esta abierta: con la app cerrada el
         // aviso llega por Firebase y ya no hace falta la notificacion permanente.

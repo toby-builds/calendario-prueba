@@ -1,0 +1,312 @@
+package org.fossify.calendar.helpers
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import org.fossify.calendar.extensions.calendarsDB
+import org.fossify.calendar.extensions.config
+import org.fossify.calendar.extensions.eventsDB
+import org.fossify.calendar.extensions.updateWidgets
+import org.fossify.calendar.models.CalendarEntity
+import org.fossify.calendar.models.Event
+import org.joda.time.DateTimeZone
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** Un calendario de fuera al que la app esta suscrita. */
+data class Suscripcion(
+    val id: Long,
+    val nombre: String,
+    val url: String,
+    val color: Int,
+    val ultimaLectura: Long = 0L,
+    val ultimoError: String = "",
+    val eventos: Int = 0,
+)
+
+/**
+ * Suscripciones a calendarios de fuera (.ics).
+ *
+ * Cada suscripcion es un calendario mas de la app, con su color, para que sus eventos se vean
+ * junto a los propios pero aparte. Los eventos de fuera se guardan con dirty = 0 y sin id de
+ * servidor: no se suben nunca y la sincronizacion normal los ignora.
+ */
+object Suscripciones {
+
+    const val FUENTE = "suscripcion"
+    private const val CLAVE = "suscripciones_json"
+    const val REFRESCO_MS = 6 * 60 * 60 * 1000L
+
+    private val PALETA = intArrayOf(
+        0xFF2F6BB8.toInt(),
+        0xFF7A2233.toInt(),
+        0xFF2E7D5B.toInt(),
+        0xFFB0731E.toInt(),
+        0xFF6A4C93.toInt(),
+        0xFF1F7A8C.toInt(),
+        0xFF9C3D54.toInt(),
+        0xFF4E6E5D.toInt(),
+    )
+
+    data class Resumen(val actualizadas: Int, val fallidas: Int, val eventos: Int, val errores: List<String>)
+
+    fun todas(context: Context): List<Suscripcion> {
+        val crudo = context.config.suscripcionesJson
+        if (crudo.isBlank()) {
+            return emptyList()
+        }
+        return try {
+            val array = JSONArray(crudo)
+            (0 until array.length()).mapNotNull { i ->
+                val o = array.optJSONObject(i) ?: return@mapNotNull null
+                Suscripcion(
+                    id = o.optLong("id"),
+                    nombre = o.optString("nombre"),
+                    url = o.optString("url"),
+                    color = o.optInt("color"),
+                    ultimaLectura = o.optLong("ultimaLectura"),
+                    ultimoError = o.optString("ultimoError"),
+                    eventos = o.optInt("eventos"),
+                )
+            }.filter { it.id > 0 && it.url.isNotBlank() }
+        } catch (t: Throwable) {
+            emptyList()
+        }
+    }
+
+    private fun guardar(context: Context, lista: List<Suscripcion>) {
+        val array = JSONArray()
+        for (s in lista) {
+            array.put(
+                JSONObject()
+                    .put("id", s.id)
+                    .put("nombre", s.nombre)
+                    .put("url", s.url)
+                    .put("color", s.color)
+                    .put("ultimaLectura", s.ultimaLectura)
+                    .put("ultimoError", s.ultimoError)
+                    .put("eventos", s.eventos)
+            )
+        }
+        context.config.suscripcionesJson = array.toString()
+    }
+
+    fun deCalendario(context: Context, calendarId: Long): Suscripcion? =
+        todas(context).firstOrNull { it.id == calendarId }
+
+    fun esDeSuscripcion(context: Context, calendarId: Long): Boolean =
+        todas(context).any { it.id == calendarId }
+
+    fun ids(context: Context): Set<Long> = todas(context).map { it.id }.toSet()
+
+    /** Agrega una suscripcion y su calendario. Devuelve null si el nombre o la direccion no sirven. */
+    fun agregar(context: Context, nombre: String, url: String): Suscripcion? {
+        val limpioNombre = nombre.trim().ifBlank { "Calendario de fuera" }.take(60)
+        val limpiaUrl = normalizarUrl(url) ?: return null
+        val lista = todas(context).toMutableList()
+        if (lista.size >= 30) {
+            return null
+        }
+        val color = PALETA[lista.size % PALETA.size]
+        // Que no se llame igual que una categoria de la app: la sincronizacion busca el
+        // calendario por nombre y un choque mandaria eventos al sitio equivocado.
+        val tituloLibre = if (context.calendarsDB.getCalendarIdWithTitle(limpioNombre) != null) {
+            "$limpioNombre (de fuera)".take(60)
+        } else {
+            limpioNombre
+        }
+        val calendario = CalendarEntity(
+            id = null,
+            title = tituloLibre,
+            color = color,
+            caldavCalendarId = 0,
+            type = OTHER_EVENT,
+        )
+        val calId = context.calendarsDB.insertOrUpdate(calendario)
+        if (calId <= 0) {
+            return null
+        }
+        val nueva = Suscripcion(id = calId, nombre = tituloLibre, url = limpiaUrl, color = color)
+        lista.add(nueva)
+        guardar(context, lista)
+        asegurarVisible(context, calId)
+        return nueva
+    }
+
+    fun quitar(context: Context, id: Long) {
+        val lista = todas(context).toMutableList()
+        val sub = lista.firstOrNull { it.id == id } ?: return
+        lista.remove(sub)
+        guardar(context, lista)
+        val eventos = context.eventsDB.getEventAndTasksIdsByCalendar(id)
+        if (eventos.isNotEmpty()) {
+            context.eventsDB.deleteEvents(eventos)
+        }
+        val calendario = context.calendarsDB.getCalendarWithId(id)
+        if (calendario != null) {
+            context.calendarsDB.deleteCalendars(listOf(calendario))
+        }
+        context.updateWidgets()
+    }
+
+    /** Deja el calendario de la suscripcion visible en las vistas. */
+    private fun asegurarVisible(context: Context, calendarId: Long) {
+        val clave = calendarId.toString()
+        val visibles = context.config.displayCalendars
+        if (!visibles.contains(clave)) {
+            context.config.displayCalendars = visibles.plus(clave)
+        }
+    }
+
+    fun normalizarUrl(url: String): String? {
+        var limpia = url.trim()
+        if (limpia.isEmpty()) {
+            return null
+        }
+        if (!limpia.startsWith("http://") && !limpia.startsWith("https://")) {
+            limpia = "https://$limpia"
+        }
+        return try {
+            val u = URL(limpia)
+            if (u.host.isNullOrBlank()) null else u.toString()
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * Actualiza las suscripciones que ya tocan (cada 6 horas) o todas si se pide.
+     * Una que falle no toca a las demas: se guarda su error y se queda con lo ultimo bueno.
+     */
+    fun actualizar(context: Context, forzar: Boolean = false, soloId: Long? = null): Resumen {
+        val lista = todas(context)
+        if (lista.isEmpty()) {
+            return Resumen(0, 0, 0, emptyList())
+        }
+        val ahora = System.currentTimeMillis()
+        val desde = ahora / 1000L - 30L * 86400L
+        val hasta = ahora / 1000L + 365L * 86400L
+        var actualizadas = 0
+        var fallidas = 0
+        var eventos = 0
+        val errores = ArrayList<String>()
+        val nuevaLista = ArrayList<Suscripcion>()
+
+        for (s in lista) {
+            if (soloId != null && s.id != soloId) {
+                nuevaLista.add(s)
+                continue
+            }
+            val toca = forzar || s.ultimaLectura <= 0L || (ahora - s.ultimaLectura) >= REFRESCO_MS
+            if (!toca) {
+                nuevaLista.add(s)
+                continue
+            }
+            try {
+                val texto = descargar(s.url)
+                val leidos = IcsLector.leer(texto, desde, hasta)
+                reemplazar(context, s.id, leidos)
+                nuevaLista.add(s.copy(ultimaLectura = ahora, ultimoError = "", eventos = leidos.size))
+                actualizadas++
+                eventos += leidos.size
+            } catch (t: Throwable) {
+                val mensaje = describir(t)
+                nuevaLista.add(s.copy(ultimaLectura = ahora, ultimoError = mensaje))
+                fallidas++
+                errores.add("${s.nombre}: $mensaje")
+            }
+        }
+
+        guardar(context, nuevaLista)
+        if (actualizadas > 0) {
+            try {
+                context.sendBroadcast(Intent(ACTION_EVENTS_CHANGED).setPackage(context.packageName))
+            } catch (t: Throwable) {
+                // sin pantalla abierta no hay a quien avisar
+            }
+            context.updateWidgets()
+        }
+        return Resumen(actualizadas, fallidas, eventos, errores)
+    }
+
+    private fun reemplazar(context: Context, calendarId: Long, eventos: List<EventoExterno>) {
+        val viejos = context.eventsDB.getEventAndTasksIdsByCalendar(calendarId)
+        if (viejos.isNotEmpty()) {
+            context.eventsDB.deleteEvents(viejos)
+        }
+        val ahora = System.currentTimeMillis()
+        for (e in eventos) {
+            val evento = Event(
+                id = null,
+                startTS = e.startTS,
+                endTS = e.endTS,
+                title = e.titulo.ifBlank { "(sin titulo)" },
+                location = e.lugar,
+                description = e.descripcion,
+                reminder1Minutes = REMINDER_OFF,
+                reminder2Minutes = REMINDER_OFF,
+                reminder3Minutes = REMINDER_OFF,
+                flags = if (e.todoElDia) FLAG_ALL_DAY else 0,
+                calendarId = calendarId,
+                source = FUENTE,
+                importId = e.uid.take(180),
+                dirty = 0,
+                serverId = "",
+                lastUpdated = ahora,
+                timeZone = DateTimeZone.getDefault().id,
+            )
+            context.eventsDB.insertOrUpdate(evento)
+        }
+    }
+
+    private fun describir(t: Throwable): String {
+        val texto = t.message ?: t.javaClass.simpleName
+        return texto.take(160)
+    }
+
+    private fun descargar(direccion: String): String {
+        var conexion: HttpURLConnection? = null
+        try {
+            conexion = (URL(direccion).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 20000
+                readTimeout = 20000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "Calendario/1.0")
+                setRequestProperty("Accept", "text/calendar, text/plain, */*")
+            }
+            val codigo = conexion.responseCode
+            if (codigo !in 200..299) {
+                throw IllegalStateException("HTTP $codigo")
+            }
+            val entrada = conexion.inputStream
+            val salida = ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val leidos = entrada.read(buffer)
+                if (leidos <= 0) {
+                    break
+                }
+                total += leidos
+                if (total > 5 * 1024 * 1024) {
+                    throw IllegalStateException("archivo demasiado grande")
+                }
+                salida.write(buffer, 0, leidos)
+            }
+            entrada.close()
+            return salida.toString("UTF-8")
+        } finally {
+            try {
+                conexion?.disconnect()
+            } catch (t: Throwable) {
+                // nada
+            }
+        }
+    }
+
+    fun colorDe(id: Long, context: Context): Int =
+        deCalendario(context, id)?.color ?: Color.GRAY
+}

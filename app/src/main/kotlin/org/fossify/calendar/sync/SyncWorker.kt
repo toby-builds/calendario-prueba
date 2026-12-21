@@ -24,6 +24,7 @@ import org.fossify.calendar.extensions.scheduleNextEventReminder
 import org.fossify.calendar.extensions.updateWidgets
 import org.fossify.calendar.helpers.ACTION_EVENTS_CHANGED
 import org.fossify.calendar.helpers.Formatter
+import org.fossify.calendar.helpers.Suscripciones
 import org.fossify.calendar.helpers.Categorias
 import org.fossify.calendar.helpers.LOCAL_CALENDAR_ID
 import org.fossify.calendar.helpers.REMINDER_NOTIFICATION
@@ -60,7 +61,11 @@ internal object SyncRunner {
             // Primera bajada tras actualizar la app: completa desde cero. Repara copias locales
             // viejas que el cursor ya dejo atras y que nunca se enteraron de un borrado.
             val versionCambiada = ctx.config.syncLastVersion != BuildConfig.VERSION_CODE
-            val hayHuerfanas = ctx.eventsDB.getAllEvents().any { it.serverId.isEmpty() }
+            // Los eventos de las suscripciones no vienen del servidor: no pueden forzar una bajada
+            // completa ni borrarse por una lapida.
+            val deSuscripcion = Suscripciones.ids(ctx)
+            val hayHuerfanas = ctx.eventsDB.getAllEvents()
+                .any { it.serverId.isEmpty() && !deSuscripcion.contains(it.calendarId) }
             // Copias guardadas con fechas imposibles (unidades viejas): tambien obligan a
             // una bajada completa, sin depender de acordarse de subir el numero de version.
             val hayFechasAbsurdas = ctx.eventsDB.getAllEvents().any { e ->
@@ -145,7 +150,8 @@ internal object SyncRunner {
                     // recien creado por el no puede desaparecer porque llegue una lapida.
                     val huerfana = context.eventsDB.getAllEvents().firstOrNull {
                         it.serverId.isEmpty() && it.dirty == 0 && it.title == r.title &&
-                            it.startTS == r.startTS / 1000L
+                            it.startTS == r.startTS / 1000L &&
+                            !Suscripciones.esDeSuscripcion(context, it.calendarId)
                     }
                     huerfana?.id?.let { context.eventsDB.deleteEvents(listOf(it)) }
                 }
@@ -195,7 +201,14 @@ internal object SyncRunner {
     }
 
     private fun pushLocal(context: Context) {
+        val deSuscripcion = Suscripciones.ids(context)
         for (local in context.eventsDB.getDirtyEvents()) {
+            // Lo que viene de un calendario de fuera no se sube nunca: es de solo lectura.
+            if (deSuscripcion.contains(local.calendarId)) {
+                local.dirty = 0
+                context.eventsDB.update(local)
+                continue
+            }
             val sobre = sobreDe(context, local) ?: continue
             val saved = try {
                 SyncApi.push(sobre)

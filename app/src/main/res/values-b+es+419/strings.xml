@@ -269,4 +269,22 @@
     <string name="faq_5_text">Comprueba la batería y las opciones de notificación, asegúrate de que los recordatorios no estén bloqueados y de que se permita la ejecución de la aplicación en segundo plano. En esta página web &lt;a href=https://dontkillmyapp.com&gt;https://dontkillmyapp.com&lt;/a&gt; encontrarás consejos útiles.</string>
     <string name="faq_4_text">Sí, lo hace. De forma predeterminada, todos los eventos se crean en su zona horaria actual. Si desea cambiar la zona horaria de un evento, primero deberá habilitar el selector de zona horaria en la configuración de la aplicación y luego cambiarlo en la pantalla Detalles del evento. Está deshabilitado de forma predeterminada ya que la mayoría de las personas no lo necesitarán.</string>
     <string name="faq_3_text">Tanto las notificaciones como el sonido de notificación dependen del sistema en gran parte. Si no suenan las notificaciones, entra en los ajustes de la aplicación, pulsa en la opción de \"Tipo de sonido usado en recordatorios\" y cámbialo a una opción diferente. Si continúa fallando, comprueba en las opciones de sonido que la opción seleccionada no esté silenciada.</string>
+
+    <!-- Suscripciones a calendarios de fuera -->
+    <string name="suscripciones">Suscripciones</string>
+    <string name="suscripciones_vacio">Todavía no hay calendarios de fuera.\nToca el botón de abajo y pega una dirección .ics.</string>
+    <string name="suscripciones_agregar">Añadir suscripción</string>
+    <string name="suscripciones_nombre">Nombre (por ejemplo, Real Madrid)</string>
+    <string name="suscripciones_url">Dirección .ics</string>
+    <string name="suscripciones_url_mala">Esa dirección no sirve</string>
+    <string name="suscripciones_actualizando">Actualizando…</string>
+    <string name="suscripciones_fallo">No se pudo actualizar</string>
+    <string name="suscripciones_listas">%d eventos de fuera</string>
+    <string name="suscripciones_quitar">Quitar suscripción</string>
+    <string name="suscripciones_quitar_confirmar">¿Quitar %s? Sus eventos desaparecen de la app.</string>
+    <string name="suscripciones_nunca">sin leer todavía</string>
+    <string name="suscripciones_estado_ok">%1$d eventos · leído %2$s</string>
+    <string name="suscripciones_estado_error">Error: %1$s · %2$s</string>
+    <string name="suscripciones_solo_lectura">Calendario de fuera · solo lectura</string>
+    <string name="suscripciones_no_editable">Los eventos de un calendario de fuera no se editan ni se borran.</string>
 </resources>

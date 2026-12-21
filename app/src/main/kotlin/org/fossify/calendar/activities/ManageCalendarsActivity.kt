@@ -1,5 +1,6 @@
 package org.fossify.calendar.activities
 
+import android.content.Intent
 import android.os.Bundle
 import org.fossify.calendar.R
 import org.fossify.calendar.adapters.ManageCalendarsAdapter
@@ -54,6 +55,7 @@ class ManageCalendarsActivity : SimpleActivity(), DeleteCalendarsListener {
         binding.manageCalendarsToolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.add_calendar -> showEditCalendarDialog()
+                R.id.suscripciones -> startActivity(Intent(this, SuscripcionesActivity::class.java))
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
