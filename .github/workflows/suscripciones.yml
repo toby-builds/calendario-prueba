@@ -81,9 +81,7 @@ jobs:
           # 1) Abrir una vez para que se cree la base y las preferencias, y poner la contrasena
           #    del calendario (sin ella el dialogo de creacion tapa la vista del mes).
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
-          sleep 14
-          python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
-          sleep 4
+          sleep 12
           adb shell am force-stop "$PACKAGE"
           sleep 2
 
@@ -101,7 +99,10 @@ jobs:
 
           # 3) Abrir la app: al arrancar baja la suscripcion y mete los eventos.
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
-          sleep 30
+          sleep 20
+          # La app pide crear la contrasena del calendario al abrir: sin eso el dialogo tapa el mes.
+          python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
+          sleep 10
           adb exec-out screencap -p > evidencia/s4-mes.png
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
           sleep 6
