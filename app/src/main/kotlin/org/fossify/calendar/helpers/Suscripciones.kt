@@ -231,6 +231,33 @@ object Suscripciones {
         }
     }
 
+    /** El aviso que el puso a mano en un evento de una suscripcion, si lo puso. */
+    fun avisoManual(context: Context, uid: String): Int? {
+        if (uid.isBlank()) return null
+        return try {
+            val o = org.json.JSONObject(context.config.suscripcionesAvisosManual)
+            if (o.has(uid)) o.getInt(uid) else null
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /** Guarda el aviso puesto a mano para que no se pierda al releer el .ics. */
+    fun guardarAvisoManual(context: Context, uid: String, minutos: Int) {
+        if (uid.isBlank()) return
+        val o = try {
+            org.json.JSONObject(context.config.suscripcionesAvisosManual)
+        } catch (t: Throwable) {
+            org.json.JSONObject()
+        }
+        try {
+            o.put(uid, minutos)
+            context.config.suscripcionesAvisosManual = o.toString()
+        } catch (t: Throwable) {
+            // si no se puede guardar, el aviso dura hasta la proxima lectura
+        }
+    }
+
     fun normalizarUrl(url: String): String? {
         var limpia = url.trim()
         if (limpia.isEmpty()) {
@@ -327,6 +354,9 @@ object Suscripciones {
         }
         val ahora = System.currentTimeMillis()
         for (e in eventos) {
+            // El aviso que el puso a mano manda sobre el del .ics: si no, se le borraria
+            // cada vez que la app relee el calendario.
+            val avisoPuesto = avisoManual(context, e.uid.take(180))
             val evento = Event(
                 id = null,
                 startTS = e.startTS,
@@ -338,6 +368,7 @@ object Suscripciones {
                 // VALARM), se respeta tal cual y no se duplica. Si no trae ninguno, se pone el
                 // aviso por defecto de la app. Los eventos de todo el dia no suenan.
                 reminder1Minutes = when {
+                    avisoPuesto != null -> avisoPuesto
                     e.minutosAviso != REMINDER_OFF -> e.minutosAviso
                     e.todoElDia -> REMINDER_OFF
                     else -> context.config.defaultReminder1

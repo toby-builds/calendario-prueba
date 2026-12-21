@@ -19,6 +19,7 @@ class Config(context: Context) : BaseConfig(context) {
         private const val ACENTO_V3_SEMBRADO = "acento_v3_sembrado"
         private const val SUSCRIPCIONES_JSON = "suscripciones_json"
         private const val SUSCRIPCIONES_AVISOS_APLICADOS = "suscripciones_avisos_aplicados"
+        private const val SUSCRIPCIONES_AVISOS_MANUAL = "suscripciones_avisos_manual"
         const val ACENTO_VINO = 0xFFB03A46.toInt()
         fun newInstance(context: Context) = Config(context)
     }
@@ -42,6 +43,11 @@ class Config(context: Context) : BaseConfig(context) {
     var suscripcionesJson: String
         get() = prefs.getString(SUSCRIPCIONES_JSON, "") ?: ""
         set(v) = prefs.edit().putString(SUSCRIPCIONES_JSON, v).apply()
+
+    // Avisos que el puso a mano en eventos de una suscripcion, por identificador del evento.
+    var suscripcionesAvisosManual: String
+        get() = prefs.getString(SUSCRIPCIONES_AVISOS_MANUAL, "") ?: ""
+        set(v) = prefs.edit().putString(SUSCRIPCIONES_AVISOS_MANUAL, v).apply()
 
     // Una sola vez por instalacion: rehacer los eventos viejos para que lleven el aviso del .ics.
     var suscripcionesAvisosAplicados: Boolean

@@ -367,4 +367,5 @@
     <string name="suscripciones_solo_lectura">Calendario de fuera · solo lectura</string>
     <string name="suscripciones_no_editable">Los eventos de un calendario de fuera no se editan ni se borran.</string>
     <string name="icono_calendario">Icono (opcional, un emoji)</string>
+    <string name="suscripciones_aviso_guardado">Aviso guardado</string>
 </resources>

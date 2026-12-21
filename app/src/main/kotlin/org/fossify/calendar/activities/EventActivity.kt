@@ -680,11 +680,11 @@ class EventActivity : SimpleActivity() {
             binding.eventDescription.isFocusable = false
             binding.barraFlotante.visibility = View.GONE
             binding.eventToolbar.menu.findItem(R.id.delete)?.isVisible = false
-            binding.eventToolbar.menu.findItem(R.id.save)?.isVisible = false
+            // Guardar se queda: el aviso si se puede cambiar y hay que poder guardarlo.
+            binding.eventToolbar.menu.findItem(R.id.save)?.isVisible = true
             val filas = listOf(
                 binding.eventAllDayHolder, binding.eventStartDate, binding.eventStartTime,
                 binding.eventEndDate, binding.eventEndTime, binding.eventTimeZone,
-                binding.eventReminder1, binding.eventReminder1Type,
                 binding.eventReminder2, binding.eventReminder2Type,
                 binding.eventReminder3, binding.eventReminder3Type,
                 binding.eventRepetition, binding.eventRepetitionRule, binding.eventRepetitionLimit,
@@ -2004,6 +2004,25 @@ class EventActivity : SimpleActivity() {
         shareEvents(arrayListOf(mEvent.id!!))
     }
 
+    /** Guarda solo el aviso de un evento de una suscripcion y lo recuerda para las relecturas. */
+    private fun guardarSoloAviso() {
+        val uid = mEvent.importId
+        mEvent.reminder1Minutes = mReminder1Minutes
+        mEvent.reminder1Type = mReminder1Type
+        ensureBackgroundThread {
+            try {
+                eventsDB.insertOrUpdate(mEvent)
+                Suscripciones.guardarAvisoManual(applicationContext, uid, mReminder1Minutes)
+                runOnUiThread {
+                    toast(R.string.suscripciones_aviso_guardado)
+                    finish()
+                }
+            } catch (t: Throwable) {
+                runOnUiThread { toast(org.fossify.commons.R.string.unknown_error_occurred) }
+            }
+        }
+    }
+
     private fun deleteEvent() {
         if (mEvent.id == null) {
             return
@@ -2064,7 +2083,8 @@ class EventActivity : SimpleActivity() {
 
     private fun saveEvent() {
         if (esSoloLectura()) {
-            toast(R.string.suscripciones_no_editable)
+            // De un evento de fuera solo se toca el aviso: el resto lo manda el .ics.
+            guardarSoloAviso()
             return
         }
         val newTitle = binding.eventTitle.value
