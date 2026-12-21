@@ -19,7 +19,7 @@ jobs:
           mkdir -p evidencia
           curl -sSL --max-time 300 -o /tmp/calendario-1.6.85.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.85.apk
           curl -sSL --max-time 300 -o /tmp/calendario-1.6.86.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.86.apk
-          curl -sSL --max-time 300 -o /tmp/calendario-1.6.87.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.87.apk
+          curl -sSL --max-time 300 -o /tmp/calendario-1.6.88.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.88.apk
           ls -l /tmp/calendario-*.apk | tee evidencia/apks.txt
           sha256sum /tmp/calendario-*.apk | tee -a evidencia/apks.txt
 
@@ -46,7 +46,7 @@ jobs:
           adb shell svc wifi enable || true
           adb shell settings put global airplane_mode_on 0 || true
           sleep 3
-          timeout 700 python3 ci/captura_187a.py
+          timeout 800 python3 ci/captura_188.py
           CODIGO=$?
           timeout 30 adb logcat -d -b crash > evidencia/crash-final.txt || true
           echo "codigo: $CODIGO" | tee -a evidencia/resumen.txt
@@ -70,6 +70,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidencia-187
+          name: evidencia-188
           path: evidencia/
           if-no-files-found: warn
