@@ -68,11 +68,17 @@ jobs:
           adb shell svc data enable || true
           adb shell settings put global airplane_mode_on 0 || true
           sleep 3
-          adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee evidencia/red.txt || true
+          adb shell "ping -c 1 -W 4 8.8.8.8" 2>&1 | tee evidencia/red.txt || true
+          adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee -a evidencia/red.txt || true
+          adb shell dumpsys connectivity 2>/dev/null | grep -m3 -i "NetworkAgentInfo\|Active default" | tee -a evidencia/red.txt || true
 
           SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
+          # La pantalla no esta exportada (y hace bien): se abre con el uid de la propia app.
           adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/arranque.txt || true
-          sleep 6
+          if ! grep -q "Status: ok" evidencia/arranque.txt; then
+            adb shell run-as "$PACKAGE" am start -W -n "$SUSC" 2>&1 | tee -a evidencia/arranque.txt || true
+          fi
+          sleep 8
           adb exec-out screencap -p > evidencia/s1-vacio.png
 
           python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar_xy.py 540 2280
@@ -87,7 +93,7 @@ jobs:
           sleep 2
           adb exec-out screencap -p > evidencia/s2-dialogo.png
           python3 ci/tocar.py "Aceptar" || python3 ci/tocar.py "OK" || python3 ci/tocar_xy.py 880 1450
-          sleep 15
+          sleep 25
           adb exec-out screencap -p > evidencia/s3-lista.png
           adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui3.xml > evidencia/s3-lista.xml || true
