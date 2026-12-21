@@ -1579,29 +1579,32 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                         resources.getDimensionPixelSize(R.dimen.cajon_fila_alto)
                     )
 
-                    // Caja de ancho fijo: los nombres quedan alineados aunque la fila lleve uno o dos emojis.
-                    val cajaEmoji = android.widget.LinearLayout(this)
-                    cajaEmoji.orientation = android.widget.LinearLayout.HORIZONTAL
-                    cajaEmoji.gravity = android.view.Gravity.CENTER_VERTICAL
-                    fila.addView(cajaEmoji, android.widget.LinearLayout.LayoutParams(
-                        (34 * densidad).toInt(),
-                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        marginEnd = (6 * densidad).toInt()
-                    })
-                    val emojis = org.fossify.calendar.helpers.EmojiCalendario.para(calendario.title)
-                    emojis.forEachIndexed { indice, simbolo ->
-                        val vistaEmoji = android.widget.TextView(this)
-                        vistaEmoji.text = simbolo
-                        vistaEmoji.textSize = 14f
-                        vistaEmoji.includeFontPadding = false
-                        cajaEmoji.addView(vistaEmoji, android.widget.LinearLayout.LayoutParams(
+                    // El hueco del emoji solo existe si hay emoji: sin el, el nombre va pegado a
+                    // la casilla de color y no separado a media fila.
+                    val emojis = org.fossify.calendar.helpers.EmojiCalendario.para(calendario)
+                    if (emojis.isNotEmpty()) {
+                        val cajaEmoji = android.widget.LinearLayout(this)
+                        cajaEmoji.orientation = android.widget.LinearLayout.HORIZONTAL
+                        cajaEmoji.gravity = android.view.Gravity.CENTER_VERTICAL
+                        fila.addView(cajaEmoji, android.widget.LinearLayout.LayoutParams(
                             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
                             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
                         ).apply {
-                            // Aire de 10 px entre los dos emojis cuando van juntos.
-                            if (indice < emojis.size - 1) marginEnd = 10
+                            marginEnd = (6 * densidad).toInt()
                         })
+                        emojis.forEachIndexed { indice, simbolo ->
+                            val vistaEmoji = android.widget.TextView(this)
+                            vistaEmoji.text = simbolo
+                            vistaEmoji.textSize = 14f
+                            vistaEmoji.includeFontPadding = false
+                            cajaEmoji.addView(vistaEmoji, android.widget.LinearLayout.LayoutParams(
+                                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply {
+                                // Aire de 10 px entre los dos emojis cuando van juntos.
+                                if (indice < emojis.size - 1) marginEnd = 10
+                            })
+                        }
                     }
 
                     val nombre = android.widget.TextView(this)
