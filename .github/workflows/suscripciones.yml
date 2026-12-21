@@ -81,8 +81,12 @@ jobs:
           SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
           timeout 60 adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/arranque.txt || true
           sleep 8
-          # El aviso de "version falsa" de la libreria base sale al abrir: se cierra antes de tocar nada.
-          python3 ci/tocar.py "De acuerdo" || true
+          # El aviso de "version falsa" de la libreria base sale al abrir. Se cierra tocando
+          # el boton en su sitio exacto (el texto del aviso lleva un enlace que abre el navegador,
+          # asi que buscarlo por texto es mala idea). Si ya no esta, el toque cae en el vacio.
+          adb shell input tap 811 1379 || true
+          sleep 2
+          adb shell input tap 811 1379 || true
           sleep 3
           adb exec-out screencap -p > evidencia/s1-vacio.png
 
