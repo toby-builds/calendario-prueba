@@ -91,13 +91,11 @@ jobs:
           sleep 3
 
           # 2) Sacar base y preferencias, ya con la base creada, sembrar la suscripcion y devolverlas.
-          for intento in 1 2 3 4; do
-            adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
-            tam=$(stat -c %s /tmp/events.db 2>/dev/null || echo 0)
-            echo "intento $intento: events.db $tam bytes"
-            if [ "$tam" -gt 8000 ]; then break; fi
-            sleep 6
-          done
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-shm > /tmp/events.db-shm || true
+          # La app escribe en WAL: hay que fusionarlo antes de tocar la base.
+          python3 ci/checkpoint.py /tmp/events.db | tee -a evidencia/archivos.txt || true
           adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs.xml || true
           cp /tmp/Prefs.xml evidencia/Prefs.xml || true
           ls -l /tmp/events.db /tmp/Prefs.xml | tee evidencia/archivos.txt || true
