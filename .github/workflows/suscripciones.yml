@@ -78,21 +78,31 @@ jobs:
 
           # En la compilacion de prueba la pantalla si esta exportada (src/debug), asi que
           # se abre directo, sin depender de menus ni del aviso de version falsa.
-          SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
-          # Se agrega la suscripcion por intent: es el mismo camino que el boton, sin depender
-          # de toques ni de que el teclado del emulador escriba bien una direccion.
-          timeout 60 adb shell am start -W -n "$SUSC" \
-            --es nombre RealMadrid \
-            --es url "https://ics.fixtur.es/v2/real-madrid.ics" 2>&1 | tee evidencia/arranque.txt || true
-          sleep 6
-          # El aviso de "version falsa" se cierra con Atras (es un dialogo cancelable).
-          adb shell input keyevent 4 || true
+          # 1) Abrir una vez para que se cree la base y las preferencias.
+          timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 12
+          adb shell am force-stop "$PACKAGE"
           sleep 2
-          adb shell dumpsys activity top 2>/dev/null | grep -m2 -i "intent" | tee evidencia/intent.txt || true
-          sleep 20
+
+          # 2) Sacar base y preferencias, sembrar la suscripcion y devolverlas.
+          adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
+          adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
+          adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs.xml || true
+          ls -l /tmp/events.db /tmp/Prefs.xml | tee evidencia/archivos.txt || true
+          python3 ci/sembrar_suscripcion.py /tmp/events.db /tmp/Prefs.xml | tee -a evidencia/archivos.txt
+          adb push /tmp/events.db /data/local/tmp/events.db >/dev/null
+          adb push /tmp/Prefs.xml /data/local/tmp/Prefs.xml >/dev/null
+          adb shell run-as "$PACKAGE" rm -f databases/events.db-wal databases/events.db-shm
+          adb shell run-as "$PACKAGE" cp /data/local/tmp/events.db databases/events.db
+          adb shell run-as "$PACKAGE" cp /data/local/tmp/Prefs.xml shared_prefs/Prefs.xml
+
+          # 3) Abrir la app: al arrancar baja la suscripcion y mete los eventos.
+          timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 30
+          adb exec-out screencap -p > evidencia/s4-mes.png
+          adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
+          sleep 6
           adb exec-out screencap -p > evidencia/s3-lista.png
-          adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1 || true
-          adb shell cat /sdcard/ui3.xml > evidencia/s3-lista.xml || true
 
           # Los eventos tienen que estar ya en el calendario, junto a los suyos.
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" 2>&1 | tee evidencia/arranque2.txt || true
