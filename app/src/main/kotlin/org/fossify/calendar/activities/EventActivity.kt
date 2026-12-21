@@ -880,6 +880,14 @@ class EventActivity : SimpleActivity() {
         val evento = mCapturaEventos.getOrNull(indice) ?: return
         binding.eventTitle.setText(evento.titulo)
         binding.eventLocation.setText(evento.lugar)
+        if (CapturaFechas.horaInventada(evento.horaInicio, evento.horaFin)) {
+            // La imagen no traia hora: el evento va sin hora, no a las doce de la noche.
+            if (!binding.eventAllDay.isChecked) {
+                binding.eventAllDay.isChecked = true
+            }
+            updateTexts()
+            return
+        }
         val inicio = CapturaFechas.millis(evento.fecha, evento.horaInicio)
         if (inicio != null) {
             mEventStartDateTime = Formatter.getDateTimeFromTS(inicio / 1000L)

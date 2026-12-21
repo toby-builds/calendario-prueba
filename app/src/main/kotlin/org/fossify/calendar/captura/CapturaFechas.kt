@@ -58,6 +58,18 @@ object CapturaFechas {
     fun todoElDia(horaInicio: String, todoElDiaMarcado: Boolean): Boolean =
         todoElDiaMarcado || horaInicio.trim().isEmpty()
 
+    /**
+     * El lector de hoy, cuando la imagen no trae hora, devuelve 00:00 de inicio y 02:00 de fin
+     * (el propio lector suma dos horas). Eso no es una hora: es medianoche inventada. Se
+     * reconoce por esa firma exacta para no crear un evento a las 12 de la noche.
+     */
+    fun horaInventada(horaInicio: String, horaFin: String): Boolean {
+        val inicio = horaInicio.trim()
+        val fin = horaFin.trim()
+        val esMedianoche = inicio == "00:00" || inicio == "0:00" || inicio.isEmpty()
+        return esMedianoche && (fin.isEmpty() || fin == "02:00" || fin == "2:00")
+    }
+
     /** La hora, en minutos desde medianoche, aplicada al mismo dia que [inicio]. */
     private fun horaEnElDiaDe(inicio: Long, hora: String): Long? {
         val minutos = minutosDelDia(hora) ?: return null
