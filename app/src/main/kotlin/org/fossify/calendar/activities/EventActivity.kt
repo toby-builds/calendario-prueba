@@ -239,7 +239,7 @@ class EventActivity : SimpleActivity() {
             return
         }
 
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.eventNestedScrollview))
+        setupEdgeToEdge(padBottomSystem = listOf(binding.eventNestedScrollview))
         // La barra flotante del formulario (barra_flotante, activity_event.xml) se dibujaba
         // debajo de la barra del sistema: setupEdgeToEdge solo rellena el borde de abajo del
         // scroll, asi que el chulo y el menu quedaban tapados. Se le suma el alto de arriba.
