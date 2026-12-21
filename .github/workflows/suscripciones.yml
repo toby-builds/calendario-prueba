@@ -70,7 +70,7 @@ jobs:
           adb shell settings put global airplane_mode_on 0 || true
           sleep 3
           adb logcat -c
-          python3 ci/captura_calendarios.py
+          python3 ci/captura_filtro.py
           CODIGO=$?
           adb logcat -d -b crash > evidencia/crash.txt || true
           echo "codigo: $CODIGO" | tee -a evidencia/resumen.txt
@@ -94,6 +94,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidencia-calendarios
+          name: evidencia-filtro
           path: evidencia/
           if-no-files-found: warn
