@@ -395,6 +395,8 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
         super.onResume()
         // Al volver de editar, guardar o borrar un evento, la vista se repinta aqui mismo.
         refreshViewPager()
+        // Y el cajon, por si creo o borro un calendario desde Gestionar calendarios.
+        pintarCalendariosDelCajon()
         empezarAEscucharEventos()
         SyncScheduler.pullOnOpen(this)
         // Suscripciones de fuera: si pasaron 6 horas, se bajan en un hilo aparte.
