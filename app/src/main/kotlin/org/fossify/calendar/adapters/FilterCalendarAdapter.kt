@@ -61,7 +61,7 @@ class FilterCalendarAdapter(
                     activity.getProperPrimaryColor(),
                     activity.getProperBackgroundColor()
                 )
-                filterCalendarCheckbox.text = calendar.getDisplayTitle()
+                filterCalendarCheckbox.text = calendar.getDisplayTitleConIcono()
                 filterCalendarColor.setFillWithStroke(
                     calendar.color,
                     activity.getProperBackgroundColor()

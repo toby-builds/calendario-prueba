@@ -95,7 +95,7 @@ class SelectCalendarDialog(
     private fun addRadioButton(calendar: CalendarEntity) {
         val radioBinding = RadioButtonWithColorBinding.inflate(activity.layoutInflater)
         (radioBinding.dialogRadioButton).apply {
-            text = calendar.getDisplayTitle()
+            text = calendar.getDisplayTitleConIcono()
             isChecked = calendar.id == currCalendar
             id = calendar.id!!.toInt()
         }

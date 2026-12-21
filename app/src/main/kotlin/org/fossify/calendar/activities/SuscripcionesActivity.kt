@@ -15,8 +15,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
 import org.fossify.calendar.R
+import org.fossify.calendar.extensions.calendarsDB
 import org.fossify.calendar.helpers.Suscripcion
 import org.fossify.calendar.helpers.Suscripciones
+import org.fossify.calendar.models.CalendarEntity
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.toast
@@ -90,6 +92,19 @@ class SuscripcionesActivity : SimpleActivity() {
         adaptador.notifyDataSetChanged()
         lista.visibility = if (suscripciones.isEmpty()) View.GONE else View.VISIBLE
         vacio.visibility = if (suscripciones.isEmpty()) View.VISIBLE else View.GONE
+        // El nombre, el color y el icono buenos son los del calendario: si se cambian en
+        // Gestionar calendarios, aqui tienen que verse igual. La base se lee fuera del hilo.
+        ensureBackgroundThread {
+            val mapa = try {
+                calendarsDB.getCalendars().mapNotNull { c -> c.id?.let { it to c } }.toMap()
+            } catch (ignorado: Exception) {
+                emptyMap()
+            }
+            runOnUiThread {
+                adaptador.calendarios = mapa
+                adaptador.notifyDataSetChanged()
+            }
+        }
     }
 
     private fun pedirDatos() {
@@ -201,6 +216,7 @@ class SuscripcionesActivity : SimpleActivity() {
 
     private class Adaptador(private val actividad: SuscripcionesActivity) : RecyclerView.Adapter<Fila>() {
         var datos: List<Suscripcion> = emptyList()
+        var calendarios: Map<Long, CalendarEntity> = emptyMap()
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Fila {
             val caja = LinearLayout(parent.context).apply {
@@ -231,8 +247,9 @@ class SuscripcionesActivity : SimpleActivity() {
 
         override fun onBindViewHolder(holder: Fila, position: Int) {
             val s = datos[position]
-            holder.nombre.text = s.nombre
-            holder.nombre.setTextColor(s.color)
+            val calendario = calendarios[s.id]
+            holder.nombre.text = calendario?.getDisplayTitleConIcono() ?: s.nombre
+            holder.nombre.setTextColor(calendario?.color ?: s.color)
             holder.detalle.text = s.url
             holder.detalle.setTextColor(actividad.getProperTextColor())
             val cuando = if (s.ultimaLectura > 0) {

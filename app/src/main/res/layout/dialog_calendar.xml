@@ -27,6 +27,25 @@
 
     </org.fossify.commons.views.MyTextInputLayout>
 
+    <org.fossify.commons.views.MyTextInputLayout
+        android:id="@+id/type_icono_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/activity_margin"
+        android:hint="@string/icono_calendario">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/type_icono"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textNoSuggestions"
+            android:maxLength="4"
+            android:singleLine="true"
+            android:textCursorDrawable="@null"
+            android:textSize="@dimen/bigger_text_size" />
+
+    </org.fossify.commons.views.MyTextInputLayout>
+
     <org.fossify.commons.views.MyTextView
         android:id="@+id/type_color_label"
         android:layout_width="wrap_content"

@@ -196,7 +196,7 @@ class DayFragment : Fragment() {
             binding.root.background = android.graphics.drawable.ColorDrawable(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.fondo_calco))
             val nombres = HashMap<Long, String>()
             try {
-                requireContext().calendarsDB.getCalendars().forEach { it.id?.let { id -> nombres[id] = it.getDisplayTitle() } }
+                requireContext().calendarsDB.getCalendars().forEach { it.id?.let { id -> nombres[id] = it.getDisplayTitleConIcono() } }
             } catch (ignorado: Exception) {
             }
             // La cabecera tiene que leerse sobre el crema, aunque el telefono este en oscuro.

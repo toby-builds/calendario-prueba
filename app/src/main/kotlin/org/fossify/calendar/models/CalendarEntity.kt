@@ -14,10 +14,17 @@ data class CalendarEntity(
     @ColumnInfo(name = "caldav_calendar_id") var caldavCalendarId: Int = 0,
     @ColumnInfo(name = "caldav_display_name") var caldavDisplayName: String = "",
     @ColumnInfo(name = "caldav_email") var caldavEmail: String = "",
-    @ColumnInfo(name = "type") var type: Int = OTHER_EVENT
+    @ColumnInfo(name = "type") var type: Int = OTHER_EVENT,
+    @ColumnInfo(name = "icono") var icono: String = ""
 ) {
     fun getDisplayTitle() =
         if (caldavCalendarId == 0) title else "$caldavDisplayName ($caldavEmail)"
+
+    /** Nombre con el icono delante, para las listas. El icono va aparte del nombre. */
+    fun getDisplayTitleConIcono(): String {
+        val base = getDisplayTitle()
+        return if (icono.isBlank()) base else "$icono $base"
+    }
 
     fun isSyncedCalendar() = caldavCalendarId != 0
 }

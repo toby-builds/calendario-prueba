@@ -94,7 +94,7 @@ class ManageCalendarsAdapter(
     private fun setupView(view: View, calendar: CalendarEntity) {
         ItemCalendarBinding.bind(view).apply {
             eventItemFrame.isSelected = selectedKeys.contains(calendar.id?.toInt())
-            calendarTitle.text = calendar.getDisplayTitle()
+            calendarTitle.text = calendar.getDisplayTitleConIcono()
             calendarColor.setFillWithStroke(calendar.color, activity.getProperBackgroundColor())
             calendarTitle.setTextColor(textColor)
 

@@ -37,6 +37,7 @@ class EditCalendarDialog(
         binding.apply {
             setupColor(typeColor)
             typeTitle.setText(calendar!!.title)
+            typeIcono.setText(calendar!!.icono)
             typeColor.setOnClickListener {
                 if (calendar?.caldavCalendarId == 0) {
                     ColorPickerDialog(
@@ -76,7 +77,7 @@ class EditCalendarDialog(
                     alertDialog.showKeyboard(binding.typeTitle)
                     alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                         ensureBackgroundThread {
-                            calendarConfirmed(binding.typeTitle.value, alertDialog)
+                            calendarConfirmed(binding.typeTitle.value, binding.typeIcono.value, alertDialog)
                         }
                     }
                 }
@@ -87,10 +88,13 @@ class EditCalendarDialog(
         view.setFillWithStroke(calendar!!.color, activity.getProperBackgroundColor())
     }
 
-    private fun calendarConfirmed(title: String, dialog: AlertDialog) {
+    private fun calendarConfirmed(title: String, icono: String, dialog: AlertDialog) {
         val calendarClass = calendar?.type ?: OTHER_EVENT
+        // Los calendarios propios y los de fuera comparten tipo, asi que buscar "otro del
+        // mismo tipo" daba el nombre por ocupado y no dejaba renombrar con dos o mas
+        // suscripciones. Para esos se compara por nombre; CalDAV se queda como estaba.
         val calendarId = if (calendarClass == OTHER_EVENT) {
-            activity.eventsHelper.getCalendarIdWithTitle(title)
+            activity.eventsHelper.getIdDeCalendarioLocalPorNombre(title)
         } else {
             activity.eventsHelper.getCalendarIdWithClass(calendarClass)
         }
@@ -109,6 +113,7 @@ class EditCalendarDialog(
         }
 
         calendar!!.title = title
+        calendar!!.icono = icono.trim().take(4)
         if (calendar!!.caldavCalendarId != 0) {
             calendar!!.caldavDisplayName = title
         }

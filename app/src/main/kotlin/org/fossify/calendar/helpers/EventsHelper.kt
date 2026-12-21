@@ -102,6 +102,9 @@ class EventsHelper(val context: Context) {
 
     fun getCalendarIdWithClass(classId: Int) = calendarsDB.getCalendarIdWithClass(classId) ?: -1L
 
+    fun getIdDeCalendarioLocalPorNombre(title: String) =
+        calendarsDB.getLocalCalendarIdWithTitle(title) ?: -1L
+
     private fun getLocalCalendarIdWithTitle(title: String) =
         calendarsDB.getLocalCalendarIdWithTitle(title) ?: -1L
 
