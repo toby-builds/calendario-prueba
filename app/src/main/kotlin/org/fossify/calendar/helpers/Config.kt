@@ -18,6 +18,7 @@ class Config(context: Context) : BaseConfig(context) {
         private const val ACENTO_V2_SEMBRADO = "acento_v2_sembrado"
         private const val ACENTO_V3_SEMBRADO = "acento_v3_sembrado"
         private const val SUSCRIPCIONES_JSON = "suscripciones_json"
+        private const val SUSCRIPCIONES_AVISOS_APLICADOS = "suscripciones_avisos_aplicados"
         const val ACENTO_VINO = 0xFFB03A46.toInt()
         fun newInstance(context: Context) = Config(context)
     }
@@ -41,6 +42,11 @@ class Config(context: Context) : BaseConfig(context) {
     var suscripcionesJson: String
         get() = prefs.getString(SUSCRIPCIONES_JSON, "") ?: ""
         set(v) = prefs.edit().putString(SUSCRIPCIONES_JSON, v).apply()
+
+    // Una sola vez por instalacion: rehacer los eventos viejos para que lleven el aviso del .ics.
+    var suscripcionesAvisosAplicados: Boolean
+        get() = prefs.getBoolean(SUSCRIPCIONES_AVISOS_APLICADOS, false)
+        set(v) = prefs.edit().putBoolean(SUSCRIPCIONES_AVISOS_APLICADOS, v).apply()
 
     var showWeekNumbers: Boolean
         get() = prefs.getBoolean(WEEK_NUMBERS, false)

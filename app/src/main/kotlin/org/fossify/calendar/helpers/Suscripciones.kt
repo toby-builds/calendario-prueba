@@ -231,6 +231,10 @@ object Suscripciones {
         if (lista.isEmpty()) {
             return Resumen(0, 0, 0, emptyList())
         }
+        // Los eventos que ya estaban guardados se crearon sin aviso. Al llegar esta version
+        // hay que rehacerlos una vez para que el aviso del .ics les llegue tambien a ellos.
+        val faltanAvisos = !context.config.suscripcionesAvisosAplicados
+        val refrescar = forzar || faltanAvisos
         val ahora = System.currentTimeMillis()
         val desde = ahora / 1000L - 30L * 86400L
         val hasta = ahora / 1000L + 365L * 86400L
@@ -250,7 +254,7 @@ object Suscripciones {
                 nuevaLista.add(s)
                 continue
             }
-            val toca = forzar || s.ultimaLectura <= 0L || (ahora - s.ultimaLectura) >= REFRESCO_MS
+            val toca = refrescar || s.ultimaLectura <= 0L || (ahora - s.ultimaLectura) >= REFRESCO_MS
             if (!toca) {
                 nuevaLista.add(s)
                 continue
@@ -270,6 +274,11 @@ object Suscripciones {
             }
         }
 
+        // La marca solo se pone cuando de verdad se rehizo alguna: si no habia internet,
+        // se reintenta en la siguiente pasada.
+        if (soloId == null && (actualizadas > 0 || lista.isEmpty())) {
+            context.config.suscripcionesAvisosAplicados = true
+        }
         guardar(context, nuevaLista)
         if (actualizadas > 0) {
             try {
