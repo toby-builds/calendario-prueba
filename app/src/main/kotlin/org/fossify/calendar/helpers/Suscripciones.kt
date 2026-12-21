@@ -181,6 +181,9 @@ object Suscripciones {
      * Actualiza las suscripciones que ya tocan (cada 6 horas) o todas si se pide.
      * Una que falle no toca a las demas: se guarda su error y se queda con lo ultimo bueno.
      */
+    // Sincronizada: si la app baja al abrir y el trabajo de fondo baja a la vez, la segunda
+    // espera. Sin esto las dos borraban y volvian a meter, y los eventos salian duplicados.
+    @Synchronized
     fun actualizar(context: Context, forzar: Boolean = false, soloId: Long? = null): Resumen {
         val lista = todas(context)
         if (lista.isEmpty()) {
