@@ -4,8 +4,8 @@ import re
 import sys
 
 texto = open(sys.argv[1], encoding="utf-8").read()
-m = re.search(r'<set name="display_calendars">(.*?)</set>', texto, re.S)
+m = re.search(r'<set name="display_event_types">(.*?)</set>', texto, re.S)
 if m:
-    print("display_calendars:", re.findall(r"<string>(.*?)</string>", m.group(1)))
+    print("display_event_types:", re.findall(r"<string>(.*?)</string>", m.group(1)))
 else:
-    print("display_calendars: NO HAY (la app los da todos por visibles)")
+    print("display_event_types: NO HAY (la app los da todos por visibles)")

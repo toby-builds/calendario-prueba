@@ -47,16 +47,20 @@ if 'name="suscripciones_json"' in texto:
 else:
     texto = texto.replace("</map>", '<string name="suscripciones_json">' + valor + "</string></map>")
 
-if 'name="display_calendars"' in texto:
+# La preferencia se llama display_event_types (la clave interna es DISPLAY_EVENT_TYPES).
+# Si el calendario nuevo no entra aqui, sus eventos se guardan pero no se pintan.
+CLAVE_VISIBLES = "display_event_types"
+if 'name="%s"' % CLAVE_VISIBLES in texto:
     texto = re.sub(
-        r'<set name="display_calendars">(.*?)</set>',
+        r'<set name="%s">(.*?)</set>' % CLAVE_VISIBLES,
         lambda m: m.group(1) + "<string>%d</string></set>" % calendario_id,
         texto,
         flags=re.S,
     )
 else:
     texto = texto.replace(
-        "</map>", '<set name="display_calendars"><string>%d</string></set></map>' % calendario_id
+        "</map>",
+        '<set name="%s"><string>%d</string></set></map>' % (CLAVE_VISIBLES, calendario_id),
     )
 
 open(prefs, "w", encoding="utf-8").write(texto)
