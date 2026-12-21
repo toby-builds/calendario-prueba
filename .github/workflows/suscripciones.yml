@@ -86,6 +86,8 @@ jobs:
           sleep 2
 
           # 2) Sacar base y preferencias, sembrar la suscripcion y devolverlas.
+          adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs3.xml || true
+          python3 ci/diag_visibles.py /tmp/Prefs3.xml | tee -a evidencia/base.txt || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db > /tmp/events.db || true
           adb exec-out run-as "$PACKAGE" cat databases/events.db-wal > /tmp/events.db-wal || true
           adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs.xml || true
@@ -114,15 +116,14 @@ jobs:
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-mes.xml || true
           adb exec-out screencap -p > evidencia/s4-mes.png
-          # Un dia con partido (6 de diciembre): la vista del dia tiene que listarlo.
-          # La app abre en vista de dia; deslizar a la izquierda avanza un dia.
-          adb shell input swipe 640 700 90 700 250 || true
-          sleep 4
-          # Subir a la manana, donde esta el partido de las 11:15.
-          adb shell input swipe 400 420 400 1250 250 || true
-          sleep 1
-          adb shell input swipe 400 420 400 1250 250 || true
-          sleep 4
+          # Un dia con partido: la app abre en vista de dia el 5; tres toques a la
+          # izquierda llevan al 2 de diciembre, con el partido de las 14:00 en pantalla.
+          adb shell input swipe 90 700 640 700 300 || true
+          sleep 3
+          adb shell input swipe 90 700 640 700 300 || true
+          sleep 3
+          adb shell input swipe 90 700 640 700 300 || true
+          sleep 5
           adb exec-out screencap -p > evidencia/s5-dia.png
           adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
@@ -147,6 +148,8 @@ jobs:
               for fila in c.execute("select datetime(start_ts,'unixepoch','-4 hours'), title, location from events where source='suscripcion' order by start_ts limit 5"):
                   print('  ', fila)
               print('subidos al servidor (no debe haber):', c.execute("select count(*) from events where source='suscripcion' and (dirty=1 or server_id!='')").fetchone())
+              print('eventos por calendario:', list(c.execute('select event_type, count(*) from events group by 1')))
+              print('fila cruda:', c.execute("select id,event_type,start_ts,end_ts,repeat_interval,flags,source,dirty,server_id from events where source='suscripcion' limit 1").fetchone())
           except Exception as e:
               print('no se pudo leer la base:', e)
           PY
