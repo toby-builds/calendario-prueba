@@ -18,6 +18,16 @@ object EmojiCalendario {
         listOf("personal", "privado") to listOf("\uD83D\uDE0E", "\uD83D\uDCAA"),
     )
 
+    /**
+     * El icono que el puso a mano en el calendario manda. Si no puso ninguno, se sigue
+     * adivinando por el nombre, como antes.
+     */
+    fun para(calendario: org.fossify.calendar.models.CalendarEntity?): List<String> {
+        val icono = calendario?.icono?.trim().orEmpty()
+        if (icono.isNotEmpty()) return listOf(icono)
+        return para(calendario?.title)
+    }
+
     fun para(titulo: String?): List<String> {
         if (titulo.isNullOrBlank()) return emptyList()
         val limpio = Normalizer.normalize(titulo.lowercase(), Normalizer.Form.NFD)
