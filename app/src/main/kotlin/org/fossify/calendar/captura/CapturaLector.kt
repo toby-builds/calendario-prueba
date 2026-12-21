@@ -116,7 +116,9 @@ object CapturaLector {
                 "camino=texto ocr=${msOcr}ms total=${System.currentTimeMillis() - inicio}ms " +
                     "eventos=${eventos.size} error=${respuesta.first}"
             )
-            if (eventos.isNotEmpty() || respuesta.first == null) {
+            // Si el texto no dio ningun evento, se prueba con la imagen: el texto puede venir
+            // desordenado y la imagen dice mas.
+            if (eventos.isNotEmpty()) {
                 return Lectura(eventos, "texto", System.currentTimeMillis() - inicio, respuesta.first)
             }
         }
