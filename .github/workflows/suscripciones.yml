@@ -82,9 +82,14 @@ jobs:
           # Se agrega la suscripcion por intent: es el mismo camino que el boton, sin depender
           # de toques ni de que el teclado del emulador escriba bien una direccion.
           timeout 60 adb shell am start -W -n "$SUSC" \
-            --es nombre "Real Madrid" \
+            --es nombre RealMadrid \
             --es url "https://ics.fixtur.es/v2/real-madrid.ics" 2>&1 | tee evidencia/arranque.txt || true
-          sleep 30
+          sleep 6
+          # El aviso de "version falsa" se cierra con Atras (es un dialogo cancelable).
+          adb shell input keyevent 4 || true
+          sleep 2
+          adb shell dumpsys activity top 2>/dev/null | grep -m2 -i "intent" | tee evidencia/intent.txt || true
+          sleep 20
           adb exec-out screencap -p > evidencia/s3-lista.png
           adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui3.xml > evidencia/s3-lista.xml || true
