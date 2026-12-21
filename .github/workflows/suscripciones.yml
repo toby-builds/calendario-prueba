@@ -1,7 +1,7 @@
 name: Suscripciones
 
-# Captura de "Gestionar calendarios" con una suscripcion en la lista: sirve para ensenar
-# donde esta (o donde no esta) el interruptor de mostrar u ocultar.
+# Prueba de la 1.6.86 en el emulador: migracion de la base y capturas pantalla por pantalla.
+# Usa los APK ya publicados, para probar exactamente los bytes que se entregan.
 on:
   workflow_dispatch:
 
@@ -14,29 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: JDK 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Gradle 9.9.3
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.9.3"
-
-      - name: Android SDK
+      - name: Bajar los APK publicados
         run: |
-          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Compilar
-        env:
-          SYNC_BASE_URL: http://10.0.2.2:8787
-          SYNC_TOKEN: prueba
-          SYNC_TOPIC: calendario-prueba
-        run: gradle assembleFossDebug --no-daemon -PCLON=1 -PCLEARTEXT=true -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
+          mkdir -p evidencia
+          curl -sSL --max-time 300 -o /tmp/calendario-1.6.85.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.85.apk
+          curl -sSL --max-time 300 -o /tmp/calendario-1.6.86.apk https://recordatorios-api.cesarronier.workers.dev/apk/calendario-1.6.86.apk
+          ls -l /tmp/calendario-*.apk | tee evidencia/apks.txt
+          sha256sum /tmp/calendario-*.apk | tee -a evidencia/apks.txt
 
       - name: KVM
         run: |
@@ -47,8 +31,6 @@ jobs:
 
       - name: Preparar
         run: |
-          mkdir -p evidencia apk
-          cp app/build/outputs/apk/foss/debug/*.apk apk/
           cat > prueba.sh <<'CI_CHECK'
           set -uo pipefail
           PACKAGE=com.calendario.propio.clon.debug
@@ -58,21 +40,14 @@ jobs:
           (cd /tmp && nohup python3 -m http.server 8787 >/tmp/http.log 2>&1 &)
           sleep 2
           adb wait-for-device
-          adb install apk/*.apk | tee evidencia/instalacion.txt
           adb shell setprop persist.sys.timezone America/Caracas || true
           adb shell settings put system time_12_24 12 || true
-          adb shell cmd locale set-app-locales "$PACKAGE" --locales es-ES || true
-          for permiso in android.permission.READ_CALENDAR android.permission.WRITE_CALENDAR \
-                        android.permission.POST_NOTIFICATIONS; do
-            adb shell pm grant "$PACKAGE" "$permiso" || true
-          done
           adb shell svc wifi enable || true
           adb shell settings put global airplane_mode_on 0 || true
           sleep 3
-          adb logcat -c
-          python3 ci/captura_calendarios.py
+          python3 ci/captura_186.py
           CODIGO=$?
-          adb logcat -d -b crash > evidencia/crash.txt || true
+          adb logcat -d -b crash > evidencia/crash-final.txt || true
           echo "codigo: $CODIGO" | tee -a evidencia/resumen.txt
           exit $CODIGO
           CI_CHECK
@@ -94,6 +69,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evidencia-calendarios
+          name: evidencia-186
           path: evidencia/
           if-no-files-found: warn
