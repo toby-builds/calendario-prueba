@@ -193,9 +193,31 @@ object Suscripciones {
         if (eventos.isNotEmpty()) {
             context.eventsDB.deleteEvents(eventos)
         }
+        // El calendario no puede quedarse en la lista. Se borra por id y, si el id quedo viejo
+        // (por ejemplo despues de una restauracion), tambien por el nombre con el que se creo.
         val calendario = context.calendarsDB.getCalendarWithId(id)
         if (calendario != null) {
             context.calendarsDB.deleteCalendars(listOf(calendario))
+        }
+        val porNombre = context.calendarsDB.getCalendarIdWithTitle(sub.nombre)
+        if (porNombre != null && porNombre != id) {
+            val sobrante = context.calendarsDB.getCalendarWithId(porNombre)
+            if (sobrante != null) {
+                val eventosSobrantes = context.eventsDB.getEventAndTasksIdsByCalendar(porNombre)
+                if (eventosSobrantes.isNotEmpty()) {
+                    context.eventsDB.deleteEvents(eventosSobrantes)
+                }
+                context.calendarsDB.deleteCalendars(listOf(sobrante))
+            }
+        }
+        // Y que no siga elegido en el filtro.
+        context.config.displayCalendars = context.config.displayCalendars
+            .minus(id.toString())
+            .minus((porNombre ?: id).toString())
+        try {
+            context.sendBroadcast(Intent(ACTION_EVENTS_CHANGED).setPackage(context.packageName))
+        } catch (t: Throwable) {
+            // sin pantalla abierta no hay a quien avisar
         }
         context.updateWidgets()
     }
