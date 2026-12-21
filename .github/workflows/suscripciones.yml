@@ -102,7 +102,10 @@ jobs:
           sleep 20
           # La app pide crear la contrasena del calendario al abrir: sin eso el dialogo tapa el mes.
           python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
-          sleep 10
+          sleep 4
+          # Despues de crear la contrasena sale el codigo de recuperacion: se cierra.
+          python3 ci/tocar_exacto.py "Entendido" || python3 ci/tocar.py "Entendido" || true
+          sleep 6
           adb exec-out screencap -p > evidencia/s4-mes.png
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
           sleep 6
