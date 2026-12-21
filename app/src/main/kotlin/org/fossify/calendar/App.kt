@@ -14,6 +14,12 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 
 class App : FossifyApp() {
     override fun onCreate() {
+        // Antes de que ninguna pantalla pregunte: esta app es nuestra y va firmada por nosotros.
+        // Si se deja para despues de super.onCreate(), el aviso de "version falsa" de la libreria
+        // base alcanza a salir en cada pantalla y tapa todo.
+        getSharedPreferences("Prefs", Context.MODE_PRIVATE).edit()
+            .putInt("app_sideloading_status", org.fossify.commons.helpers.SIDELOADING_FALSE)
+            .apply()
         super.onCreate()
         // Red de seguridad: si la app se cae, avisa al servidor y deja la vista del dia en lista.
         org.fossify.calendar.sync.CrashReporter.instalar(this)
