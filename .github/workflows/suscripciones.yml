@@ -76,15 +76,15 @@ jobs:
           adb shell "ping -c 1 -W 4 ics.fixtur.es" 2>&1 | tee -a evidencia/red.txt || true
           adb shell dumpsys connectivity 2>/dev/null | grep -m3 -i "NetworkAgentInfo\|Active default" | tee -a evidencia/red.txt || true
 
+          adb shell cmd deviceidle whitelist +"$PACKAGE" || true
           # 1) Abrir una vez para que se cree la base, las preferencias y la contrasena.
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 20
           # El sistema pregunta si dejar la app siempre en segundo plano: si no se cierra,
           # tapa la app y no aparece el dialogo de la contrasena.
-          python3 ci/tocar_exacto.py "ALLOW" || python3 ci/tocar_exacto.py "PERMITIR" || true
-          sleep 3
-          # El aviso de "version falsa" de Fossify tapa la app: se cierra con De acuerdo.
-          python3 ci/tocar_exacto.py "De acuerdo" || true
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+          adb shell input keyevent KEYCODE_BACK || true
           sleep 4
           python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
           sleep 4
@@ -112,19 +112,17 @@ jobs:
           # 3) Abrir: al arrancar baja la suscripcion y mete los eventos. Pide la contrasena.
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 20
-          python3 ci/tocar_exacto.py "ALLOW" || python3 ci/tocar_exacto.py "PERMITIR" || true
-          sleep 3
-          # El aviso de "version falsa" de Fossify tapa la app: se cierra con De acuerdo.
-          python3 ci/tocar_exacto.py "De acuerdo" || true
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+          adb shell input keyevent KEYCODE_BACK || true
           sleep 4
           python3 ci/clave.py abrir "prueba-toby-2026" || python3 ci/clave.py crear "prueba-toby-2026" || true
           sleep 6
           python3 ci/tocar_exacto.py "Entendido" || true
           sleep 3
-          for _ in 1 2 3; do
-            python3 ci/tocar_exacto.py "De acuerdo" || break
-            sleep 3
-          done
+          adb shell input keyevent KEYCODE_BACK || true
+          sleep 2
+          adb shell input keyevent KEYCODE_BACK || true
           sleep 15
           adb exec-out screencap -p > evidencia/s4-mes.png
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
@@ -133,7 +131,7 @@ jobs:
           # 4) Vista de dia del 2 de diciembre: el partido de las 14:00 tiene que salir dibujado.
           adb shell am start -a android.intent.action.VIEW -d "content://com.android.calendar/time/1796320800000" -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 8
-          python3 ci/tocar_exacto.py "De acuerdo" || true
+          adb shell input keyevent KEYCODE_BACK || true
           sleep 6
           adb exec-out screencap -p > evidencia/s5-dia.png
           adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
