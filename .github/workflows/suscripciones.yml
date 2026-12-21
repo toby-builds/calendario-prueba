@@ -79,6 +79,10 @@ jobs:
           # 1) Abrir una vez para que se cree la base, las preferencias y la contrasena.
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 20
+          # El sistema pregunta si dejar la app siempre en segundo plano: si no se cierra,
+          # tapa la app y no aparece el dialogo de la contrasena.
+          python3 ci/tocar_exacto.py "ALLOW" || python3 ci/tocar_exacto.py "PERMITIR" || true
+          sleep 4
           python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee evidencia/clave.txt || true
           sleep 4
           python3 ci/tocar_exacto.py "Entendido" || python3 ci/tocar.py "Entendido" || true
@@ -107,6 +111,8 @@ jobs:
           # 3) Abrir: al arrancar baja la suscripcion y mete los eventos. Pide la contrasena.
           timeout 60 adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 20
+          python3 ci/tocar_exacto.py "ALLOW" || python3 ci/tocar_exacto.py "PERMITIR" || true
+          sleep 4
           python3 ci/clave.py abrir "prueba-toby-2026" || python3 ci/clave.py crear "prueba-toby-2026" || true
           sleep 6
           python3 ci/tocar_exacto.py "Entendido" || true
