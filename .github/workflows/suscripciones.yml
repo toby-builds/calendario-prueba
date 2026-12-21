@@ -80,11 +80,13 @@ jobs:
           AJUSTES="$PACKAGE/org.fossify.calendar.activities.SettingsActivity"
           timeout 60 adb shell am start -W -n "$AJUSTES" 2>&1 | tee evidencia/arranque.txt || true
           sleep 8
-          python3 ci/clave.py crear "prueba-toby-2026" 2>&1 | tee -a evidencia/arranque.txt || true
+          # El aviso de "version falsa" de la libreria base tapa todo: se cierra primero.
+          python3 ci/tocar.py "De acuerdo" || python3 ci/tocar_xy.py 540 918 || true
+          sleep 3
           adb exec-out screencap -p > evidencia/s0-ajustes.png
 
-          python3 ci/tocar.py "Calendarios" || python3 ci/tocar.py "Calendars"
-          sleep 6
+          python3 ci/tocar.py "Gestionar calendarios" || python3 ci/tocar.py "Calendarios" || python3 ci/tocar_xy.py 400 1024
+          sleep 7
           adb exec-out screencap -p > evidencia/s0b-calendarios.png
 
           python3 ci/tocar.py "Más opciones" || python3 ci/tocar.py "More options" || python3 ci/tocar_xy.py 1000 150
