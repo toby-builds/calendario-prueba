@@ -104,36 +104,34 @@ object CapturaLector {
             return Lectura(emptyList(), "sin_conexion", 0, "sin_conexion")
         }
 
-        val bitmap = CapturaFotos.bitmap(foto)
-        val texto = if (bitmap != null) textoDeImagen(bitmap) else ""
-        val msOcr = System.currentTimeMillis() - inicio
-
-        if (texto.trim().length >= MINIMO_TEXTO) {
-            val respuesta = pedir("/ordenar", JSONObject().put("texto", texto))
-            val eventos = respuesta.second
+        // Primero la imagen: ve el afiche entero y saca mejor el titulo que el texto suelto,
+        // que llega desordenado. El texto queda como respaldo si la imagen no da nada.
+        val bytes = CapturaFotos.paraSubir(foto)
+        if (bytes.isNotEmpty()) {
+            val porImagen = pedirImagen(bytes)
             Log.i(
                 ETIQUETA,
-                "camino=texto ocr=${msOcr}ms total=${System.currentTimeMillis() - inicio}ms " +
-                    "eventos=${eventos.size} error=${respuesta.first}"
+                "camino=imagen total=${System.currentTimeMillis() - inicio}ms " +
+                    "eventos=${porImagen.second.size} error=${porImagen.first}"
             )
-            // Si el texto no dio ningun evento, se prueba con la imagen: el texto puede venir
-            // desordenado y la imagen dice mas.
-            if (eventos.isNotEmpty()) {
-                return Lectura(eventos, "texto", System.currentTimeMillis() - inicio, respuesta.first)
+            if (porImagen.second.isNotEmpty()) {
+                return Lectura(porImagen.second, "imagen", System.currentTimeMillis() - inicio, porImagen.first)
             }
         }
 
-        val bytes = CapturaFotos.paraSubir(foto)
-        if (bytes.isEmpty()) {
-            return Lectura(emptyList(), "imagen", System.currentTimeMillis() - inicio, "imagen_ilegible")
+        val bitmap = CapturaFotos.bitmap(foto)
+        val texto = if (bitmap != null) textoDeImagen(bitmap) else ""
+        if (texto.trim().length >= MINIMO_TEXTO) {
+            val respuesta = pedir("/ordenar", JSONObject().put("texto", texto))
+            Log.i(
+                ETIQUETA,
+                "camino=texto total=${System.currentTimeMillis() - inicio}ms " +
+                    "eventos=${respuesta.second.size} error=${respuesta.first}"
+            )
+            return Lectura(respuesta.second, "texto", System.currentTimeMillis() - inicio, respuesta.first)
         }
-        val respuesta = pedirImagen(bytes)
-        Log.i(
-            ETIQUETA,
-            "camino=imagen ocr=${msOcr}ms total=${System.currentTimeMillis() - inicio}ms " +
-                "eventos=${respuesta.second.size} error=${respuesta.first}"
-        )
-        return Lectura(respuesta.second, "imagen", System.currentTimeMillis() - inicio, respuesta.first)
+
+        return Lectura(emptyList(), "imagen", System.currentTimeMillis() - inicio, "imagen_ilegible")
     }
 
     private fun pedir(ruta: String, cuerpo: JSONObject): Pair<String?, List<EventoCaptura>> {

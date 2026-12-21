@@ -22,10 +22,16 @@ Reglas:
 7. Si un dato no aparece, dejalo vacio. Mejor vacio que inventado.
 8. No escribas nombres propios que no esten en la imagen.
 9. La hora va en 24 horas, de 00:00 a 23:59: "2:00 p. m." o "2 de la tarde" se escribe 14:00.
+9b. Si la fecha no dice el ano, usa el ano de hoy. Hoy es \${HOY}. Nunca inventes un ano viejo.
 10. Devuelve SOLO el JSON, sin explicaciones ni texto alrededor.
 
 Formato exacto:
 {"eventos":[{"titulo":"","fecha":"AAAA-MM-DD","hora_inicio":"HH:MM","hora_fin":"","lugar":"","todo_el_dia":false}]}`;
+
+function reglas() {
+  const hoy = new Date().toISOString().slice(0, 10);
+  return REGLAS.replace("${HOY}", hoy);
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -71,7 +77,15 @@ function aHHMM(minutos) {
 function limpiarEvento(e) {
   const titulo = String(e.titulo || e.t || "").trim().replace(/\s+/g, " ");
   let fecha = String(e.fecha || e.f || "").trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) fecha = "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    fecha = "";
+  } else {
+    // Un ano pasado casi siempre es el modelo rellenando: un afiche o una programacion que se
+    // comparte es para lo que viene. Se pasa al ano de hoy sin tocar el dia ni el mes.
+    const anioHoy = new Date().getFullYear();
+    const anio = parseInt(fecha.slice(0, 4), 10);
+    if (anio < anioHoy) fecha = anioHoy + fecha.slice(4);
+  }
   const inicioMin = aMinutos(String(e.hora_inicio || e.i || ""));
   const finMin = aMinutos(String(e.hora_fin || e.fin || ""));
   const lugar = String(e.lugar || e.l || "").trim().replace(/\s+/g, " ");
@@ -113,7 +127,7 @@ function leerJson(texto) {
 async function conTexto(env, texto) {
   const salida = await env.AI.run("@cf/mistralai/mistral-small-3.1-24b-instruct", {
     messages: [
-      { role: "system", content: REGLAS },
+      { role: "system", content: reglas() },
       { role: "user", content: "Texto leido de la imagen:\n" + texto },
     ],
     max_tokens: 700,
@@ -136,7 +150,7 @@ async function conImagen(env, bytes, tipo) {
       {
         role: "user",
         content: [
-          { type: "text", text: REGLAS },
+          { type: "text", text: reglas() },
           { type: "image_url", image_url: { url: datos } },
         ],
       },
