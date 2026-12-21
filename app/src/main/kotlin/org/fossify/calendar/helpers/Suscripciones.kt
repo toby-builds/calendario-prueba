@@ -334,9 +334,14 @@ object Suscripciones {
                 title = e.titulo.ifBlank { "(sin titulo)" },
                 location = e.lugar,
                 description = e.descripcion,
-                // El aviso que trae el .ics (su VALARM) se agenda tal cual. Si el archivo no
-                // trae ninguno, el evento entra sin aviso: no nos inventamos alarmas.
-                reminder1Minutes = e.minutosAviso,
+                // Todo evento de una suscripcion lleva aviso. Si el .ics trae el suyo (su
+                // VALARM), se respeta tal cual y no se duplica. Si no trae ninguno, se pone el
+                // aviso por defecto de la app. Los eventos de todo el dia no suenan.
+                reminder1Minutes = when {
+                    e.minutosAviso != REMINDER_OFF -> e.minutosAviso
+                    e.todoElDia -> REMINDER_OFF
+                    else -> context.config.defaultReminder1
+                },
                 reminder1Type = REMINDER_NOTIFICATION,
                 reminder2Minutes = REMINDER_OFF,
                 reminder3Minutes = REMINDER_OFF,
