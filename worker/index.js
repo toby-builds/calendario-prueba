@@ -327,6 +327,34 @@ export default {
       return json({ now, deleted: ids.length });
     }
 
+    // Recordatorios: el telefono no habla con el servidor de Recordatorios ni lleva su llave.
+    // Este worker hace de puerta: lee los cambios, marca hecho (borra) y pasa a la proxima fecha.
+    if (path === '/api/recordatorios' || path.startsWith('/api/recordatorios/')) {
+      const base = String(env.REMINDERS_URL || '').replace(/\/+$/, '');
+      const token = String(env.REMINDERS_TOKEN || '');
+      if (!base || !token) {
+        return json({ error: 'sin_recordatorios' }, 503);
+      }
+      const resto = path.slice('/api/recordatorios'.length);
+      const destino = base + '/recordatorios' + resto + (url.search || '');
+      const cabeceras = { Authorization: 'Bearer ' + token };
+      const init = { method: request.method, headers: cabeceras };
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        init.body = await request.text();
+        cabeceras['Content-Type'] = 'application/json; charset=utf-8';
+        const llave = request.headers.get('Idempotency-Key');
+        if (llave) {
+          cabeceras['Idempotency-Key'] = llave;
+        }
+      }
+      const respuesta = await fetch(destino, init);
+      const texto = await respuesta.text();
+      return new Response(texto, {
+        status: respuesta.status,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
+
     return json({ error: 'not_found' }, 404);
   },
 };
