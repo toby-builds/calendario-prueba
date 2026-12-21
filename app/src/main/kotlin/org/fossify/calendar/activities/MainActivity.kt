@@ -307,6 +307,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     private val eventosCambiados = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             refreshViewPager()
+            pintarCalendariosDelCajon()
         }
     }
 
@@ -392,6 +393,8 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
 
     override fun onResume() {
         super.onResume()
+        // Al volver de editar, guardar o borrar un evento, la vista se repinta aqui mismo.
+        refreshViewPager()
         empezarAEscucharEventos()
         SyncScheduler.pullOnOpen(this)
         // Suscripciones de fuera: si pasaron 6 horas, se bajan en un hilo aparte.
@@ -1457,6 +1460,9 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
     }
 
     fun abrirCajon() {
+        // La lista de calendarios se repinta al abrir: si se anadio o se quito una suscripcion,
+        // o se cambio el icono o el color, tiene que verse ya, sin cerrar la app.
+        pintarCalendariosDelCajon()
         (binding.root as? androidx.drawerlayout.widget.DrawerLayout)?.openDrawer(androidx.core.view.GravityCompat.START)
     }
 
@@ -1556,6 +1562,11 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
             launchSettings()
         }
 
+        pintarCalendariosDelCajon()
+    }
+
+    /** Repinta solo la lista de calendarios del cajon. */
+    private fun pintarCalendariosDelCajon() {
         ensureBackgroundThread {
             val calendarios = applicationContext.calendarsDB.getCalendars()
             runOnUiThread {
