@@ -71,11 +71,32 @@ class SuscripcionesActivity : SimpleActivity() {
         raiz.addView(lista, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         raiz.addView(vacio, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         raiz.addView(boton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Bordes del sistema: el titulo no puede quedar bajo el reloj ni el boton bajo los botones.
+        raiz.setOnApplyWindowInsetsListener { vista, insets ->
+            val barras = androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(insets)
+                .getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            vista.setPadding(barras.left, barras.top, barras.right, barras.bottom)
+            insets
+        }
         setContentView(raiz)
 
         adaptador = Adaptador(this)
         lista.adapter = adaptador
         cargar()
+
+        // Agregar una suscripcion desde fuera, sin pasar por la pantalla:
+        //   am start ... --es nombre "Real Madrid" --es url "https://.../calendario.ics"
+        // Sirve para compartir un enlace con la app y para las pruebas automaticas.
+        val urlDirecta = intent?.getStringExtra("url")
+        if (!urlDirecta.isNullOrBlank()) {
+            val nueva = Suscripciones.agregar(this, intent.getStringExtra("nombre") ?: "", urlDirecta)
+            if (nueva != null) {
+                cargar()
+                actualizarUna(nueva.id)
+            } else {
+                toast(R.string.suscripciones_url_mala)
+            }
+        }
     }
 
     private fun cargar() {

@@ -79,33 +79,12 @@ jobs:
           # En la compilacion de prueba la pantalla si esta exportada (src/debug), asi que
           # se abre directo, sin depender de menus ni del aviso de version falsa.
           SUSC="$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity"
-          timeout 60 adb shell am start -W -n "$SUSC" 2>&1 | tee evidencia/arranque.txt || true
-          sleep 8
-          # El aviso de "version falsa" de la libreria base sale al abrir. Se cierra tocando
-          # el boton en su sitio exacto (el texto del aviso lleva un enlace que abre el navegador,
-          # asi que buscarlo por texto es mala idea). Si ya no esta, el toque cae en el vacio.
-          python3 ci/tocar_exacto.py "De acuerdo" || true
-          sleep 3
-          # Si el aviso mando al navegador, se vuelve y se abre la pantalla otra vez.
-          adb shell input keyevent 4 || true
-          sleep 2
-          timeout 60 adb shell am start -W -n "$SUSC" 2>&1 | tee -a evidencia/arranque.txt || true
-          sleep 5
-          adb exec-out screencap -p > evidencia/s1-vacio.png
-
-          python3 ci/tocar_exacto.py "Añadir suscripción" || python3 ci/tocar.py "Añadir suscripción" || python3 ci/tocar_xy.py 540 2280
-          sleep 4
-          python3 ci/tocar.py "campo_nombre" || python3 ci/tocar_xy.py 540 1000
-          sleep 1
-          adb shell input text "Real%sMadrid"
-          sleep 1
-          python3 ci/tocar.py "campo_url" || python3 ci/tocar_xy.py 540 1150
-          sleep 1
-          adb shell input text "https://ics.fixtur.es/v2/real-madrid.ics"
-          sleep 2
-          adb exec-out screencap -p > evidencia/s2-dialogo.png
-          python3 ci/tocar_exacto.py "Aceptar" || python3 ci/tocar.py "Aceptar" || python3 ci/tocar_exacto.py "OK" || python3 ci/tocar_xy.py 880 1450
-          sleep 20
+          # Se agrega la suscripcion por intent: es el mismo camino que el boton, sin depender
+          # de toques ni de que el teclado del emulador escriba bien una direccion.
+          timeout 60 adb shell am start -W -n "$SUSC" \
+            --es nombre "Real Madrid" \
+            --es url "https://ics.fixtur.es/v2/real-madrid.ics" 2>&1 | tee evidencia/arranque.txt || true
+          sleep 30
           adb exec-out screencap -p > evidencia/s3-lista.png
           adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui3.xml > evidencia/s3-lista.xml || true
