@@ -52,7 +52,7 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SYNC_BASE_URL: https://calendario-api.cesarronier.workers.dev
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
-          VISION_BASE_URL: https://calendario-vision.avisos-prueba-zs2gdg.workers.dev
+          VISION_BASE_URL: https://calendario-lector.cesarronier.workers.dev
           VISION_TOKEN: ""
         run: |
           gradle assembleFossDebug --no-daemon -PCLON=1 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g"
