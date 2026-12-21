@@ -86,7 +86,7 @@ def tocar(n):
     return True
 
 
-def pulsa(etiquetas, nombre, intentos=4, pausa=1.5, obligatorio=True, desplazar=False):
+def pulsa(etiquetas, nombre, intentos=2, pausa=1.2, obligatorio=True, desplazar=False):
     for _ in range(intentos):
         xml = volcar(nombre)
         n = busca(xml, etiquetas)
@@ -118,6 +118,8 @@ pulsa(["Ahora no"], "v85-clave", intentos=3, obligatorio=False)
 foto("a1-185-abierta")
 adb("shell", "run-as", PAQUETE, "ls", "databases")
 print("  base en la 1.6.85:", adb("shell", "run-as", PAQUETE, "ls", "-l", "databases").stdout.strip()[:200], flush=True)
+print("  espacio en datos:", adb("shell", "df", "-h", "/data").stdout.strip().splitlines()[-1:], flush=True)
+print("  versionCode instalado:", adb("shell", "dumpsys", "package", PAQUETE).stdout.split("versionCode=")[-1][:6] if "versionCode=" in adb("shell", "dumpsys", "package", PAQUETE).stdout else "?", flush=True)
 adb("shell", "am", "force-stop", PAQUETE)
 time.sleep(2)
 adb("logcat", "-c")
@@ -129,6 +131,8 @@ pulsa(["Ahora no"], "v86-clave", intentos=3, obligatorio=False)
 foto("a2-186-abierta")
 crash = adb("logcat", "-d", "-b", "crash").stdout
 open("%s/crash.txt" % EV, "w", encoding="utf-8").write(crash)
+print("  ventana al frente:", [l for l in adb("shell", "dumpsys", "window", "windows").stdout.splitlines() if "mCurrentFocus" in l][:1], flush=True)
+print("  versionCode tras migrar:", adb("shell", "dumpsys", "package", PAQUETE).stdout.split("versionCode=")[-1][:6] if "versionCode=" in adb("shell", "dumpsys", "package", PAQUETE).stdout else "?", flush=True)
 print("  cierres en el registro:", len(crash.strip().splitlines()), "lineas", flush=True)
 if "FATAL" in crash or "IllegalStateException" in crash or "Migration" in crash:
     fallos.append("la migracion dejo cierres")

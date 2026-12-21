@@ -56,7 +56,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 34
-          disk-size: 512M
+          disk-size: 2048M
           emulator-boot-timeout: 420
           arch: x86_64
           target: default
