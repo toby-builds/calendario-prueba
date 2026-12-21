@@ -163,6 +163,13 @@ object Suscripciones {
             ultimoError = "",
         )
         guardar(context, lista)
+        // La casilla del cajon y el filtro son la misma lista que esto: apagar aqui tiene que
+        // desmarcarla alli, y encender tiene que volver a marcarla.
+        if (activa) {
+            asegurarVisible(context, id)
+        } else {
+            context.config.displayCalendars = context.config.displayCalendars.minus(id.toString())
+        }
         if (!activa) {
             val eventos = context.eventsDB.getEventAndTasksIdsByCalendar(id)
             if (eventos.isNotEmpty()) {
