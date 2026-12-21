@@ -82,9 +82,14 @@ function limpiarEvento(e) {
   } else {
     // Un ano pasado casi siempre es el modelo rellenando: un afiche o una programacion que se
     // comparte es para lo que viene. Se pasa al ano de hoy sin tocar el dia ni el mes.
-    const anioHoy = new Date().getFullYear();
-    const anio = parseInt(fecha.slice(0, 4), 10);
-    if (anio < anioHoy) fecha = anioHoy + fecha.slice(4);
+    // Un afiche o una programacion que se comparte es para lo que viene: si la fecha ya paso,
+    // se pasa al ano siguiente sin tocar el dia ni el mes.
+    const hoy = new Date().toISOString().slice(0, 10);
+    let anio = parseInt(fecha.slice(0, 4), 10);
+    while (fecha < hoy) {
+      anio += 1;
+      fecha = anio + fecha.slice(4);
+    }
   }
   const inicioMin = aMinutos(String(e.hora_inicio || e.i || ""));
   const finMin = aMinutos(String(e.hora_fin || e.fin || ""));
