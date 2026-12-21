@@ -70,8 +70,13 @@ class SuscripcionesActivity : SimpleActivity() {
         raiz.addView(barra, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         raiz.addView(lista, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         raiz.addView(vacio, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        raiz.addView(boton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val parametrosBoton = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        parametrosBoton.bottomMargin = (16 * resources.displayMetrics.density).toInt()
+        raiz.addView(boton, parametrosBoton)
         setContentView(raiz)
+        // El boton de abajo quedaba debajo de la barra de navegacion y no se podia tocar:
+        // se le da el hueco del sistema, como a las demas pantallas de la app.
+        setupEdgeToEdge(padTopSystem = listOf(barra), padBottomSystem = listOf(raiz))
 
         adaptador = Adaptador(this)
         lista.adapter = adaptador
