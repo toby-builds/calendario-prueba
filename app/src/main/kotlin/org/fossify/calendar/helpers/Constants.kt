@@ -359,3 +359,4 @@ fun getAccessLevelStringFromEventAccessLevel(accessLevel: Int): String {
 
 // Aviso interno: los eventos cambiaron en la base (bajada del servidor). La pantalla se redibuja sola.
 const val ACTION_EVENTS_CHANGED = "org.fossify.calendar.EVENTS_CHANGED"
+const val RECORDATORIOS_CURSOR = "recordatorios_cursor"

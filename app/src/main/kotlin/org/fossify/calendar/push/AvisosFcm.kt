@@ -28,6 +28,12 @@ class AvisosFcm : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val datos = message.data
+        // Aviso de Recordatorios: no trae eventos, solo dice que hubo cambios. Se bajan y el
+        // widget se refresca solo, con la app cerrada y el telefono bloqueado.
+        if (datos.containsKey("cambio") || datos.containsKey("prueba") || datos.containsKey("seq")) {
+            org.fossify.calendar.sync.RecordatoriosSync.pullAhora(this)
+            return
+        }
         ensureBackgroundThread {
             val eventos = eventosDelAviso(datos[EVENTOS])
             if (eventos.isNotEmpty()) {

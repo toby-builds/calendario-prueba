@@ -441,6 +441,9 @@ object SyncScheduler {
      * abrir la app programaba una bajada en vez de hacerla.
      */
     fun pullOnOpen(context: Context) {
+        // Al abrir la app se apunta al tema de Recordatorios y se baja lo que falte de ellos.
+        RecordatoriosSync.suscribir()
+        RecordatoriosSync.pullAhora(context)
         val now = System.currentTimeMillis()
         if (now - lastPullAt < PULL_MIN_GAP_MS) {
             return

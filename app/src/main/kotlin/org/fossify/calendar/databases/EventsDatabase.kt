@@ -13,18 +13,20 @@ import org.fossify.calendar.helpers.Converters
 import org.fossify.calendar.helpers.LOCAL_CALENDAR_ID
 import org.fossify.calendar.interfaces.CalendarsDao
 import org.fossify.calendar.interfaces.EventsDao
+import org.fossify.calendar.interfaces.RecordatoriosDao
 import org.fossify.calendar.interfaces.TasksDao
 import org.fossify.calendar.interfaces.WidgetsDao
 import org.fossify.calendar.models.CalendarEntity
 import org.fossify.calendar.models.Event
+import org.fossify.calendar.models.Recordatorio
 import org.fossify.calendar.models.Task
 import org.fossify.calendar.models.Widget
 import org.fossify.commons.extensions.getProperPrimaryColor
 import java.util.concurrent.Executors
 
 @Database(
-    entities = [Event::class, CalendarEntity::class, Widget::class, Task::class],
-    version = 13
+    entities = [Event::class, CalendarEntity::class, Widget::class, Task::class, Recordatorio::class],
+    version = 14
 )
 @TypeConverters(Converters::class)
 abstract class EventsDatabase : RoomDatabase() {
@@ -36,6 +38,8 @@ abstract class EventsDatabase : RoomDatabase() {
     abstract fun WidgetsDao(): WidgetsDao
 
     abstract fun TasksDao(): TasksDao
+
+    abstract fun RecordatoriosDao(): RecordatoriosDao
 
     companion object {
         private var db: EventsDatabase? = null
@@ -67,6 +71,7 @@ abstract class EventsDatabase : RoomDatabase() {
                             .addMigrations(MIGRATION_10_11)
                             .addMigrations(MIGRATION_11_12)
                             .addMigrations(MIGRATION_12_13)
+                            .addMigrations(MIGRATION_13_14)
                             .build()
                         db!!.openHelper.setWriteAheadLoggingEnabled(true)
                     }
@@ -94,6 +99,23 @@ abstract class EventsDatabase : RoomDatabase() {
                     context.config.addDisplayCalendar(id.toString())
                 }
                 context.config.lastUsedLocalCalendarId = LOCAL_CALENDAR_ID
+            }
+        }
+
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS recordatorios (" +
+                        "id TEXT NOT NULL PRIMARY KEY, " +
+                        "title TEXT NOT NULL DEFAULT '', " +
+                        "due_at INTEGER NOT NULL DEFAULT 0, " +
+                        "notes TEXT NOT NULL DEFAULT '', " +
+                        "kind TEXT NOT NULL DEFAULT 'personal', " +
+                        "rule TEXT NOT NULL DEFAULT 'none', " +
+                        "rev INTEGER NOT NULL DEFAULT 1, " +
+                        "updated_at INTEGER NOT NULL DEFAULT 0, " +
+                        "borrado INTEGER NOT NULL DEFAULT 0)"
+                )
             }
         }
 

@@ -104,6 +104,10 @@ class Config(context: Context) : BaseConfig(context) {
         set(lastEventReminderMinutes) = prefs.edit()
             .putInt(LAST_EVENT_REMINDER_MINUTES, lastEventReminderMinutes).apply()
 
+    var recordatoriosCursor: Long
+        get() = prefs.getLong(RECORDATORIOS_CURSOR, 0L)
+        set(cursor) = prefs.edit().putLong(RECORDATORIOS_CURSOR, cursor).apply()
+
     var lastEventReminderMinutes2: Int
         get() = prefs.getInt(LAST_EVENT_REMINDER_MINUTES_2, REMINDER_OFF)
         set(lastEventReminderMinutes2) = prefs.edit()

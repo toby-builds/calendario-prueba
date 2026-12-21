@@ -92,6 +92,39 @@ object SyncApi {
         return salida
     }
 
+    /**
+     * Recordatorios: los cambios que ya tiene el servidor de Recordatorios, traidos por la puerta
+     * de este worker. Devuelve el cursor nuevo y la lista de cambios.
+     */
+    fun pullRecordatorios(desde: Long): Pair<Long, List<RemoteRecordatorio>> {
+        val json = exchange(connection("/api/recordatorios?desde=$desde", "GET"), null)
+        val cursor = json.optLong("cursor", desde)
+        val array = json.optJSONArray("cambios") ?: JSONArray()
+        val cambios = ArrayList<RemoteRecordatorio>(array.length())
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i).optJSONObject("item") ?: continue
+            cambios.add(RemoteRecordatorio.fromJson(item))
+        }
+        return cursor to cambios
+    }
+
+    /** Marca hecho: en Recordatorios eso es borrar el recordatorio en su servidor. */
+    fun marcarRecordatorioHecho(id: String, rev: Int): Boolean = try {
+        exchange(connection("/api/recordatorios/$id", "DELETE"), JSONObject().put("rev", rev))
+        true
+    } catch (t: Throwable) {
+        false
+    }
+
+    /** Si el recordatorio repite: en vez de borrarlo, se pasa a la proxima fecha. */
+    fun moverRecordatorio(id: String, rev: Int, nuevoDueAt: Long): Boolean = try {
+        exchange(connection("/api/recordatorios/$id", "PATCH"),
+            JSONObject().put("rev", rev).put("dueAt", nuevoDueAt))
+        true
+    } catch (t: Throwable) {
+        false
+    }
+
     fun tombstone(id: String) {
         val payload = JSONObject().put("ids", JSONArray().put(id))
         exchange(connection("/api/events/delete", "POST"), payload)
