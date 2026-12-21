@@ -116,22 +116,31 @@ jobs:
           adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui4.xml > evidencia/ui4-mes.xml || true
           adb exec-out screencap -p > evidencia/s4-mes.png
-          # Un dia con partido. Se pone el reloj del emulador en el 2 de diciembre a media
-          # manana: la vista de dia abre en "hoy" y el partido de las 14:00 queda a la vista.
+          # Vista de mes y vista de dia del 2 de diciembre, para que salgan los partidos
+          # dibujados. El reloj del emulador se pone en ese dia para que "hoy" caiga ahi.
           adb root >/dev/null 2>&1 || true
           sleep 2
           adb shell settings put global auto_time 0 || true
           adb shell date 120216302026.00 || true
           adb shell date | tee evidencia/diag_reloj.txt || true
+          adb exec-out run-as "$PACKAGE" cat shared_prefs/Prefs.xml > /tmp/Prefs4.xml || true
+          python3 ci/vista_mes.py /tmp/Prefs4.xml | tee -a evidencia/diag_reloj.txt || true
+          adb push /tmp/Prefs4.xml /data/local/tmp/Prefs4.xml >/dev/null
+          adb shell run-as "$PACKAGE" cp /data/local/tmp/Prefs4.xml shared_prefs/Prefs.xml
           adb shell am force-stop "$PACKAGE" || true
           sleep 2
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
           sleep 9
-          adb shell input swipe 400 1300 400 800 700 || true
-          sleep 4
-          adb exec-out screencap -p > evidencia/s5-dia.png
+          adb exec-out screencap -p > evidencia/s5-mes.png
           adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
-          adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
+          adb shell cat /sdcard/ui5.xml > evidencia/ui5-mes.xml || true
+          adb shell am force-stop "$PACKAGE" || true
+          sleep 2
+          adb shell am start -a android.intent.action.VIEW -d "content://com.android.calendar/time/1796320800000" -n "$PACKAGE/org.fossify.calendar.activities.MainActivity" || true
+          sleep 9
+          adb exec-out screencap -p > evidencia/s6-dia.png
+          adb shell uiautomator dump /sdcard/ui6.xml >/dev/null 2>&1 || true
+          adb shell cat /sdcard/ui6.xml > evidencia/ui6-dia.xml || true
           adb shell uiautomator dump /sdcard/ui5.xml >/dev/null 2>&1 || true
           adb shell cat /sdcard/ui5.xml > evidencia/ui5-dia.xml || true
           adb shell am start -W -n "$PACKAGE/org.fossify.calendar.activities.SuscripcionesActivity" || true
