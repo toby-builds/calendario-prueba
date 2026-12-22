@@ -603,7 +603,7 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                 R.id.filter -> showFilterDialog()
                 R.id.refresh_caldav_calendars -> refreshCalDAVCalendars(true)
                 R.id.sincronizar_todo -> {
-                    SyncWorker.pullNowFull(this@MainActivity)
+                    SyncScheduler.pullNowFull(this@MainActivity)
                     toast(R.string.refreshing)
                 }
                 R.id.manage_holidays -> manageHolidays()
