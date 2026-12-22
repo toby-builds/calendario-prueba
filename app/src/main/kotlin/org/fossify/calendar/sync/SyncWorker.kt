@@ -20,6 +20,7 @@ import org.fossify.calendar.BuildConfig
 import org.fossify.calendar.extensions.calendarsDB
 import org.fossify.calendar.extensions.config
 import org.fossify.calendar.extensions.eventsDB
+import org.fossify.calendar.extensions.scheduleAllEvents
 import org.fossify.calendar.extensions.scheduleNextEventReminder
 import org.fossify.calendar.extensions.updateWidgets
 import org.fossify.calendar.helpers.ACTION_EVENTS_CHANGED
@@ -108,6 +109,14 @@ internal object SyncRunner {
         applyRemote(ctx, remote)
         avisarPantalla(ctx)
         ctx.updateWidgets()
+        // Despues de aplicar hay que volver a armar la alarma exacta de cada evento:
+        // hasta ahora solo se armaban al abrir la app.
+        runCatching { ctx.scheduleAllEvents() }
+    }
+
+    /** Vuelve a programar la alarma de cada evento. Lo pide el vigilante al rearmar. */
+    fun rearmar(context: Context) {
+        runCatching { context.applicationContext.scheduleAllEvents() }
     }
 
     private fun avisarPantalla(context: Context) {
@@ -468,6 +477,7 @@ object SyncScheduler {
         Thread {
             try {
                 SyncRunner.run(app, SyncRunner.MODE_PULL)
+                runCatching { app.scheduleAllEvents() }
             } catch (e: Exception) {
                 // sin red: lo recoge la bajada periodica
             }
