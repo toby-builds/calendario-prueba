@@ -68,6 +68,7 @@ import org.fossify.calendar.sync.Crypto
 import org.fossify.calendar.sync.SyncApi
 import org.fossify.calendar.sync.SyncRunner
 import org.fossify.calendar.sync.SyncScheduler
+import org.fossify.calendar.sync.SyncWorker
 import org.fossify.calendar.helpers.Formatter.DAYCODE_PATTERN
 import org.fossify.calendar.helpers.HolidayHelper
 import org.fossify.calendar.helpers.INITIAL_EVENTS
@@ -601,6 +602,10 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
                 R.id.print -> printView()
                 R.id.filter -> showFilterDialog()
                 R.id.refresh_caldav_calendars -> refreshCalDAVCalendars(true)
+                R.id.sincronizar_todo -> {
+                    SyncWorker.pullNowFull(this@MainActivity)
+                    toast(R.string.refreshing)
+                }
                 R.id.manage_holidays -> manageHolidays()
                 R.id.add_birthdays -> tryAddBirthdays()
                 R.id.add_anniversaries -> tryAddAnniversaries()

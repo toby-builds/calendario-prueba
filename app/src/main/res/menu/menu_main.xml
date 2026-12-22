@@ -77,6 +77,10 @@
         android:title="@string/ver_codigo"
         app:showAsAction="never" />
     <item
+        android:id="@+id/sincronizar_todo"
+        android:title="@string/sincronizar_todo"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/recordatorios_calendario"
         android:title="@string/recordatorios"
         app:showAsAction="never" />

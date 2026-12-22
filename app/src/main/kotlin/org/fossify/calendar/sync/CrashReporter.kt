@@ -78,6 +78,11 @@ object CrashReporter {
         return sb.toString().take(6000)
     }
 
+    /** Un aviso de diagnostico que no es una caida: sale por el mismo canal y en su hilo. */
+    fun reportar(texto: String) {
+        runCatching { enviar(texto) }
+    }
+
     private fun enviar(texto: String) {
         if (!SyncApi.isConfigured()) {
             return

@@ -73,12 +73,23 @@ internal object SyncRunner {
                 val anio = Formatter.getDateTimeFromTS(e.startTS).year
                 anio > 2100 || anio < 1900
             }
-            val completa = versionCambiada || hayHuerfanas || hayFechasAbsurdas
+            val forzarCompleta = ctx.config.syncForzarCompleta
+            if (forzarCompleta) {
+                ctx.config.syncForzarCompleta = false
+            }
+            val completa = versionCambiada || hayHuerfanas || hayFechasAbsurdas || forzarCompleta
             val since = if (completa) 0L else ctx.config.syncLastTS
             val (serverNow, remote) = SyncApi.pull(since)
             ctx.config.syncLastVersion = BuildConfig.VERSION_CODE
-            applyRemote(ctx, remote)
-            ctx.config.syncLastTS = maxOf(since, serverNow - 1000L)
+            val minFailedUpdated = applyRemote(ctx, remote)
+            if (minFailedUpdated != null) {
+                CrashReporter.reportar("sincronizacion: eventos sin aplicar en la bajada. " + (ctx.config.syncFailedEvents ?: ""))
+                val candidate = minFailedUpdated - 1L
+                val lowerBound = serverNow - 1000L
+                ctx.config.syncLastTS = if (candidate < lowerBound) candidate else maxOf(since, lowerBound)
+            } else {
+                ctx.config.syncLastTS = maxOf(since, serverNow - 1000L)
+            }
             if (remote.isNotEmpty()) {
                 // La vista abierta se dibujo antes de que terminara la bajada: hay que redibujarla.
                 avisarPantalla(ctx)
@@ -144,10 +155,45 @@ internal object SyncRunner {
         }
     }
 
-    private fun applyRemote(context: Context, remote: List<RemoteEvent>) {
+    private fun registrarFalloDescifrado(context: Context, eventId: String, updatedAt: Long, motivo: String) {
+        try {
+            val ahora = System.currentTimeMillis()
+            val json = JSONObject().apply {
+                put("id", eventId)
+                put("updatedAt", updatedAt)
+                put("motivo", motivo)
+                put("tiempo", ahora)
+            }
+            val actualStr = context.config.syncFailedEvents ?: ""
+            val lista = actualStr.split("|||")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toMutableList()
+            lista.add(json.toString())
+            if (lista.size > 20) {
+                val recortada = lista.takeLast(20)
+                context.config.syncFailedEvents = recortada.joinToString("|||")
+            } else {
+                context.config.syncFailedEvents = lista.joinToString("|||")
+            }
+            Log.w(ETIQUETA, "Fallo al aplicar evento id=$eventId updatedAt=$updatedAt motivo=$motivo")
+        } catch (t: Throwable) {
+            Log.w(ETIQUETA, "Error guardando fallo de sincronizacion", t)
+        }
+    }
+
+    private fun applyRemote(context: Context, remote: List<RemoteEvent>): Long? {
+        var minFailedUpdated: Long? = null
         for (crudo in remote) {
             // El contenido llega cifrado: se abre aqui, en el telefono, con la llave guardada.
-            val r = conClaro(context, crudo) ?: continue
+            val r = conClaro(context, crudo)
+            if (r == null) {
+                registrarFalloDescifrado(context, crudo.id, crudo.updatedAt, "conClaro devolvio null")
+                if (minFailedUpdated == null || crudo.updatedAt < minFailedUpdated) {
+                    minFailedUpdated = crudo.updatedAt
+                }
+                continue
+            }
             val local = context.eventsDB.getEventWithServerId(r.id)
             if (r.deleted) {
                 if (local != null) {
@@ -207,6 +253,7 @@ internal object SyncRunner {
                 context.scheduleNextEventReminder(local, false)
             }
         }
+        return minFailedUpdated
     }
 
     private fun pushLocal(context: Context) {
@@ -462,6 +509,11 @@ object SyncScheduler {
     fun pullNow(context: Context) {
         lastPullAt = System.currentTimeMillis()
         pullDirect(context)
+    }
+
+    fun pullNowFull(context: Context) {
+        context.applicationContext.config.syncForzarCompleta = true
+        pullNow(context)
     }
 
     private fun pullDirect(context: Context) {

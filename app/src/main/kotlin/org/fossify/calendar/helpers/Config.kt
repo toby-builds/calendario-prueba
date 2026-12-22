@@ -222,6 +222,16 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getString(SYNC_PENDING_DELETES, "") ?: ""
         set(syncPendingDeletes) = prefs.edit().putString(SYNC_PENDING_DELETES, syncPendingDeletes).apply()
 
+    // Puesta a mano: la proxima bajada va desde cero y se borra sola al terminar.
+    var syncForzarCompleta: Boolean
+        get() = prefs.getBoolean(SYNC_FORZAR_COMPLETA, false)
+        set(syncForzarCompleta) = prefs.edit().putBoolean(SYNC_FORZAR_COMPLETA, syncForzarCompleta).apply()
+
+    // Diagnostico: los ultimos eventos que no se pudieron aplicar, con su id y su motivo.
+    var syncFailedEvents: String?
+        get() = prefs.getString(SYNC_FAILED_EVENTS, "")
+        set(syncFailedEvents) = prefs.edit().putString(SYNC_FAILED_EVENTS, syncFailedEvents).apply()
+
     var lastUsedLocalCalendarId: Long
         get() = prefs.getLong(LAST_USED_LOCAL_CALENDAR_ID, LOCAL_CALENDAR_ID)
         set(lastUsedLocalCalendarId) = prefs.edit()
