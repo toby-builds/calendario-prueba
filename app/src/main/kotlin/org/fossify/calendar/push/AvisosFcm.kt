@@ -10,6 +10,7 @@ import org.fossify.calendar.sync.RemoteEvent
 import org.fossify.calendar.sync.SyncApi
 import org.fossify.calendar.sync.SyncRunner
 import org.fossify.calendar.sync.SyncScheduler
+import org.fossify.calendar.sync.SyncWorker
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.json.JSONArray
 
@@ -28,6 +29,7 @@ class AvisosFcm : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val datos = message.data
+        val rearma = datos[REARMA] == "1"
         ensureBackgroundThread {
             val eventos = eventosDelAviso(datos[EVENTOS])
             if (eventos.isNotEmpty()) {
@@ -36,6 +38,10 @@ class AvisosFcm : FirebaseMessagingService() {
             } else {
                 // Aviso sin cuerpo: se baja lo que cambio (una sola peticion).
                 SyncScheduler.pullNow(this)
+            }
+            if (rearma) {
+                // El vigilante pide rearmar: se vuelven a programar las alarmas de los eventos.
+                SyncWorker.rearmar(this)
             }
         }
     }
@@ -64,6 +70,9 @@ class AvisosFcm : FirebaseMessagingService() {
         private const val PREFS = "fcm"
         private const val CLAVE_TOKEN = "token"
         private const val EVENTOS = "eventos"
+
+        /** Marca del aviso que pide rearmar las alarmas (lo manda el vigilante). */
+        private const val REARMA = "rearma"
 
         /** Sin configuracion de Firebase (compilacion sin el archivo) no hay nada que pedir. */
         fun disponible(context: Context): Boolean = try {
