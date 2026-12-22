@@ -10,7 +10,6 @@ import org.fossify.calendar.sync.RemoteEvent
 import org.fossify.calendar.sync.SyncApi
 import org.fossify.calendar.sync.SyncRunner
 import org.fossify.calendar.sync.SyncScheduler
-import org.fossify.calendar.sync.SyncWorker
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.json.JSONArray
 
@@ -41,7 +40,7 @@ class AvisosFcm : FirebaseMessagingService() {
             }
             if (rearma) {
                 // El vigilante pide rearmar: se vuelven a programar las alarmas de los eventos.
-                SyncWorker.rearmar(this)
+                SyncRunner.rearmar(this)
             }
         }
     }
