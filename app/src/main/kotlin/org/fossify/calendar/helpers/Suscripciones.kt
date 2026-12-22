@@ -289,7 +289,8 @@ object Suscripciones {
         }
         // Los eventos que ya estaban guardados se crearon sin aviso. Al llegar esta version
         // hay que rehacerlos una vez para que el aviso del .ics les llegue tambien a ellos.
-        val faltanAvisos = !context.config.suscripcionesAvisosAplicados
+        val faltanAvisos = !context.config.suscripcionesAvisosAplicados ||
+            !context.config.suscripcionesAvisosAplicadosV2
         val refrescar = forzar || faltanAvisos
         val ahora = System.currentTimeMillis()
         val desde = ahora / 1000L - 30L * 86400L
@@ -334,6 +335,7 @@ object Suscripciones {
         // se reintenta en la siguiente pasada.
         if (soloId == null && (actualizadas > 0 || lista.isEmpty())) {
             context.config.suscripcionesAvisosAplicados = true
+            context.config.suscripcionesAvisosAplicadosV2 = true
         }
         guardar(context, nuevaLista)
         if (actualizadas > 0) {

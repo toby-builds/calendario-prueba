@@ -895,11 +895,10 @@ class EventActivity : SimpleActivity() {
             // tenia el formulario: nada de +2 horas inventadas. Solo se corrige si quedaria
             // antes del inicio, para que el formulario siga siendo valido.
             val fin = CapturaFechas.finSiVino(inicio, evento.horaFin, evento.fecha)
-            if (fin != null) {
-                mEventEndDateTime = Formatter.getDateTimeFromTS(fin / 1000L)
-            } else if (mEventEndDateTime.millis <= inicio) {
-                mEventEndDateTime = Formatter.getDateTimeFromTS((inicio + 3600_000L) / 1000L)
-            }
+            // Con hora de fin, la del afiche. Sin ella, una hora despues del inicio: nunca la
+            // hora actual, que dejaba el fin en el dia de la captura.
+            val finBueno = fin ?: (inicio + 3600_000L)
+            mEventEndDateTime = Formatter.getDateTimeFromTS(finBueno / 1000L)
         }
         if (evento.todoElDia && !binding.eventAllDay.isChecked) {
             binding.eventAllDay.isChecked = true
