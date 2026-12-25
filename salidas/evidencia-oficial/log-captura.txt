@@ -1,0 +1,7 @@
+--------- beginning of main
+12-25 17:55:37.917  1980  2248 I CapturaCalendario: ocr 6475 ms, 5 caracteres
+12-25 17:55:37.917  1980  2248 I CapturaCalendario: modelo de texto cargado
+12-25 17:55:56.174  1980  1980 I CapturaCalendario: captura recibida ts=1798221356174
+12-25 17:55:56.319  1980  2576 I CapturaCalendario: foto lista 145 ms
+12-25 17:56:02.658  1980  2576 I CapturaCalendario: ocr 6326 ms, 397 caracteres
+12-25 17:56:03.323  1980  2576 I CapturaCalendario: camino=texto ocr=6339ms total=7004ms eventos=0 error=http_500

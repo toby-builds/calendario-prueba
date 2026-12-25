@@ -1,0 +1,20 @@
+== evidencia/ui-ficha-partido.xml
+Fútbol Colombia vs Chile
+&#127967;️ Olímpico Pascual Guerrero, Cali
+3:00 p. m. – 4:00 p. m.
+Amistoso internacional · Fecha FIFA noviembre 2026
+Colombia
+vs
+Chile
+7:00 p. m. Colombia · 8:00 p. m. Caracas&#10;Árbitro: Augusto Aragón (Ecuador)
+Editar la descripción ⌄
+== evidencia/ui-ficha-festivo.xml
+&#127881; &#129395;
+Eventos
+Fiesta
+Ubicación
+Todo el día
+Navidad
+Festivo nacional&#10;25 de diciembre
+Editar la descripción ⌄
+Color del evento

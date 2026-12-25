@@ -1,0 +1,7 @@
+Starting: Intent { act=android.intent.action.SEND typ=image/png cmp=com.calendario.propio.clon.debug/org.fossify.calendar.activities.CapturaActivity (has extras) }
+Status: ok
+LaunchState: WARM
+Activity: com.calendario.propio.clon.debug/org.fossify.calendar.activities.CapturaActivity
+TotalTime: 499
+WaitTime: 530
+Complete
