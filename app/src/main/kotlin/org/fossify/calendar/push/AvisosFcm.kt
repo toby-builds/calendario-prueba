@@ -6,6 +6,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import org.fossify.calendar.BuildConfig
+import org.fossify.calendar.sync.Crypto
 import org.fossify.calendar.sync.RemoteEvent
 import org.fossify.calendar.sync.SyncApi
 import org.fossify.calendar.sync.SyncRunner
@@ -30,6 +31,8 @@ class AvisosFcm : FirebaseMessagingService() {
         val datos = message.data
         val rearma = datos[REARMA] == "1"
         ensureBackgroundThread {
+            // La app puede estar cerrada: se abre la sesion guardada antes de descifrar nada.
+            Crypto.abrirSesion(this)
             val eventos = eventosDelAviso(datos[EVENTOS])
             if (eventos.isNotEmpty()) {
                 // El aviso traia el cambio dentro: se aplica sin preguntar nada al servidor.

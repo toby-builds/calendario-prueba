@@ -54,7 +54,9 @@ internal object SyncRunner {
         }
         val ctx = context.applicationContext
         // Sin llave no se baja nada: lo que viene del servidor esta cifrado.
-        if (!Crypto.desbloqueado()) {
+        // La sesion guardada se abre aqui: el aviso de Google y la bajada de fondo corren con la
+        // app cerrada y antes nadie abria la llave fuera de la pantalla principal.
+        if (!Crypto.desbloqueado() && !Crypto.abrirSesion(ctx)) {
             return
         }
         flushDeletes(ctx)
