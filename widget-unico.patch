@@ -1,0 +1,944 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index 2d89c81..eeba1bb 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -45,12 +45,16 @@ android {
+         // Copia de prueba con paquete propio y llave propia: entra al lado de cualquier otra
+         // copia, sin desinstalar nada, y las actualizaciones se instalan encima.
+         val esPruebaCaptura = project.hasProperty("PRUEBA_CAPTURA")
++        // APK de prueba del widget unico: paquete propio, entra al lado de la app que Toby usa.
++        val esWidgetPrueba = project.hasProperty("WIDGET_PRUEBA")
+         applicationId = when {
++            esWidgetPrueba -> "com.calendario.propio.widgetprueba"
+             esPruebaCaptura -> "com.calendario.propio.prueba2"
+             esClon -> "com.calendario.propio.clon"
+             else -> "com.calendario.propio"
+         }
+         manifestPlaceholders["appLabel"] = when {
++            esWidgetPrueba -> "Calendario widget prueba"
+             esPruebaCaptura -> "Calendario prueba 2"
+             esClon -> "Toby Calendario"
+             else -> "@string/app_nombre_marca"
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index a844ebc..90b5a58 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -13,6 +13,7 @@
+     <uses-permission android:name="android.permission.WAKE_LOCK" />
+     <!-- Leer los recordatorios de la app Recordatorios (permiso suyo, el usuario lo concede). -->
+     <uses-permission android:name="com.toby.recordatorios.permission.READ_TASKS" />
++    <uses-permission android:name="com.tobybuilds.recordatorio.permission.READ_TASKS" />
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+@@ -38,6 +39,8 @@
+ 
+     <queries>
+         <provider android:authorities="com.toby.recordatorios.tasks" />
++        <provider android:authorities="com.tobybuilds.recordatorio.api" />
++        <package android:name="com.tobybuilds.recordatorio" />
+         <intent>
+             <action android:name="android.content.SyncAdapter" />
+         </intent>
+@@ -6635,5 +6638,24 @@
+                 <category android:name="android.intent.category.APP_CALENDAR" />
+             </intent-filter>
+         </activity-alias>
++        <receiver
++            android:name=".helpers.WidgetUnicoProvider"
++            android:exported="true"
++            android:icon="@drawable/img_widget_list_preview"
++            android:label="@string/widget_unico">
++            <intent-filter>
++                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
++            </intent-filter>
++
++            <meta-data
++                android:name="android.appwidget.provider"
++                android:resource="@xml/widget_unico_info" />
++        </receiver>
++
++        <service
++            android:name=".services.WidgetUnicoService"
++            android:exported="true"
++            android:permission="android.permission.BIND_REMOTEVIEWS" />
++
+     </application>
+ </manifest>
+diff --git a/app/src/main/kotlin/org/fossify/calendar/activities/MainActivity.kt b/app/src/main/kotlin/org/fossify/calendar/activities/MainActivity.kt
+index 4b58cba..f2eb10d 100644
+--- a/app/src/main/kotlin/org/fossify/calendar/activities/MainActivity.kt
++++ b/app/src/main/kotlin/org/fossify/calendar/activities/MainActivity.kt
+@@ -53,6 +53,7 @@ import org.fossify.calendar.helpers.ACTION_EVENTS_CHANGED
+ import org.fossify.calendar.helpers.ANNIVERSARY_EVENT
+ import org.fossify.calendar.helpers.BIRTHDAY_EVENT
+ import org.fossify.calendar.helpers.DAILY_VIEW
++import org.fossify.calendar.helpers.ABRIR_RECORDATORIOS
+ import org.fossify.calendar.helpers.DAY_CODE
+ import org.fossify.calendar.helpers.DIA_SUELTO
+ import org.fossify.calendar.helpers.EVENTS_LIST_VIEW
+@@ -766,6 +767,12 @@ class MainActivity : SimpleActivity(), RefreshRecyclerViewListener {
+     }
+ 
+     private fun checkIsOpenIntent(): Boolean {
++        if (intent.getBooleanExtra(ABRIR_RECORDATORIOS, false)) {
++            intent.removeExtra(ABRIR_RECORDATORIOS)
++            RecordatoriosActivity.abrir(this)
++            return true
++        }
++
+         val dayCodeToOpen = intent.getStringExtra(DAY_CODE) ?: ""
+         val viewToOpen = intent.getIntExtra(VIEW_TO_OPEN, DAILY_VIEW)
+         intent.removeExtra(VIEW_TO_OPEN)
+diff --git a/app/src/main/kotlin/org/fossify/calendar/adapters/WidgetUnicoAdapter.kt b/app/src/main/kotlin/org/fossify/calendar/adapters/WidgetUnicoAdapter.kt
+new file mode 100644
+index 0000000..bc18c00
+--- /dev/null
++++ b/app/src/main/kotlin/org/fossify/calendar/adapters/WidgetUnicoAdapter.kt
+@@ -0,0 +1,295 @@
++package org.fossify.calendar.adapters
++
++import android.appwidget.AppWidgetManager
++import android.content.ComponentName
++import android.content.Context
++import android.content.Intent
++import android.database.ContentObserver
++import android.os.Handler
++import android.os.Looper
++import android.util.TypedValue
++import android.view.View
++import android.widget.RemoteViews
++import android.widget.RemoteViewsService
++import org.fossify.calendar.R
++import org.fossify.calendar.extensions.calendarsDB
++import org.fossify.calendar.extensions.config
++import org.fossify.calendar.extensions.eventsHelper
++import org.fossify.calendar.extensions.getWidgetFontSize
++import org.fossify.calendar.helpers.ABRIR_RECORDATORIOS
++import org.fossify.calendar.helpers.EVENT_ID
++import org.fossify.calendar.helpers.EVENT_OCCURRENCE_TS
++import org.fossify.calendar.helpers.EmojiCalendario
++import org.fossify.calendar.helpers.Formatter
++import org.fossify.calendar.helpers.IS_TASK
++import org.fossify.calendar.helpers.Recordatorios
++import org.fossify.calendar.helpers.WidgetUnicoProvider
++import org.fossify.calendar.models.Event
++import org.fossify.commons.extensions.adjustAlpha
++import org.joda.time.DateTime
++import java.text.SimpleDateFormat
++import java.util.Locale
++
++/** Una fila del widget unico. Las hay de seis clases y cada una tiene su diseno. */
++private sealed class FilaUnica {
++    data class Fecha(val texto: String) : FilaUnica()
++    data class Etiqueta(val texto: String) : FilaUnica()
++    data class Evento(
++        val id: Long,
++        val startTS: Long,
++        val hora: String,
++        val emoji: String,
++        val titulo: String,
++        val color: Int,
++    ) : FilaUnica()
++
++    data class Recordatorio(val hora: String, val emoji: String, val titulo: String, val color: Int) : FilaUnica()
++    object Separador : FilaUnica()
++    data class Aviso(val texto: String, val abrirRecordatorios: Boolean) : FilaUnica()
++}
++
++/**
++ * Pinta el widget unico: fecha, PRÓXIMOS con los tres eventos que vienen, raya de un pixel y
++ * RECORDATORIOS con los tres primeros. Una linea por cosa, sin marcos.
++ *
++ * Los eventos salen de la base del calendario. Los recordatorios salen de la puerta de solo
++ * lectura de la app Recordatorio; si esa puerta avisa de un cambio, el widget se repinta solo.
++ */
++class WidgetUnicoAdapter(val context: Context, val intent: Intent) : RemoteViewsService.RemoteViewsFactory {
++    private var filas: ArrayList<FilaUnica> = ArrayList()
++    private var texto = context.config.widgetTextColor
++    private var tamano = context.getWidgetFontSize()
++    private var observando = false
++
++    private val observador = object : ContentObserver(Handler(Looper.getMainLooper())) {
++        override fun onChange(selfChange: Boolean) = repintar()
++    }
++
++    private fun repintar() {
++        val manager = AppWidgetManager.getInstance(context) ?: return
++        val ids = manager.getAppWidgetIds(ComponentName(context, WidgetUnicoProvider::class.java))
++        if (ids.isNotEmpty()) {
++            manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_unico_lista)
++        }
++    }
++
++    override fun onCreate() {
++        try {
++            context.contentResolver.registerContentObserver(Recordatorios.URI_RAIZ, true, observador)
++            observando = true
++        } catch (t: Throwable) {
++            // Sin observador queda el refresco normal del widget.
++        }
++    }
++
++    override fun onDestroy() {
++        if (observando) {
++            try {
++                context.contentResolver.unregisterContentObserver(observador)
++            } catch (t: Throwable) {
++            }
++            observando = false
++        }
++    }
++
++    override fun onDataSetChanged() {
++        texto = context.config.widgetTextColor
++        tamano = context.getWidgetFontSize()
++        val nuevas = ArrayList<FilaUnica>()
++
++        nuevas.add(FilaUnica.Fecha(fechaDeHoy()))
++        nuevas.add(FilaUnica.Etiqueta(context.getString(R.string.widget_unico_proximos)))
++
++        val eventos = proximosEventos()
++        if (eventos.isEmpty()) {
++            nuevas.add(FilaUnica.Aviso(context.getString(R.string.no_upcoming_events), false))
++        } else {
++            nuevas.addAll(eventos)
++        }
++
++        if (Recordatorios.disponible(context)) {
++            nuevas.add(FilaUnica.Separador)
++            nuevas.add(FilaUnica.Etiqueta(context.getString(R.string.widget_unico_recordatorios)))
++            val recordatorios = Recordatorios.leer(context, 3)
++            if (recordatorios.isEmpty()) {
++                nuevas.add(FilaUnica.Aviso(context.getString(R.string.recordatorios_vacio), false))
++            } else {
++                recordatorios.forEach { recordatorio ->
++                    val hora = if (recordatorio.todoElDia) {
++                        SimpleDateFormat("EEE d MMM", Locale("es")).format(recordatorio.cuando)
++                    } else {
++                        Formatter.getTimeFromTS(context, recordatorio.cuando)
++                    }
++                    nuevas.add(
++                        FilaUnica.Recordatorio(
++                            hora = hora,
++                            emoji = emojiDeRecordatorio(recordatorio.lista),
++                            titulo = recordatorio.titulo,
++                            color = if (recordatorio.color != 0) recordatorio.color else texto,
++                        )
++                    )
++                }
++            }
++        } else {
++            nuevas.add(FilaUnica.Separador)
++            nuevas.add(FilaUnica.Aviso(context.getString(R.string.widget_unico_permiso), true))
++        }
++
++        filas = nuevas
++    }
++
++    private fun fechaDeHoy(): String {
++        val crudo = SimpleDateFormat("EEEE d 'de' MMMM", Locale("es")).format(DateTime().toDate())
++        return crudo.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale("es")) else it.toString() }
++    }
++
++    /** Los tres eventos que vienen, del mas proximo al mas lejano. El que ya termino no va. */
++    private fun proximosEventos(): ArrayList<FilaUnica> {
++        val salida = ArrayList<FilaUnica>()
++        val ahora = DateTime().seconds()
++        var eventos: ArrayList<Event> = ArrayList()
++        try {
++            context.eventsHelper.getEventsSync(ahora - 60, ahora + 30 * 86400, applyTypeFilter = true) { leidos ->
++                eventos = leidos
++            }
++        } catch (t: Throwable) {
++            return salida
++        }
++        eventos
++            .filter { it.endTS >= ahora }
++            .sortedBy { evento ->
++                if (evento.getIsAllDay()) {
++                    Formatter.getDayStartTS(Formatter.getDayCodeFromTS(evento.startTS))
++                } else {
++                    evento.startTS
++                }
++            }
++            .take(3)
++            .forEach { evento ->
++                val nombreCalendario = try {
++                    context.calendarsDB.getCalendarWithId(evento.calendarId)?.title
++                } catch (t: Throwable) {
++                    null
++                }
++                salida.add(
++                    FilaUnica.Evento(
++                        id = evento.id ?: 0L,
++                        startTS = evento.startTS,
++                        hora = if (evento.getIsAllDay()) {
++                            context.getString(R.string.all_day)
++                        } else {
++                            Formatter.getTimeFromTS(context, evento.startTS)
++                        },
++                        emoji = EmojiCalendario.para(nombreCalendario).firstOrNull() ?: "",
++                        titulo = evento.title,
++                        color = evento.color,
++                    )
++                )
++            }
++        return salida
++    }
++
++    /** El emoji de la categoria del recordatorio, por el nombre de su lista. */
++    private fun emojiDeRecordatorio(lista: String): String = when {
++        lista.contains("finanz", true) || lista.contains("dinero", true) ||
++            lista.contains("banco", true) || lista.contains("pago", true) -> "\uD83D\uDCB0"
++        lista.contains("salud", true) || lista.contains("medic", true) -> "\uD83D\uDC8A"
++        lista.contains("personal", true) -> "\uD83D\uDE0E"
++        lista.contains("trabajo", true) -> "\uD83D\uDCBC"
++        lista.contains("compra", true) -> "\uD83D\uDED2"
++        lista.contains("casa", true) -> "\uD83C\uDFE0"
++        else -> ""
++    }
++
++    override fun getViewAt(position: Int): RemoteViews {
++        val fila = filas.getOrNull(position) ?: return RemoteViews(context.packageName, R.layout.widget_unico_row_aviso).apply {
++            setTextViewText(R.id.widget_unico_aviso_texto, "")
++        }
++
++        return when (fila) {
++            is FilaUnica.Fecha -> RemoteViews(context.packageName, R.layout.widget_unico_row_fecha).apply {
++                setTextViewText(R.id.widget_unico_fecha, fila.texto)
++                setTextColor(R.id.widget_unico_fecha, texto)
++                setTextViewTextSize(R.id.widget_unico_fecha, TypedValue.COMPLEX_UNIT_SP, tamano + 6f)
++            }
++
++            is FilaUnica.Etiqueta -> RemoteViews(context.packageName, R.layout.widget_unico_row_etiqueta).apply {
++                setTextViewText(R.id.widget_unico_etiqueta, fila.texto)
++                setTextColor(R.id.widget_unico_etiqueta, texto.adjustAlpha(0.6f))
++                setTextViewTextSize(R.id.widget_unico_etiqueta, TypedValue.COMPLEX_UNIT_SP, tamano - 5f)
++            }
++
++            is FilaUnica.Evento -> RemoteViews(context.packageName, R.layout.widget_unico_row_evento).apply {
++                setInt(R.id.widget_unico_evento_color, "setBackgroundColor", fila.color)
++                setTextViewText(R.id.widget_unico_evento_hora, fila.hora)
++                setTextColor(R.id.widget_unico_evento_hora, fila.color)
++                setTextViewTextSize(R.id.widget_unico_evento_hora, TypedValue.COMPLEX_UNIT_SP, tamano - 3f)
++                setTextViewText(R.id.widget_unico_evento_emoji, fila.emoji)
++                setViewVisibility(
++                    R.id.widget_unico_evento_emoji,
++                    if (fila.emoji.isEmpty()) View.GONE else View.VISIBLE
++                )
++                setTextViewText(R.id.widget_unico_evento_titulo, fila.titulo)
++                setTextColor(R.id.widget_unico_evento_titulo, texto)
++                setTextViewTextSize(R.id.widget_unico_evento_titulo, TypedValue.COMPLEX_UNIT_SP, tamano)
++                Intent().apply {
++                    putExtra(EVENT_ID, fila.id)
++                    putExtra(EVENT_OCCURRENCE_TS, fila.startTS)
++                    putExtra(IS_TASK, false)
++                    setOnClickFillInIntent(R.id.widget_unico_evento_holder, this)
++                }
++            }
++
++            is FilaUnica.Recordatorio -> RemoteViews(context.packageName, R.layout.widget_unico_row_recordatorio).apply {
++                setInt(R.id.widget_unico_rec_casilla, "setColorFilter", fila.color)
++                setTextViewText(R.id.widget_unico_rec_hora, fila.hora)
++                setTextColor(R.id.widget_unico_rec_hora, fila.color)
++                setTextViewTextSize(R.id.widget_unico_rec_hora, TypedValue.COMPLEX_UNIT_SP, tamano - 3f)
++                setTextViewText(R.id.widget_unico_rec_emoji, fila.emoji)
++                setViewVisibility(R.id.widget_unico_rec_emoji, if (fila.emoji.isEmpty()) View.GONE else View.VISIBLE)
++                setTextViewText(R.id.widget_unico_rec_titulo, fila.titulo)
++                setTextColor(R.id.widget_unico_rec_titulo, texto)
++                setTextViewTextSize(R.id.widget_unico_rec_titulo, TypedValue.COMPLEX_UNIT_SP, tamano)
++                Intent().apply {
++                    putExtra(ABRIR_RECORDATORIOS, true)
++                    setOnClickFillInIntent(R.id.widget_unico_rec_holder, this)
++                }
++            }
++
++            is FilaUnica.Aviso -> RemoteViews(context.packageName, R.layout.widget_unico_row_aviso).apply {
++                setTextViewText(R.id.widget_unico_aviso_texto, fila.texto)
++                setTextColor(R.id.widget_unico_aviso_texto, texto.adjustAlpha(0.6f))
++                setTextViewTextSize(R.id.widget_unico_aviso_texto, TypedValue.COMPLEX_UNIT_SP, tamano - 3f)
++                if (fila.abrirRecordatorios) {
++                    Intent().apply {
++                        putExtra(ABRIR_RECORDATORIOS, true)
++                        setOnClickFillInIntent(R.id.widget_unico_aviso_holder, this)
++                    }
++                }
++            }
++
++            is FilaUnica.Separador -> RemoteViews(context.packageName, R.layout.widget_unico_row_separador).apply {
++                setInt(R.id.widget_unico_separador, "setBackgroundColor", texto.adjustAlpha(0.15f))
++            }
++        }
++    }
++
++    override fun getCount() = filas.size
++
++    override fun getLoadingView(): RemoteViews? = null
++
++    override fun getViewTypeCount() = 6
++
++    override fun getItemViewType(position: Int) = when (filas.getOrNull(position)) {
++        is FilaUnica.Fecha -> 0
++        is FilaUnica.Etiqueta -> 1
++        is FilaUnica.Evento -> 2
++        is FilaUnica.Recordatorio -> 3
++        is FilaUnica.Aviso -> 4
++        else -> 5
++    }
++
++    override fun hasStableIds() = false
++
++    override fun getItemId(position: Int) = position.toLong()
++}
+diff --git a/app/src/main/kotlin/org/fossify/calendar/extensions/Context.kt b/app/src/main/kotlin/org/fossify/calendar/extensions/Context.kt
+index b0c2a8a..2ad1e7e 100644
+--- a/app/src/main/kotlin/org/fossify/calendar/extensions/Context.kt
++++ b/app/src/main/kotlin/org/fossify/calendar/extensions/Context.kt
+@@ -56,6 +56,7 @@ import org.fossify.calendar.helpers.IcsExporter
+ import org.fossify.calendar.helpers.MONTH
+ import org.fossify.calendar.helpers.MyWidgetDateProvider
+ import org.fossify.calendar.helpers.MyWidgetListProvider
++import org.fossify.calendar.helpers.WidgetUnicoProvider
+ import org.fossify.calendar.helpers.MyWidgetMonthlyProvider
+ import org.fossify.calendar.helpers.NEW_EVENT_START_TS
+ import org.fossify.calendar.helpers.REMINDER_NOTIFICATION
+@@ -155,6 +156,7 @@ fun Context.updateWidgets() {
+ 
+     updateListWidget()
+     updateDateWidget()
++    updateWidgetUnico()
+ }
+ 
+ fun Context.updateListWidget() {
+@@ -173,6 +175,15 @@ fun Context.updateListWidget() {
+         ?.notifyAppWidgetViewDataChanged(widgetIDs, R.id.widget_event_list)
+ }
+ 
++/** El widget unico: repinta sus filas cuando cambian los eventos del calendario. */
++fun Context.updateWidgetUnico() {
++    val manager = AppWidgetManager.getInstance(applicationContext) ?: return
++    val widgetIDs = manager.getAppWidgetIds(ComponentName(applicationContext, WidgetUnicoProvider::class.java))
++    if (widgetIDs.isNotEmpty()) {
++        manager.notifyAppWidgetViewDataChanged(widgetIDs, R.id.widget_unico_lista)
++    }
++}
++
+ fun Context.updateDateWidget() {
+     val widgetIDs = AppWidgetManager.getInstance(applicationContext)
+         ?.getAppWidgetIds(ComponentName(applicationContext, MyWidgetDateProvider::class.java))
+diff --git a/app/src/main/kotlin/org/fossify/calendar/helpers/Constants.kt b/app/src/main/kotlin/org/fossify/calendar/helpers/Constants.kt
+index 7581c44..f7630b8 100644
+--- a/app/src/main/kotlin/org/fossify/calendar/helpers/Constants.kt
++++ b/app/src/main/kotlin/org/fossify/calendar/helpers/Constants.kt
+@@ -25,6 +25,7 @@ const val UPDATE_TOP = 1
+ const val UPDATE_BOTTOM = 2
+ 
+ const val DAY_CODE = "day_code"
++const val ABRIR_RECORDATORIOS = "abrir_recordatorios"
+ const val YEAR_LABEL = "year"
+ const val EVENT_ID = "event_id"
+ const val IS_DUPLICATE_INTENT = "is_duplicate_intent"
+diff --git a/app/src/main/kotlin/org/fossify/calendar/helpers/Recordatorios.kt b/app/src/main/kotlin/org/fossify/calendar/helpers/Recordatorios.kt
+index e04709f..2ce4561 100644
+--- a/app/src/main/kotlin/org/fossify/calendar/helpers/Recordatorios.kt
++++ b/app/src/main/kotlin/org/fossify/calendar/helpers/Recordatorios.kt
+@@ -9,18 +9,30 @@ import java.util.Date
+ import java.util.Locale
+ 
+ /**
+- * Lee los recordatorios de la app Recordatorios (paquete com.toby.recordatorios) por su
+- * proveedor de datos, que sigue el contrato de OpenTasks. Solo lectura: aqui no se toca nada.
++ * Los recordatorios de Recordatorio (Recordatorio Maiz), leidos por la puerta de solo lectura
++ * que la propia app abre para que otras apps lean sus tareas.
+  *
+- * Si la app no esta instalada, o el usuario no ha dado el permiso de lectura, o su proveedor
+- * esta vacio, se devuelve lo que haya y la pantalla lo dice con todas las letras.
++ * Aqui no se toca nada: se lee y se pinta. Si la app no esta instalada, si el permiso no esta
++ * concedido o si su puerta esta apagada, se devuelve lo que haya y quien lo use lo dice claro.
+  */
+ object Recordatorios {
+-    const val PAQUETE = "com.toby.recordatorios"
+-    const val PERMISO_LECTURA = "com.toby.recordatorios.permission.READ_TASKS"
+-    private const val AUTORIDAD = "com.toby.recordatorios.tasks"
++    const val PAQUETE = "com.tobybuilds.recordatorio"
++    const val PERMISO_LECTURA = "com.tobybuilds.recordatorio.permission.READ_TASKS"
++    private const val AUTORIDAD = "com.tobybuilds.recordatorio.api"
+ 
+-    data class Recordatorio(val id: Long, val titulo: String, val cuando: Long, val todoElDia: Boolean)
++    /** La raiz observable: un cambio en tareas, listas o etiquetas avisa aqui. */
++    val URI_RAIZ: Uri = Uri.parse("content://$AUTORIDAD/v0")
++    val URI_TAREAS: Uri = Uri.parse("content://$AUTORIDAD/v0/tasks")
++    val URI_LISTAS: Uri = Uri.parse("content://$AUTORIDAD/v0/lists")
++
++    data class Recordatorio(
++        val id: Long,
++        val titulo: String,
++        val cuando: Long,
++        val todoElDia: Boolean,
++        val color: Int,
++        val lista: String,
++    )
+ 
+     fun instalada(context: Context): Boolean = try {
+         context.packageManager.getPackageInfo(PAQUETE, 0)
+@@ -32,29 +44,73 @@ object Recordatorios {
+     fun permisoConcedido(context: Context): Boolean =
+         ContextCompat.checkSelfPermission(context, PERMISO_LECTURA) == PackageManager.PERMISSION_GRANTED
+ 
+-    fun leer(context: Context): List<Recordatorio> {
++    fun disponible(context: Context) = instalada(context) && permisoConcedido(context)
++
++    /**
++     * Los recordatorios vivos con fecha, del mas proximo al mas lejano. El filtro y el orden los
++     * pone la puerta: seleccion, argumentos y orden de SQL van en null, como manda su contrato.
++     */
++    fun leer(context: Context, limite: Int = 20): List<Recordatorio> {
+         val salida = ArrayList<Recordatorio>()
+-        if (!permisoConcedido(context)) {
++        if (!disponible(context)) {
+             return salida
+         }
+-        val uri = Uri.parse("content://" + AUTORIDAD + "/tasks")
+-        val columnas = arrayOf("_id", "title", "due", "is_closed", "is_allday")
++        val listas = listas(context)
++        val uri = URI_TAREAS.buildUpon()
++            .appendQueryParameter("completed", "0")
++            .appendQueryParameter("due_after", "0")
++            .appendQueryParameter("sort", "due")
++            .appendQueryParameter("limit", limite.toString())
++            .build()
++        val columnas = arrayOf("_id", "title", "due_date", "due_all_day", "list_id")
+         try {
+-            context.contentResolver.query(uri, columnas, "is_closed = 0", null, "due ASC")?.use { cursor ->
++            context.contentResolver.query(uri, columnas, null, null, null)?.use { cursor ->
+                 val iId = cursor.getColumnIndex("_id")
+                 val iTitulo = cursor.getColumnIndex("title")
+-                val iCuando = cursor.getColumnIndex("due")
+-                val iTodoElDia = cursor.getColumnIndex("is_allday")
++                val iCuando = cursor.getColumnIndex("due_date")
++                val iTodoElDia = cursor.getColumnIndex("due_all_day")
++                val iLista = cursor.getColumnIndex("list_id")
+                 while (cursor.moveToNext()) {
++                    val id = if (iId >= 0) cursor.getLong(iId) else 0L
+                     val titulo = if (iTitulo >= 0) cursor.getString(iTitulo) ?: "" else ""
+                     val cuando = if (iCuando >= 0) cursor.getLong(iCuando) else 0L
+-                    val id = if (iId >= 0) cursor.getLong(iId) else 0L
+                     val todoElDia = iTodoElDia >= 0 && cursor.getInt(iTodoElDia) != 0
+-                    salida.add(Recordatorio(id, titulo, cuando, todoElDia))
++                    val idLista = if (iLista >= 0) cursor.getLong(iLista) else 0L
++                    val lista = listas[idLista]
++                    salida.add(
++                        Recordatorio(
++                            id = id,
++                            titulo = titulo,
++                            cuando = cuando,
++                            todoElDia = todoElDia,
++                            color = lista?.second ?: 0,
++                            lista = lista?.first ?: "",
++                        )
++                    )
++                }
++            }
++        } catch (t: Throwable) {
++            // Puerta caida o contrato distinto: se devuelve lo leido y la pantalla lo dira.
++        }
++        return salida
++    }
++
++    /** id de lista -> (nombre, color). Pinta cada recordatorio con el color de su categoria. */
++    private fun listas(context: Context): Map<Long, Pair<String, Int>> {
++        val salida = HashMap<Long, Pair<String, Int>>()
++        try {
++            context.contentResolver.query(URI_LISTAS, arrayOf("_id", "title", "color"), null, null, null)?.use { cursor ->
++                val iId = cursor.getColumnIndex("_id")
++                val iTitulo = cursor.getColumnIndex("title")
++                val iColor = cursor.getColumnIndex("color")
++                while (cursor.moveToNext()) {
++                    val id = if (iId >= 0) cursor.getLong(iId) else 0L
++                    val titulo = if (iTitulo >= 0) cursor.getString(iTitulo) ?: "" else ""
++                    val color = if (iColor >= 0) cursor.getInt(iColor) else 0
++                    salida[id] = titulo to color
+                 }
+             }
+         } catch (t: Throwable) {
+-            // Proveedor caido o contrato distinto: la pantalla lo dira.
+         }
+         return salida
+     }
+diff --git a/app/src/main/kotlin/org/fossify/calendar/helpers/WidgetUnicoProvider.kt b/app/src/main/kotlin/org/fossify/calendar/helpers/WidgetUnicoProvider.kt
+new file mode 100644
+index 0000000..3f50b0a
+--- /dev/null
++++ b/app/src/main/kotlin/org/fossify/calendar/helpers/WidgetUnicoProvider.kt
+@@ -0,0 +1,65 @@
++package org.fossify.calendar.helpers
++
++import android.app.PendingIntent
++import android.appwidget.AppWidgetManager
++import android.appwidget.AppWidgetProvider
++import android.content.ComponentName
++import android.content.Context
++import android.content.Intent
++import android.net.Uri
++import android.util.TypedValue
++import android.widget.RemoteViews
++import org.fossify.calendar.R
++import org.fossify.calendar.activities.SplashActivity
++import org.fossify.calendar.extensions.config
++import org.fossify.calendar.extensions.getWidgetFontSize
++import org.fossify.calendar.services.WidgetUnicoService
++import org.fossify.commons.extensions.getLaunchIntent
++
++/**
++ * El widget unico: los eventos del calendario arriba y los recordatorios abajo, en un solo
++ * widget, con el diseno aprobado (A corregida).
++ *
++ * Cada app sigue como esta: su canal, su aviso y su propio widget. Este solo lee y pinta, y si
++ * la app de recordatorios no esta o no da el permiso, pinta los eventos y lo dice en una linea.
++ */
++class WidgetUnicoProvider : AppWidgetProvider() {
++
++    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
++        actualizar(context)
++    }
++
++    companion object {
++        fun actualizar(context: Context) {
++            val manager = AppWidgetManager.getInstance(context) ?: return
++            val ids = manager.getAppWidgetIds(ComponentName(context, WidgetUnicoProvider::class.java))
++            if (ids.isEmpty()) {
++                return
++            }
++            val fondo = context.config.widgetBgColor
++            val texto = context.config.widgetTextColor
++            ids.forEach { id ->
++                val views = RemoteViews(context.packageName, R.layout.widget_unico).apply {
++                    setInt(R.id.widget_unico_fondo, "setBackgroundColor", fondo)
++                    setTextColor(R.id.widget_unico_vacio, texto)
++                    setTextViewTextSize(R.id.widget_unico_vacio, TypedValue.COMPLEX_UNIT_SP, context.getWidgetFontSize())
++
++                    Intent(context, WidgetUnicoService::class.java).apply {
++                        data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
++                        setRemoteAdapter(R.id.widget_unico_lista, this)
++                    }
++
++                    val base = context.getLaunchIntent() ?: Intent(context, SplashActivity::class.java)
++                    val plantilla = PendingIntent.getActivity(
++                        context, 0, base,
++                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
++                    )
++                    setPendingIntentTemplate(R.id.widget_unico_lista, plantilla)
++                    setEmptyView(R.id.widget_unico_lista, R.id.widget_unico_vacio)
++                }
++                manager.updateAppWidget(id, views)
++            }
++            manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_unico_lista)
++        }
++    }
++}
+diff --git a/app/src/main/kotlin/org/fossify/calendar/services/WidgetUnicoService.kt b/app/src/main/kotlin/org/fossify/calendar/services/WidgetUnicoService.kt
+new file mode 100644
+index 0000000..874613f
+--- /dev/null
++++ b/app/src/main/kotlin/org/fossify/calendar/services/WidgetUnicoService.kt
+@@ -0,0 +1,9 @@
++package org.fossify.calendar.services
++
++import android.content.Intent
++import android.widget.RemoteViewsService
++import org.fossify.calendar.adapters.WidgetUnicoAdapter
++
++class WidgetUnicoService : RemoteViewsService() {
++    override fun onGetViewFactory(intent: Intent) = WidgetUnicoAdapter(applicationContext, intent)
++}
+diff --git a/app/src/main/res/drawable/widget_unico_casilla.xml b/app/src/main/res/drawable/widget_unico_casilla.xml
+new file mode 100644
+index 0000000..eab93d4
+--- /dev/null
++++ b/app/src/main/res/drawable/widget_unico_casilla.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="oval">
++    <stroke
++        android:width="1.5dp"
++        android:color="#FFFFFF" />
++</shape>
+diff --git a/app/src/main/res/layout/widget_unico.xml b/app/src/main/res/layout/widget_unico.xml
+new file mode 100644
+index 0000000..cb276d9
+--- /dev/null
++++ b/app/src/main/res/layout/widget_unico.xml
+@@ -0,0 +1,29 @@
++<?xml version="1.0" encoding="utf-8"?>
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent">
++
++    <View
++        android:id="@+id/widget_unico_fondo"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent" />
++
++    <ListView
++        android:id="@+id/widget_unico_lista"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:clipToPadding="false"
++        android:paddingTop="8dp"
++        android:paddingBottom="8dp" />
++
++    <TextView
++        android:id="@+id/widget_unico_vacio"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_gravity="center"
++        android:gravity="center"
++        android:padding="16dp"
++        android:text="@string/widget_unico_vacio"
++        android:textColor="#FFFFFF" />
++
++</FrameLayout>
+diff --git a/app/src/main/res/layout/widget_unico_row_aviso.xml b/app/src/main/res/layout/widget_unico_row_aviso.xml
+new file mode 100644
+index 0000000..a7ec5c8
+--- /dev/null
++++ b/app/src/main/res/layout/widget_unico_row_aviso.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/widget_unico_aviso_holder"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:paddingStart="12dp"
++    android:paddingTop="6dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="6dp">
++
++    <TextView
++        android:id="@+id/widget_unico_aviso_texto"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:maxLines="2"
++        android:textColor="#FFFFFF"
++        android:textSize="12sp" />
++
++</FrameLayout>
+diff --git a/app/src/main/res/layout/widget_unico_row_etiqueta.xml b/app/src/main/res/layout/widget_unico_row_etiqueta.xml
+new file mode 100644
+index 0000000..fd53149
+--- /dev/null
++++ b/app/src/main/res/layout/widget_unico_row_etiqueta.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<TextView xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/widget_unico_etiqueta"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:ellipsize="end"
++    android:letterSpacing="0.12"
++    android:maxLines="1"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="2dp"
++    android:textColor="#FFFFFF"
++    android:textSize="11sp"
++    android:textStyle="bold" />
+diff --git a/app/src/main/res/layout/widget_unico_row_evento.xml b/app/src/main/res/layout/widget_unico_row_evento.xml
+new file mode 100644
+index 0000000..bea8a0e
+--- /dev/null
++++ b/app/src/main/res/layout/widget_unico_row_evento.xml
+@@ -0,0 +1,48 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/widget_unico_evento_holder"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:gravity="center_vertical"
++    android:orientation="horizontal"
++    android:paddingStart="12dp"
++    android:paddingTop="6dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="6dp">
++
++    <View
++        android:id="@+id/widget_unico_evento_color"
++        android:layout_width="3dp"
++        android:layout_height="match_parent"
++        android:background="#FFFFFF" />
++
++    <TextView
++        android:id="@+id/widget_unico_evento_emoji"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:paddingStart="8dp"
++        android:paddingEnd="6dp"
++        android:textSize="14sp" />
++
++    <TextView
++        android:id="@+id/widget_unico_evento_hora"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:ellipsize="end"
++        android:maxLines="1"
++        android:minWidth="58dp"
++        android:paddingEnd="8dp"
++        android:textColor="#FFFFFF"
++        android:textSize="12sp" />
++
++    <TextView
++        android:id="@+id/widget_unico_evento_titulo"
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:ellipsize="end"
++        android:maxLines="1"
++        android:textColor="#FFFFFF"
++        android:textSize="14sp" />
++
++</LinearLayout>
+diff --git a/app/src/main/res/layout/widget_unico_row_fecha.xml b/app/src/main/res/layout/widget_unico_row_fecha.xml
+new file mode 100644
+index 0000000..10df971
+--- /dev/null
++++ b/app/src/main/res/layout/widget_unico_row_fecha.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<TextView xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/widget_unico_fecha"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:ellipsize="end"
++    android:maxLines="1"
++    android:paddingStart="12dp"
++    android:paddingTop="10dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="2dp"
++    android:textColor="#FFFFFF"
++    android:textSize="18sp"
++    android:textStyle="bold" />
+diff --git a/app/src/main/res/layout/widget_unico_row_recordatorio.xml b/app/src/main/res/layout/widget_unico_row_recordatorio.xml
+new file mode 100644
+index 0000000..b5101d4
+--- /dev/null
++++ b/app/src/main/res/layout/widget_unico_row_recordatorio.xml
+@@ -0,0 +1,49 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/widget_unico_rec_holder"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:gravity="center_vertical"
++    android:orientation="horizontal"
++    android:paddingStart="12dp"
++    android:paddingTop="6dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="6dp">
++
++    <ImageView
++        android:id="@+id/widget_unico_rec_casilla"
++        android:layout_width="16dp"
++        android:layout_height="16dp"
++        android:contentDescription="@null"
++        android:src="@drawable/widget_unico_casilla" />
++
++    <TextView
++        android:id="@+id/widget_unico_rec_emoji"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:paddingStart="8dp"
++        android:paddingEnd="6dp"
++        android:textSize="14sp" />
++
++    <TextView
++        android:id="@+id/widget_unico_rec_hora"
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:ellipsize="end"
++        android:maxLines="1"
++        android:minWidth="58dp"
++        android:paddingEnd="8dp"
++        android:textColor="#FFFFFF"
++        android:textSize="12sp" />
++
++    <TextView
++        android:id="@+id/widget_unico_rec_titulo"
++        android:layout_width="0dp"
++        android:layout_height="wrap_content"
++        android:layout_weight="1"
++        android:ellipsize="end"
++        android:maxLines="1"
++        android:textColor="#FFFFFF"
++        android:textSize="14sp" />
++
++</LinearLayout>
+diff --git a/app/src/main/res/layout/widget_unico_row_separador.xml b/app/src/main/res/layout/widget_unico_row_separador.xml
+new file mode 100644
+index 0000000..858f0fd
+--- /dev/null
++++ b/app/src/main/res/layout/widget_unico_row_separador.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:paddingStart="12dp"
++    android:paddingTop="6dp"
++    android:paddingEnd="12dp"
++    android:paddingBottom="6dp">
++
++    <View
++        android:id="@+id/widget_unico_separador"
++        android:layout_width="match_parent"
++        android:layout_height="1dp" />
++
++</FrameLayout>
+diff --git a/app/src/main/res/values-es/strings.xml b/app/src/main/res/values-es/strings.xml
+index 3f5fffe..d60aec1 100644
+--- a/app/src/main/res/values-es/strings.xml
++++ b/app/src/main/res/values-es/strings.xml
+@@ -277,4 +277,9 @@
+     <string name="recordatorios_pide_permiso">Concede el permiso de lectura para verlos aqui.</string>
+     <string name="recordatorios_vacio">No hay recordatorios pendientes.</string>
+     <string name="recordatorios_cuantos">%d recordatorios pendientes</string>
++    <string name="widget_unico">Calendario y recordatorios</string>
++    <string name="widget_unico_vacio">Nada pr&#243;ximo.</string>
++    <string name="widget_unico_proximos">PR&#211;XIMOS</string>
++    <string name="widget_unico_recordatorios">RECORDATORIOS</string>
++    <string name="widget_unico_permiso">Recordatorios: toca para permitir</string>
+ </resources>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 67b408e..b70296e 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -366,4 +366,9 @@
+     <string name="suscripciones_estado_error">Error: %1$s · %2$s</string>
+     <string name="suscripciones_solo_lectura">Calendario de fuera · solo lectura</string>
+     <string name="suscripciones_no_editable">Los eventos de un calendario de fuera no se editan ni se borran.</string>
++    <string name="widget_unico">Calendar and reminders</string>
++    <string name="widget_unico_vacio">Nothing upcoming.</string>
++    <string name="widget_unico_proximos">UPCOMING</string>
++    <string name="widget_unico_recordatorios">REMINDERS</string>
++    <string name="widget_unico_permiso">Reminders: tap to allow</string>
+ </resources>
+diff --git a/app/src/main/res/xml/widget_unico_info.xml b/app/src/main/res/xml/widget_unico_info.xml
+new file mode 100644
+index 0000000..e480375
+--- /dev/null
++++ b/app/src/main/res/xml/widget_unico_info.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
++    android:initialLayout="@layout/widget_unico"
++    android:minHeight="110dp"
++    android:minResizeHeight="80dp"
++    android:minResizeWidth="180dp"
++    android:minWidth="250dp"
++    android:previewImage="@drawable/img_widget_list_preview"
++    android:resizeMode="horizontal|vertical"
++    android:targetCellHeight="3"
++    android:targetCellWidth="4"
++    android:updatePeriodMillis="600000" />
