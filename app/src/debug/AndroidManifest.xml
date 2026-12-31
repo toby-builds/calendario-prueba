@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="org.fossify.calendar.permission.READ_WIDGET"
+        android:protectionLevel="dangerous" />
+
+    <permission
+        android:name="org.fossify.calendar.permission.WRITE_WIDGET"
+        android:protectionLevel="dangerous" />
+
+    <application>
+
+        <provider
+            android:name="org.fossify.calendar.provider.PuertaWidget"
+            android:authorities="org.fossify.calendar.widget"
+            android:exported="true"
+            android:readPermission="org.fossify.calendar.permission.READ_WIDGET"
+            android:writePermission="org.fossify.calendar.permission.WRITE_WIDGET" />
+
+    </application>
+
+</manifest>
