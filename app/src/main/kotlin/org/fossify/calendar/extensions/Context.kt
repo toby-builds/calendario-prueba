@@ -142,6 +142,7 @@ val Context.eventsHelper: EventsHelper get() = EventsHelper(this)
 val Context.calDAVHelper: CalDAVHelper get() = CalDAVHelper(this)
 
 fun Context.updateWidgets() {
+    sendBroadcast(Intent("com.tobybuilds.widgetmaiz.DATOS").setPackage("com.tobybuilds.widgetmaiz"))
     val widgetIDs = AppWidgetManager.getInstance(applicationContext)
         ?.getAppWidgetIds(ComponentName(applicationContext, MyWidgetMonthlyProvider::class.java))
         ?: return
