@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.calendario.propio.clon.debug/org.fossify.calendar.activities.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.calendario.propio.clon.debug/org.fossify.calendar.activities.MainActivity
+TotalTime: 2457
+WaitTime: 2482
+Complete

@@ -1,0 +1,10 @@
+--------- beginning of main
+12-31 15:44:35.736  2290  2383 I CapturaCalendario: ocr 5048 ms, 5 caracteres
+12-31 15:44:35.736  2290  2383 I CapturaCalendario: modelo de texto cargado
+12-31 15:44:54.442  2290  2290 I CapturaCalendario: captura recibida ts=1798731894442
+12-31 15:44:54.624  2290  2601 I CapturaCalendario: foto lista 182 ms
+12-31 15:45:00.117  2290  2601 I CapturaCalendario: ocr 5442 ms, 397 caracteres
+12-31 15:45:00.816  2290  2601 I CapturaCalendario: camino=texto ocr=5493ms total=6192ms eventos=0 error=http_500
+12-31 15:45:06.200  2290  2601 I CapturaCalendario: camino=imagen ocr=5493ms total=11576ms eventos=4 error=null
+12-31 15:45:06.200  2290  2601 I CapturaCalendario: lectura publicada 11758 ms camino=imagen eventos=4 error=null
+12-31 15:45:06.213  2290  2290 I CapturaCalendario: campos llenos ts=1798731906213 total=11771 ms camino=imagen

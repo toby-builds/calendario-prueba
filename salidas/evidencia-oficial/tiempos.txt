@@ -1,0 +1,2 @@
+campos llenos ts=1798731906213 total=11771 ms camino=imagen
+AVISO: el formulario no muestra el partido

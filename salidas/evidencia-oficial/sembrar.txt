@@ -1,0 +1,4 @@
+evento0=1
+evento sembrado: 1 🎉 Fiesta · 🇨🇴 🎄 Navidad · Festivo nacional
+evento1=2
+evento sembrado: 2 ⚽ 🇨🇴 Fútbol · Colombia vs 🇨🇱 Chile · 🏆 Amistoso internacional

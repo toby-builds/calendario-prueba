@@ -1,0 +1,17 @@
+== evidencia/ui-ficha-partido.xml
+Calendario cerrado
+Escribe la contrasena de tu calendario para abrirlo.
+Contrasena
+Abrir
+Ahora no
+No recuerdo la contrasena
+== evidencia/ui-ficha-festivo.xml
+&#127881; &#129395;
+Eventos
+Fiesta
+Ubicación
+Todo el día
+Navidad
+Festivo nacional&#10;25 de diciembre
+Editar la descripción ⌄
+Color del evento
